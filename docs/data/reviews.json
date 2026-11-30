@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-11-29T07:32:25.635441Z",
+  "exported_at": "2026-11-30T00:36:53.648443Z",
   "rows": [
     {
       "issue": 427,
@@ -117,21 +117,21 @@
     },
     {
       "issue": 424,
-      "dataset": "[Nemotron-Personas-India](https://huggingface.co/datasets/nvidia/Nemotron-Personas-India)",
-      "verdict": "사용 가능",
+      "dataset": "Nemotron-Personas-India",
+      "verdict": "",
       "model": "",
       "status": "reviewed",
       "review_confidence": "",
-      "license_check": "CC BY 4.0",
-      "license_judgment": "상업적 이용 및 AI 모델 학습 가능",
-      "license_basis": "Hugging Face 데이터셋 카드에 `license:cc-by-4.0` 명시 ([출처](https://huggingface.co/datasets/nvidia/Nemotron-Personas-India))",
-      "collection_check": "합성 페르소나 데이터 (Nemotron-Personas 변형, PGM 및 GPT-OSS-120B 활용)",
-      "collection_judgment": "적법한 합성 데이터 구축",
-      "collection_basis": "Hugging Face 데이터셋 README에 관련 내용 기술 ([출처](https://huggingface.co/datasets/nvidia/Nemotron-Personas-India#readme))",
-      "privacy_check": "미포함 (완전 인공 생성)",
-      "privacy_judgment": "개인정보 리스크 없음",
-      "privacy_basis": "README에 실제 인물과의 유사성은 우연임이 명시됨 ([출처](https://huggingface.co/datasets/nvidia/Nemotron-Personas-India#readme))",
-      "litigation": "해당 없음",
+      "license_check": "",
+      "license_judgment": "",
+      "license_basis": "",
+      "collection_check": "",
+      "collection_judgment": "",
+      "collection_basis": "",
+      "privacy_check": "",
+      "privacy_judgment": "",
+      "privacy_basis": "",
+      "litigation": "",
       "litigation_case": "",
       "litigation_court": "",
       "litigation_docket": "",
@@ -148,10 +148,10 @@
       "litigation_basis": "",
       "author": "aigovsensing",
       "created_at": "2026-11-27T04:28:24Z",
-      "updated_at": "2026-11-27T05:39:45Z",
+      "updated_at": "2026-11-30T00:34:20Z",
       "url": "https://github.com/aigovsensing/dataset-review/issues/424",
       "state": "open",
-      "comments": 4
+      "comments": 2
     },
     {
       "issue": 423,
