@@ -40,9 +40,9 @@ body:
       label: Select system prompt
       description: Choose the system prompt used for the review. Prompt options added in the future can be selected here.
       options:
-        - "Base"
-        - "None"
-        - "Heejin"
+        - "Base — system_prompt_paper_review.md"
+        - "Skip (Base is used)"
+        - "Heejin (no dedicated file, Base is used)"
       default: 0
   - type: textarea
     id: extra-notes

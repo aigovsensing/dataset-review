@@ -1,0 +1,39 @@
+name: 단위 테스트
+
+# 스크립트·테스트·프롬프트·워크플로가 바뀌는 PR과 main 푸시에서 단위 테스트를 실행한다.
+# 실제 Gemini 호출은 하지 않는다(테스트는 모두 가짜 응답으로 동작).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "tests/**"
+      - "prompt-book/**"
+      - ".github/**"
+  pull_request:
+    paths:
+      - "scripts/**"
+      - "tests/**"
+      - "prompt-book/**"
+      - ".github/**"
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v5
+
+      - name: Python 설정
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: 의존성 설치
+        run: pip install -r scripts/requirements.txt
+
+      - name: 단위 테스트 실행
+        run: python -m unittest discover -s tests -p "test_*.py" -v

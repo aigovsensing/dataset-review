@@ -38,13 +38,31 @@ PAPER_PROMPT_PATH = REPO_ROOT / "prompt-book" / "system_prompt_paper_review.md"
 PAPER_FIELD_LABELS = {
     "논문 제목": "paper_title",
     "논문 PDF / 웹사이트 URL": "paper_url",
+    "시스템 프롬프트 선택": "system_prompt",
     "설명 (Description)": "extra_notes",
     # 구버전 폼 호환: 과거 이슈의 "추가 참고 사항" 도 계속 인식
     "추가 참고 사항": "extra_notes",
 }
 # 영어 이슈 양식(.github/ISSUE_TEMPLATE/paper-review-en.yml)의 라벨도 같은 내부 키로 매핑한다.
 PAPER_FIELD_LABELS.update(RT.EN_PAPER_FIELD_LABELS)
+PAPER_FIELD_LABELS["Select system prompt"] = "system_prompt"
 NO_RESPONSE_MARKERS = {"_No response_", "_없음_", "N/A", "없음", ""}
+
+
+def get_paper_prompt_path(fields: dict[str, str]) -> Path:
+    """논문 검토 시스템 프롬프트 경로. 선택값의 전용 파일이 있으면 그것을, 없으면 기본 파일을 씁니다.
+
+    dataset_review.get_system_prompt_path 와 같은 규칙입니다. 현재 논문 전용 파일은 기본 파일 하나뿐이므로
+    어떤 선택지든 기본 파일이 사용됩니다.
+    """
+    choice = fields.get("system_prompt", "").strip()
+    if choice and "None" not in choice and "기본" not in choice and "Base" not in choice:
+        m = re.search(r"[a-zA-Z0-9_]+", choice)
+        if m:
+            path = PAPER_PROMPT_PATH.parent / f"system_prompt_paper_review_{m.group(0).lower()}.md"
+            if path.exists():
+                return path
+    return PAPER_PROMPT_PATH
 
 # 내려받는 PDF 크기 상한. 이 값 이하이면 요청에 inline 으로 첨부하고, 초과하면 Files API 로 업로드.
 INLINE_PDF_CAP = 18 * 1024 * 1024

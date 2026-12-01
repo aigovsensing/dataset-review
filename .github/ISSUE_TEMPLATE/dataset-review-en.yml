@@ -94,7 +94,7 @@ body:
       options:
         - "Base — system_prompt_dataset_review_base.md"
         - "Heejin — system_prompt_dataset_review_heejin.md"
-        - "None (Base is used)"
+        - "Skip (Base is used)"
       default: 0
   - type: markdown
     attributes:
