@@ -149,7 +149,7 @@ html[data-i18n-pending] body { visibility: hidden; }
 
 /* Tabs */
 /* 검토 유형(모드) 전환: 데이터셋 리뷰 / 논문 리뷰 */
-.mode-switch { display: flex; gap: 10px; justify-content: center; margin: 24px auto 0; }
+.mode-switch { display: flex; flex-wrap: wrap; gap: 16px 10px; justify-content: center; margin: 24px auto 0; }
 .mode-btn {
   position: relative;
   padding: 10px 24px; border: 1px solid var(--border); border-radius: 999px;
@@ -159,6 +159,10 @@ html[data-i18n-pending] body { visibility: hidden; }
 }
 .mode-btn:hover { color: var(--text); border-color: var(--primary); }
 .mode-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+/* 외부 사이트로 이동하는 링크형 메뉴(모드 전환 아님). 새 탭으로 열림을 ↗ 로 표시 */
+.mode-link { display: inline-flex; align-items: center; font-family: inherit; text-decoration: none; }
+.mode-link::after { content: "↗"; margin-left: 6px; font-size: 0.85em; opacity: 0.7; }
+.mode-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 /* '실험적 기능' 코너 배지 — 논문 리뷰가 아직 완성 전임을 표시 */
 .exp-badge {
   position: absolute; top: -9px; right: -10px;
