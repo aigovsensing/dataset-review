@@ -119,17 +119,17 @@ def _records(path: Path) -> list[dict] | None:
 
 def main() -> int:
     auto = os.environ.get("RECHECK_AUTO") == "1"
-    if auto and (os.environ.get("RECHECK_LIMIT") or "0").strip() == "0":
-        print("RECHECK_PER_DAY 가 설정되지 않아 자동 재검토를 하지 않습니다.")
+    try:
+        limit = min(MAX_LIMIT, int((os.environ.get("RECHECK_LIMIT") or "").strip() or (0 if auto else 5)))
+    except ValueError:
+        print("::error::다시 검토할 건수(RECHECK_LIMIT, 자동 실행은 저장소 변수 RECHECK_PER_DAY)는 숫자여야 합니다.", file=sys.stderr)
+        return 2
+    if limit <= 0:
+        print("RECHECK_PER_DAY 가 설정되지 않아 자동 재검토를 하지 않습니다." if auto else "건수가 0 이하이므로 다시 검토하지 않습니다.")
         return 0
     token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
     if not token or not repo:
         print("GITHUB_TOKEN 과 GITHUB_REPOSITORY 가 필요합니다.", file=sys.stderr)
-        return 2
-    try:
-        limit = max(1, min(MAX_LIMIT, int(os.environ.get("RECHECK_LIMIT") or 5)))
-    except ValueError:
-        print("::error::RECHECK_LIMIT 는 숫자여야 합니다.", file=sys.stderr)
         return 2
     verdict = (os.environ.get("RECHECK_VERDICT") or "").strip()
     if verdict and verdict not in VERDICT_ORDER:

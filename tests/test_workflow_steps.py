@@ -22,13 +22,19 @@ except ImportError:  # 로컬에 PyYAML 이 없으면 건너뛴다(CI 에는 설
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
 FAKE_GH = r'''#!/usr/bin/env bash
 if [ "$1" = api ] && [[ "$*" != *"/comments"* ]]; then cat "$FAKE_ISSUE"; exit 0; fi
+if [ "$1" = api ] && [[ "$2" == *"?since="* ]]; then # 이미 등록된 댓글 조회. GitHub 은 줄바꿈을 CRLF 로 돌려주기도 한다
+  echo LOOKUP >> "$GH_LOG"
+  if [ -n "$FAKE_POSTED" ]; then jq -n --rawfile b review.md '[{body: "다른 댓글"}, {body: ($b | gsub("\n"; "\r\n") | rtrimstr("\r\n"))}]'; else echo '[{"body":"다른 댓글"}]'; fi
+  exit 0
+fi
 if [ "$1" = api ]; then
-  if [ -n "$FAKE_COMMENT_FAIL" ]; then exit 1; fi
-  { echo "RESULT $2"; cat review.md; } >> "$GH_LOG"; exit 0
+  echo POST >> "$GH_LOG"
+  if [ -n "$FAKE_COMMENT_FAIL" ] && [ "$(grep -c "^POST" "$GH_LOG")" -le "$FAKE_COMMENT_FAIL" ]; then echo "gh: ${FAKE_ERROR:-Bad Gateway (HTTP 502)}" >&2; exit 1; fi
+  { echo "RESULT $2"; cat review.md; } >> "$GH_LOG"; echo 1; exit 0
 fi
 echo "$*" >> "$GH_LOG"
 if [ "$2" = comment ] && [ -n "$FAKE_NOTICE_FAIL" ]; then exit 1; fi
-if [ -n "$FAKE_LABEL_FAIL" ] && [[ "$*" == *"--add-label reviewed"* ]] && [ "$(grep -c "add-label reviewed" "$GH_LOG")" -lt 2 ]; then exit 1; fi
+if [ -n "$FAKE_LABEL_FAIL" ] && [[ "$*" == *"--add-label reviewed"* ]] && [ "$(grep -c "add-label reviewed" "$GH_LOG")" -le "$FAKE_LABEL_FAIL" ]; then exit 1; fi
 '''
 LOADED = "steps.load_issue.outcome != 'failure'"
 CONDITIONS = {
@@ -59,6 +65,7 @@ class ReviewStepsTest(unittest.TestCase):
                 "title": "불러온 제목", "body": "불러온 본문\n\"따옴표\" $HOME `id`", "labels": [{"name": n} for n in labels],
             }), encoding="utf-8")
             (root / "event.json").write_text(json.dumps({"issue": {"title": "이벤트 제목", "body": body}, "action": "opened"}), encoding="utf-8")
+            (root / "scripts").symlink_to(WORKFLOWS.parents[1] / "scripts")
             log = root / "gh.log"
             log.touch()
             base = {**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "GH_LOG": str(log), "RUNNER_TEMP": tmp,
@@ -120,10 +127,31 @@ class ReviewStepsTest(unittest.TestCase):
 
     def test_unposted_result_is_not_marked_reviewed(self) -> None:
         for name in self.each():
-            ok, log = self.run_job(name, "echo ok > review.md", FAKE_COMMENT_FAIL="1")
+            with tempfile.TemporaryDirectory() as tmp:
+                summary = Path(tmp) / "summary.md"
+                ok, log = self.run_job(name, "echo 끝난 검토 > review.md", FAKE_COMMENT_FAIL="99", GITHUB_STEP_SUMMARY=str(summary))
+                self.assertIn("끝난 검토", summary.read_text(encoding="utf-8"))  # 검토 내용을 잃지 않는다
             self.assertFalse(ok)
             self.assertNotIn("--add-label reviewed", log)
             self.assertIn("--add-label review-failed", log)
+            self.assertEqual(log.count("POST"), 5)
+
+    def test_posting_survives_an_outage_without_duplicates(self) -> None:
+        for name in self.each():
+            ok, log = self.run_job(name, "echo ok > review.md", FAKE_COMMENT_FAIL="4")
+            self.assertTrue(ok)
+            self.assertEqual(log.count("RESULT"), 1)
+            # 서버가 오류를 돌려줬지만 실제로는 등록된 경우: 다시 올리지 않고 성공으로 처리한다.
+            ok, log = self.run_job(name, "printf '첫 줄\n둘째 줄\n' > review.md", FAKE_COMMENT_FAIL="4", FAKE_POSTED="1")
+            self.assertTrue(ok)
+            self.assertEqual((log.count("POST"), log.count("RESULT")), (1, 0))
+            self.assertIn("--add-label reviewed", log)
+
+    def test_a_deleted_issue_is_not_retried(self) -> None:
+        for name in self.each():
+            ok, log = self.run_job(name, "echo ok > review.md", FAKE_COMMENT_FAIL="99", FAKE_ERROR="This issue was deleted (HTTP 410)")
+            self.assertFalse(ok)
+            self.assertEqual(log.count("POST"), 1)
 
     def test_a_very_long_issue_body_still_starts_the_review(self) -> None:
         for name in self.each():  # 환경변수로 넘기면 128KB(한글 약 4만 3천 자)에서 단계가 시작되지 않는다
@@ -136,6 +164,10 @@ class ReviewStepsTest(unittest.TestCase):
             ok, log = self.run_job(name, "echo ok > review.md", FAKE_LABEL_FAIL="1")
             self.assertTrue(ok)
             self.assertEqual(log.count("--add-label reviewed"), 2)
+            self.assertIn("label create reviewed", log)  # 저장소에 라벨이 없어서 실패했을 수도 있다
+            ok, log = self.run_job(name, "echo ok > review.md", FAKE_LABEL_FAIL="99")
+            self.assertFalse(ok)  # 라벨이 없으면 목록에 '대기'로 보인다. 성공으로 표시하지 않는다
+            self.assertIn("RESULT", log)
 
     def test_dispatch_loads_the_issue_by_number(self) -> None:
         for name in self.each():

@@ -243,7 +243,7 @@ class RecheckUnsourcedTest(unittest.TestCase):
         rows = [{**r, "reviewed_at": {6: new, 1: ""}.get(r["issue"], old)} for r in self.ROWS]
         auto = {"RECHECK_AUTO": "1", "RECHECK_TARGET": "전체"}
         with mock.patch.object(self, "ROWS", rows, create=True):
-            for limit in ("", "0"):
+            for limit in ("", "0", "00", "-1", " "):
                 self.assertEqual(self.run_main({**auto, "RECHECK_LIMIT": limit}), (0, []))
             self.assertEqual(self.run_main({**auto, "RECHECK_LIMIT": "5"}), (0, [2, 5]))  # 6 은 새 방식으로 이미 다시 썼고, 1 은 날짜를 모른다
             self.assertEqual(self.run_main({**auto, "RECHECK_LIMIT": "1"}), (0, [2]))
@@ -259,6 +259,7 @@ class RecheckUnsourcedTest(unittest.TestCase):
         self.assertEqual(self.run_main({"RECHECK_LIMIT": "1"}, stale=(6,)), (0, [2]))
         self.assertEqual(self.run_main({"RECHECK_DRY_RUN": "1"}), (0, []))
         self.assertEqual(self.run_main({"RECHECK_LIMIT": "x"}), (2, []))
+        self.assertEqual(self.run_main({"RECHECK_LIMIT": "0"}), (0, []))
 
     @unittest.skipUnless(yaml, "PyYAML 필요")
     def test_workflow_runs_by_hand_or_only_when_a_daily_number_is_set(self) -> None:

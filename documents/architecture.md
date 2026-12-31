@@ -148,6 +148,7 @@ flowchart TD
 | `.github/ISSUE_TEMPLATE/dataset-review.yml` | 검토 요청 이슈 폼 (홈페이지가 이 폼을 prefill) |
 | `.github/workflows/dataset-review.yml` | 이슈 생성 시 검토를 실행하는 GitHub Actions 워크플로 |
 | `.github/workflows/export-reviews.yml` | 검토 결과를 CSV/JSON 으로 집계·커밋하는 워크플로(검토 완료 시·라벨 변경 시·매일·수동) |
+| `scripts/post_result.sh`, `scripts/finish_labels.sh` | 두 검토 워크플로가 함께 쓰는 결과 댓글 등록(재시도·중복 방지)과 상태 라벨 정리 |
 | `.github/workflows/review-watchdog.yml` + `scripts/review_watchdog.py` | 실행되지 않았거나 실패한 최근 이슈를 하루 한 번 자동 재시도 |
 | `.github/workflows/recheck-unsourced.yml` + `scripts/recheck_unsourced.py` | 근거가 없거나 라이선스·출처·항목 판단이 어긋난 예전 검토를 골라 다시 검토(수동 실행 전용, 기본 `dry_run`) |
 | `scripts/paper_source.py` | 논문 PDF 확보(첨부·모든 URL·페이지가 안내한 PDF·같은 제목의 arXiv)와 원문을 읽었는지 판단 |

@@ -184,20 +184,7 @@ jobs:
         if: ${{ !cancelled() && steps.load_issue.outcome != 'failure' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # `gh issue comment` 는 GraphQL 을 쓰는데, GitHub GraphQL 일시 오류("Something went
-        # wrong while executing your query")로 검토는 끝났는데 결과 댓글만 유실된 적이 있다.
-        # REST API 로 등록하고 일시 오류에 대비해 최대 4회 재시도한다.
-        run: |
-          for i in 1 2 3 4; do
-            if gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments" \
-                 -F body=@review.md --silent; then
-              exit 0
-            fi
-            echo "::warning::검토 결과 댓글 등록 실패 ($i/4) → $((i * 5))초 후 재시도"
-            sleep $((i * 5))
-          done
-          echo "::error::검토 결과 댓글을 등록하지 못했습니다(GitHub API 오류)."
-          exit 1
+        run: bash scripts/post_result.sh review.md
 
       - name: 라벨 정리
         # 번호를 잘못 지정한 실행이면 엉뚱한 이슈의 라벨을 건드리지 않는다.
@@ -206,21 +193,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REVIEW_OUTCOME: ${{ steps.run_review.outcome }}
           COMMENT_OUTCOME: ${{ steps.post_comment.outcome }}
-        run: |
-          gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "reviewing" || true
-          gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "rerun-review" || true
-          # 검토가 성공했더라도 결과 댓글 등록이 실패했으면 reviewed 로 표시하지 않는다.
-          if [ "$REVIEW_OUTCOME" = "success" ] && [ "$COMMENT_OUTCOME" = "success" ]; then
-            # 결과 라벨이 없으면 다음 날 자동 점검이 중단된 검토로 보고 다시 검토한다. 일시 오류에 대비해 재시도한다.
-            for i in 1 2 3; do
-              gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "reviewed" && break
-              sleep $((i * 5))
-            done
-            # 이전 실패 표시를 지운다. 남아 있으면 재검토에 성공해도 목록·대시보드에 계속 '실패'로 보인다.
-            gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "review-failed" || true
-          else
-            gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "review-failed" || true
-          fi
+        run: bash scripts/finish_labels.sh
 
       - name: 검토 실패 시 run 을 실패로 표시
         # 위 단계에서 실패 사유는 이미 이슈 댓글과 review-failed 라벨로 남긴다.

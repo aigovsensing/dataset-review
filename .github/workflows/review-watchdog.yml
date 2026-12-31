@@ -18,8 +18,6 @@ concurrency:
 
 permissions:
   contents: read
-  issues: read
-  actions: write # 검토 워크플로 실행(workflow_dispatch)에 필요
 
 jobs:
   # 사이트가 열리지 않거나 집계가 멈추면 이 작업이 실패해 GitHub 이 저장소 관리자에게 메일로 알린다.
@@ -69,6 +67,10 @@ jobs:
   retry:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write # 결과는 있는데 라벨만 잘못 남은 이슈의 라벨을 바로잡는다
+      actions: write # 검토 워크플로 실행(workflow_dispatch)에 필요
     steps:
       - name: 저장소 체크아웃
         uses: actions/checkout@v7

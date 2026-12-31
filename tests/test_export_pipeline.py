@@ -279,9 +279,66 @@ class WatchdogTest(unittest.TestCase):
             (True, self.issue()), (True, self.issue(labels=("review-failed",))), (True, self.issue(labels=("reviewing",))),
             (False, self.issue(labels=("reviewed",))), (False, self.issue(labels=("reviewed", "review-failed"))),
             (False, self.issue(created_h=80, labels=("review-failed",))), (False, self.issue(idle_h=1)), (False, self.issue(pull_request={})),
+            (False, self.issue(idle_h=1, labels=("reviewing",))),
+            (True, self.issue(created_h=9000, labels=("reviewed", "reviewing"))),  # 재검토가 도중에 끊긴 이슈
             (True, self.issue(created_h=9000, idle_h=9000, labels=("dataset-review",))),  # 한 번도 시작되지 않은 이슈는 오래돼도 챙긴다
         ):
-            self.assertIs(W.needs_retry(issue, self.NOW), expected, issue)
+            self.assertIs(W.needs_check(issue, self.NOW), expected, issue)
+
+    def test_decision_follows_the_order_of_comments(self) -> None:
+        say = lambda *bodies: [{"user": {"login": "github-actions[bot]"}, "body": b} for b in bodies]  # noqa: E731
+        start, fail = "🤖 자동 법적 리스크 검토를 시작합니다. 잠시만", "## ⚠️ 자동 법적 리스크 검토 실패\n\n429"
+        done, empty = f"## {E.REVIEW_MARKER}\n본문", f"## ⚠️ 자동 법적 리스크 검토 실패\n\n{W.PERMANENT_FAILURES[0]}"
+        for expected, labels, comments in (
+            ("label", ("review-failed",), (start, fail, start, done)), ("label", (), (start, done)), ("label", ("reviewing",), (start, done)),
+            ("retry", ("review-failed",), (start, done, start, fail)), ("retry", ("reviewing",), (start,)), ("retry", (), ()),
+            ("retry", ("reviewed", "reviewing"), (start, done, start)), ("retry", ("reviewed", "reviewing"), (start, done, start, start)),
+            ("stuck", ("reviewed", "reviewing"), (start, done, start, start, start)), ("", ("review-failed",), (start, empty)),
+        ):
+            self.assertEqual(W.decide(self.issue(labels=labels), "dataset-review", say(*comments), self.NOW), expected, (labels, comments))
+        old = self.issue(created_h=9000, labels=("reviewed", "reviewing"))
+        self.assertEqual(W.decide(old, "dataset-review", say(start, done, start), self.NOW), "retry")
+        # 사람이 결과 양식을 흉내 낸 댓글로 '검토 완료'가 되지는 않는다.
+        self.assertEqual(W.decide(self.issue(), "dataset-review", [{"user": {"login": "someone"}, "body": done}], self.NOW), "retry")
+        self.assertEqual(W.decide(self.issue(), "paper-review", say("🤖 자동 논문 법무 검토를 시작합니다", "종합의견: 가능"), self.NOW), "label")
+
+    def test_start_notices_match_the_workflows(self) -> None:
+        for name in W.WORKFLOWS.values():
+            text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+            for notice in W.START_NOTICES:
+                self.assertIn(notice, text)
+
+    def test_finished_review_without_a_label_is_labelled_instead_of_repeated(self) -> None:
+        done = {"user": {"login": "github-actions[bot]"}, "body": f"## {E.REVIEW_MARKER}"}
+        with mock.patch.object(W, "send") as send:
+            self.assertEqual(self.run_main(1, comments=[done]).call_count, 0)
+            self.assertEqual([c.args[0] for c in send.call_args_list], ["POST"])
+            self.assertEqual(send.call_args.args[3], {"labels": ["reviewed"]})
+            send.reset_mock()
+            self.run_main(1, comments=[done], WATCHDOG_DRY_RUN="1")
+            send.assert_not_called()
+            W.mark_reviewed("o/r", self.issue(3, labels=("dataset-review", "review-failed", "reviewing")), "t")
+            self.assertEqual([c.args[1].rsplit("/", 1)[1] for c in send.call_args_list], ["labels", "review-failed", "reviewing"])
+
+    def test_one_unreadable_issue_does_not_stop_the_others_and_untried_ones_go_first(self) -> None:
+        now = datetime.now(timezone.utc)
+        self.NOW = now
+        started = {"user": {"login": "github-actions[bot]"}, "body": "검토를 시작합니다"}
+
+        def get(url: str, _token: str) -> list:
+            if "/comments" in url:
+                number = int(url.split("/issues/")[1].split("/")[0])
+                if number == 3:
+                    raise OSError("일시 오류")
+                return [started] if number < 3 else []  # 오래된 0~2번은 이미 한 번 시도했다
+            return [] if "paper-review" in url else [self.issue(n, created_h=30 - n) for n in range(9)]
+        out = StringIO()
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "t", "GITHUB_REPOSITORY": "o/r", "WATCHDOG_DRY_RUN": ""}), \
+                mock.patch.object(W, "gh_get", side_effect=get), mock.patch.object(W, "dispatch") as dispatch, \
+                redirect_stdout(out), mock.patch("sys.stderr", StringIO()):
+            self.assertEqual(W.main(), 1)  # 확인하지 못한 이슈가 있었음을 알린다
+        self.assertEqual([c.args[2] for c in dispatch.call_args_list], [4, 5, 6, 7, 8])
+        self.assertIn("이번에 실행하지 않은 이슈: #0, #1, #2", out.getvalue())
 
     def test_missing_input_is_not_retried(self) -> None:
         for script, text in zip(("dataset_review.py", "paper_review.py"), W.PERMANENT_FAILURES):
