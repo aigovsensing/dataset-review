@@ -50,7 +50,12 @@ MAX_SECONDS = 40             # 응답 하나를 받는 전체 시간 상한. TIM
 Evidence = tuple[str, str, str]  # (제목, URL, 내용 요약)
 
 # 쉼표로 이어 적은 두 주소는 나누고, 짝이 맞는 괄호(위키백과·DOI)와 '/' 바로 뒤의 한글 경로는 주소에 포함한다.
-URL_RE = re.compile(r"https?://(?:(?![,;]https?://)[A-Za-z0-9\-._~:/?#@!$&*+,;=%\[\]]|(?<!\])\([^\s()가-힣]*\)|(?<=/)[가-힣][\w%\-]*)+")
+# 단 '/' 뒤가 조사뿐이면("https://example.com/에서") 주소가 아니라 문장이다.
+_PARTICLE = r"(?:에서는|에서|에는|에도|에|으로|로|를|을|의|와|과|은|는|이|가|도|및|부터|까지)(?![\w%\-])"
+URL_RE = re.compile(r"https?://(?:(?![,;]https?://)[A-Za-z0-9\-._~:/?#@!$&*+,;=%\[\]]|(?<!\])\((?!https?://)[^\s()가-힣]*\)"
+                    rf"|(?<=/)(?!{_PARTICLE})[가-힣][\w%\-]*)+")
+# 이 사이트들의 주소에는 괄호가 없다. "…/datasets/a/b(CC-BY-4.0)" 의 괄호는 주소 뒤에 적은 설명이다.
+_NOTE_RE = re.compile(r"^(https?://(?:www\.|export\.)?(?:huggingface\.co|hf\.co|github\.com|arxiv\.org)/[^(]*)\(.*", re.I)
 KEYWORDS = (
     "license", "licence", "licensed", "terms of use", "terms and conditions", "copyright", "consent", "privacy",
     "personal", "pii", "biometric", "face", "ethic", "scrap", "crawl", "collected", "source", "citation",
@@ -96,7 +101,8 @@ class _SafeRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D401
         _check_url(newurl)
         new = super().redirect_request(req, fp, code, msg, headers, newurl)
-        if new is not None and new.host != req.host:
+        # req.host 는 프록시를 거치면 프록시 주소가 되므로 주소에서 직접 읽는다
+        if new is not None and urllib.parse.urlsplit(new.full_url).netloc.lower() != urllib.parse.urlsplit(req.full_url).netloc.lower():
             new.remove_header("Authorization")  # 다른 사이트로 옮겨 가면 토큰을 보내지 않는다
         return new
 
@@ -112,6 +118,8 @@ def open_url(request: urllib.request.Request, timeout: float, seconds: float):
             def connect(self):
                 super().connect()
                 socks.append(self.sock)
+                if expired.is_set():  # 연결하는 사이에 시간이 다 됐다. 이 연결은 cut() 이 끊지 못한다
+                    raise TimeoutError("응답이 너무 느립니다")
         return Connection
 
     class Http(urllib.request.HTTPHandler):
@@ -223,7 +231,7 @@ def strip_tags(s: str) -> str:
 
 
 _LICENSE_HEAD_RE = re.compile(
-    r"^[ \t]*(?:#{1,6}|\*\*|<h[1-6][^>]*>)[^\n]{0,40}?(?:licen[cs]|terms of|라이[선센]스|이용 ?(?:약관|조건))[^\n]*", re.I | re.M)
+    r"^[ \t]*(?:#{1,6}|\*\*|<h[1-6][^>\n]{0,200}>)[^\n]{0,40}?(?:licen[cs]|terms of|라이[선센]스|이용 ?(?:약관|조건))[^\n]*", re.I | re.M)
 _LICENSE_RE = re.compile(r"licen[cs]e|terms of (?:use|service)|terms and conditions|라이[선센]스|이용 ?(?:약관|조건)|저작권|copyright", re.I)
 _TERMS_RE = re.compile(
     r"\bCC[ -]?(?:BY|0)|creative commons|\bMIT\b|apache|\bBSD\b|\bGPL|\bODC|\bODbL|commercial|research (?:use|purpose)|redistribut|permission|"
@@ -879,7 +887,7 @@ def classify_url(url: str) -> tuple[str, tuple]:
 
 def find_urls(text: str) -> list[str]:
     """글에 적힌 주소들(중복 제거). 문장 부호는 떼고 한글 경로는 조회할 수 있는 꼴로 바꾼다."""
-    urls = (u.rstrip(".,;:]'\"") for u in URL_RE.findall(text or ""))
+    urls = (_NOTE_RE.sub(r"\1", u).rstrip(".,;:]'\"") for u in URL_RE.findall(text or ""))
     return list(dict.fromkeys(urllib.parse.quote(u, safe="%/:?#[]@!$&'()*+,;=~") for u in urls))
 
 
@@ -895,6 +903,9 @@ def was_read(url: str, evidence: list[Evidence]) -> bool:
     if kind == "generic":
         return any(url.rstrip("/") == e[1].rstrip("/") for e in evidence)
     key = re.escape("/".join(args).lower())
+    if kind == "github":  # 이름이 바뀐 저장소는 근거의 주소가 새 이름이다. 제목에는 요청한 이름이 남는다
+        if any(re.search(rf" · {key}(?:$|\s)", e[0].lower()) for e in evidence):
+            return True
     return any(re.search(rf"/{key}(?:$|[/#?]|v\d)", e[1].lower()) for e in evidence)
 
 

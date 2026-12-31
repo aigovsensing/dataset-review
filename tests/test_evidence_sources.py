@@ -482,6 +482,15 @@ class RealSocketTest(unittest.TestCase):
             ES.http_get(self.serve(drip))
         self.assertLess(time.monotonic() - began, 5)
 
+    def test_a_connection_made_after_the_limit_is_given_up(self) -> None:
+        def slow(self_) -> None:
+            time.sleep(0.3)
+            connect(self_)
+        connect = ES.http.client.HTTPConnection.connect
+        with mock.patch.object(ES, "MAX_SECONDS", 0.1), mock.patch.object(ES.http.client.HTTPConnection, "connect", slow), \
+                self.assertRaises(TimeoutError):
+            ES.http_get(self.serve(self.http(b"ok")))
+
     def test_korean_pages_in_other_encodings_and_compressed_pages_are_readable(self) -> None:
         page = "<html><head>{}<title>음성 말뭉치</title></head><p>라이선스: 비상업적 연구 목적으로만 이용. 똠방</p></html>"
         for ctype, meta in (("text/html; charset=euc-kr", ""), ("text/html", '<meta charset="euc-kr">'), ("text/html; charset=nope", "")):
@@ -546,8 +555,19 @@ class CompletenessTest(unittest.TestCase):
             ("https://ko.wikipedia.org/wiki/한국어 참고", ["https://ko.wikipedia.org/wiki/%ED%95%9C%EA%B5%AD%EC%96%B4"]),
             ("[a](https://a.co/x)에서, https://a.co/y에서", ["https://a.co/x", "https://a.co/y"]),
             ("[https://a.co/x](https://a.co/x)", ["https://a.co/x"]),
+            ("https://a.co/에서 받고 https://b.co/d/의 자료", ["https://a.co/", "https://b.co/d/"]),
+            ("https://ko.wikipedia.org/wiki/이순신", ["https://ko.wikipedia.org/wiki/%EC%9D%B4%EC%88%9C%EC%8B%A0"]),
+            ("https://huggingface.co/datasets/a/b(CC-BY-4.0), https://arxiv.org/abs/2301.00001(v2)",
+             ["https://huggingface.co/datasets/a/b", "https://arxiv.org/abs/2301.00001"]),
+            ("https://github.com/a/b(https://hf.co/datasets/a/b)", ["https://github.com/a/b", "https://hf.co/datasets/a/b"]),
+            ("https://doi.org/10.1016/S0140-6736(20)30183-5", ["https://doi.org/10.1016/S0140-6736(20)30183-5"]),
         ):
             self.assertEqual(ES.find_urls(text), want, text)
+
+    def test_a_renamed_repository_counts_as_read(self) -> None:
+        found = [("GitHub 저장소 메타데이터 · old/data", "https://github.com/new/data", "license=MIT")]
+        self.assertTrue(ES.was_read("https://github.com/old/data", found))
+        self.assertFalse(ES.was_read("https://github.com/old/dat", found))
 
     def test_the_same_source_is_recognised_under_other_addresses(self) -> None:
         for url, want in (("https://doi.org/10.5281/zenodo.123", ("zenodo", ("123",))), ("https://hf.co/datasets/a/b", ("hf", ("a/b",))),

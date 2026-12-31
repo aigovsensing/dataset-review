@@ -237,19 +237,20 @@ def parse_form(body: str, labels: dict[str, str]) -> dict[str, str]:
     새 칸이 아니라 앞 칸의 내용으로 이어 붙인다(그렇지 않으면 그 뒤의 내용이 버려지거나 앞 칸을 덮어쓴다).
     """
     fields: dict[str, str] = {}
-    current = None
+    current = host = None  # host: 옛 요청이 통째로 붙여 넣어진 칸
     for chunk in re.split(r"^###[ \t]+", body.replace("\r\n", "\n"), flags=re.MULTILINE)[1:]:
         heading, _, value = chunk.partition("\n")
         key = labels.get(heading.strip())
         if key and key not in fields:
             current = key
             fields[key] = value.strip()
-        elif key and "extra_notes" in fields and list(fields).index(key) > list(fields).index("extra_notes"):
-            # 설명 칸에 옛 요청을 통째로 붙여 넣으면 그 안의 라벨이 진짜 칸보다 먼저 나온다. 뒤에 나온 것이 진짜 칸이다.
-            fields["extra_notes"] += f"\n\n### {heading.strip()}\n\n{fields.pop(key)}"
+        elif key and host and list(fields).index(key) > list(fields).index(host):
+            # 한 칸에 옛 요청을 통째로 붙여 넣으면 그 안의 라벨이 진짜 칸보다 먼저 나온다. 뒤에 나온 것이 진짜 칸이다.
+            fields[host] += f"\n\n### {heading.strip()}\n\n{fields.pop(key)}"
             current = key
             fields[key] = value.strip()
         elif current:
+            host = host or (current if key else None)
             target = "extra_notes" if current == "system_prompt" else current  # 선택 칸 뒤에 덧붙인 글은 설명으로 본다
             fields[target] = f"{fields.get(target, '')}\n\n### {chunk.strip()}".strip()
     return {key: "" if value in NO_RESPONSE_MARKERS else value for key, value in fields.items()}
@@ -808,9 +809,13 @@ def ensure_detail_section_header(text: str) -> str:
 
 
 # 프롬프트가 요구하는 고정 판정 줄: "**판정: 추가 검토 필요**" (볼드·이모지·공백·표 변형 허용, "사용 가능 여부"는 판정이 아니다)
+# 뒤의 두 가지는 모델이 문구를 조금 바꾼 경우다("판정 결과: …", "최종 판정은 … 입니다"). 멀쩡한 검토를 버리지 않도록 받아 준다.
 _VERDICT_MARKER_RES = tuple(re.compile(
-    label + r"[ \t*_`]*[:：|—–-][^\w\n]*(사용\s*비권고|추가\s*검토\s*필요|사용\s*가능)(?![ \t]*(?:여부|성))"
-) for label in (r"판정", r"내부[ \t]*검토[ \t]*결과"))
+    label + r"[^\w\n]*(사용\s*비권고|추가\s*검토\s*필요|사용\s*가능)(?![ \t]*(?:여부|성))"
+) for label in (
+    r"판정[ \t*_`]*[:：|—–-]", r"내부[ \t]*검토[ \t]*결과[ \t*_`]*[:：|—–-]",
+    r"판정(?:[ \t]{0,3}(?:결과|의견))?(?:[ \t]{0,3}[(（][^)）\n]{1,20}[)）])?[ \t*_`]{0,8}[:：|—–-]", r"(?:최종|종합)[ \t]?판정(?:[ \t]?결과)?[은는][ \t]",
+))
 
 
 def detect_verdict(text: str) -> tuple[str | None, str]:

@@ -36,7 +36,7 @@ class ConcernTest(unittest.TestCase):
                      {"collection_check": "연구자가 직접 촬영 ([출처](https://en.wikipedia.org/wiki/CIFAR-10))"},
                      {"collection_check": "WebNLG 재구성, 원본은 Attribution-NonCommercial 4.0"},
                      {"collection_check": "ETT 를 재구성, 원본은 CC BY-NoDerivatives"},
-                     {"collection_check": "ImageNet 미사용, 자체 촬영"}, {"collection_check": "ImageNet은 사용하지 않고 자체 촬영"},
+                     {"collection_check": "ImageNet 미사용, 자체 촬영"}, {"collection_check": "직접 수집한 데이터이며 ImageNet 미사용"}, {"collection_check": "ImageNet은 사용하지 않고 자체 촬영"},
                      {"collection_check": "PETTING 동물원 영상을 직접 촬영"}):
             self.assertEqual(self.one(**fine), [], fine)
 

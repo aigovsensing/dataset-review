@@ -74,7 +74,11 @@ def terms(text: str) -> tuple[set[str], set[str]]:
     return names, limits
 
 
-_CODE_RE = re.compile(r"코드|\bcode\b|소프트웨어|software", re.I)
+# 코드가 곧 내용물인 데이터셋("코드 생성 벤치마크", "코드 스니펫")의 말은 소스코드의 라이선스를 가리키지 않는다.
+_CODE_RE = re.compile(
+    r"코드(?!\s*(?:생성|스니펫|조각|샘플|예제|벤치마크|리뷰|검색|요약|완성|이해|번역|추론|문제|수정|편집|쌍|모음|말뭉치|코퍼스|파일))"
+    r"|\bcode\b(?![ -]*(?:generation|snippet|sample|example|benchmark|review|search|summar|completion|understanding|translation|reasoning|problem|edit|pair|corpus|file))"
+    r"|소프트웨어|software", re.I)
 
 
 def data_part(review: str) -> str:
