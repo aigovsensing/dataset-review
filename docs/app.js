@@ -1143,7 +1143,44 @@
     return classifyRisk(j && j.trim() ? j : c);
   }
 
+  // 같은 이름으로 다시 검토되어 판정이 달라진 이슈를 찾는다. 이슈 번호 → 비교 대상 검토(other).
+  //  - 최신 검토: 판정이 다른 가장 최근의 이전 검토  - 이전 검토: 판정이 다른 최신 검토
+  function verdictChanges(rows) {
+    const groups = new Map();
+    rows.forEach((r) => {
+      const key = String(r.dataset || "").trim().toLowerCase().replace(/\s+/g, " ");
+      if (!key || !r.verdict || r.status !== "reviewed") return;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(r);
+    });
+    const out = new Map();
+    groups.forEach((list) => {
+      list.sort((a, b) => b.issue - a.issue);
+      const latest = list[0];
+      const previous = list.find((r) => r.verdict !== latest.verdict);
+      if (!previous) return;
+      out.set(latest.issue, { other: previous, isLatest: true });
+      list.slice(1).forEach((r) => {
+        if (r.verdict !== latest.verdict) out.set(r.issue, { other: latest, isLatest: false });
+      });
+    });
+    return out;
+  }
+  function verdictChangeText(change) {
+    const params = { v: t(change.other.verdict), n: change.other.issue };
+    return change.isLatest ? t("이전 판정: {v} (#{n})", params) : t("최신 판정: {v} (#{n})", params);
+  }
+
+  // Gemini 그라운딩이 준 임시 리다이렉트 링크는 시간이 지나면 404 가 된다(2026-12 표본 확인: 57건 모두 만료).
+  // 최근 검토의 링크는 아직 열릴 수 있으므로 30일이 지난 검토만 만료로 본다.
+  const TEMP_LINK_DAYS = 30;
+  function isExpiredLink(href, updatedAt, now) {
+    if (!/^https:\/\/vertexaisearch\.cloud\.google\.com\/grounding-api-redirect\//i.test(href)) return false;
+    return now - Date.parse(updatedAt || "") > TEMP_LINK_DAYS * 86400000;
+  }
+
   const dashState = {
+    changes: new Map(), // 재검토로 판정이 달라진 이슈(verdictChanges)
     rows: [], exportedAt: "", filter: null, confidence: null, search: "", loaded: false, page: 1, pageSize: 5,
     section: null, // 대시보드 세부 메뉴(선택된 섹션 key)
     litSearch: "", // 소송 현황 데이터셋 검색어
@@ -1167,6 +1204,7 @@
       .then((data) => {
         // 구버전(JSON 배열)과 신버전({ exported_at, rows })을 모두 지원한다.
         dashState.rows = Array.isArray(data) ? data : (Array.isArray(data.rows) ? data.rows : []);
+        dashState.changes = verdictChanges(dashState.rows);
         dashState.exportedAt = Array.isArray(data) ? "" : (data.exported_at || "");
         renderDashboard();
       })
@@ -1301,7 +1339,7 @@
     const sm = litStrengthMeta(r.litigation_strength);
     const dsName = r.dataset || ("#" + r.issue);
     const caseName = r.litigation_case && String(r.litigation_case).trim()
-      ? escapeHtml(r.litigation_case)
+      ? escapeHtml(plainLinks(r.litigation_case))
       : '<span class="dim">사건명 확인 불가</span>';
     const docket = r.litigation_docket && String(r.litigation_docket).trim()
       ? `<span class="lit-dot" aria-hidden="true">·</span>` +
@@ -1314,9 +1352,9 @@
       `<span class="lbadge ${sm.cls}">${sm.label}</span></div>` +
       `<div class="lit-card-case">⚖️ ${caseName}</div>` +
       `<div class="lit-parties">` +
-      `<span class="lit-party plaintiff"><span class="role">원고</span>${litParty(r.litigation_plaintiff)}</span>` +
+      `<span class="lit-party plaintiff"><span class="role">원고</span>${litParty(plainLinks(r.litigation_plaintiff))}</span>` +
       `<span class="lit-vs">v.</span>` +
-      `<span class="lit-party defendant"><span class="role">피고</span>${litParty(r.litigation_defendant)}</span>` +
+      `<span class="lit-party defendant"><span class="role">피고</span>${litParty(plainLinks(r.litigation_defendant))}</span>` +
       docket +
       `</div>` +
       `<div class="lit-card-detail" data-lit-detail="${idx}" hidden>${litDetailHtml(r)}</div>` +
@@ -1430,9 +1468,9 @@
   function litDetailHtml(r) {
     const field = (label, val, wide) =>
       `<div class="lit-field${wide ? " wide" : ""}"><dt>${label}</dt>` +
-      `<dd>${val && String(val).trim() ? escapeHtml(val) : '<span class="dim">—</span>'}</dd></div>`;
+      `<dd>${val && String(val).trim() ? basisCell(val, r.updated_at) : '<span class="dim">—</span>'}</dd></div>`;
     const quote = r.litigation_quote && String(r.litigation_quote).trim()
-      ? `<blockquote class="lit-quote">${escapeHtml(r.litigation_quote)}</blockquote>`
+      ? `<blockquote class="lit-quote">${basisCell(r.litigation_quote, r.updated_at)}</blockquote>`
       : '<span class="dim">—</span>';
     return (
       `<div class="lit-detail"><dl class="lit-grid">` +
@@ -1827,10 +1865,15 @@
     });
   }
 
+  // 좁은 칸·툴팁·카드 제목에서는 링크 주소를 빼고 라벨만 보여준다(링크는 펼친 상세에서 연다).
+  function plainLinks(v) {
+    return String(v || "").replace(/\[([^\]]+)\]\(https?:[^)]*\)/g, "[$1]");
+  }
+
   function riskCell(row, key) {
     const lv = itemRisk(row, key);
-    const txt = (row[key + "_check"] || row[key + "_judgment"] || "").replace(/`/g, "");
-    const full = [row[key + "_check"], row[key + "_judgment"]].filter(Boolean).join(" · ");
+    const txt = plainLinks(row[key + "_check"] || row[key + "_judgment"]).replace(/`/g, "");
+    const full = [row[key + "_check"], row[key + "_judgment"]].filter(Boolean).map(plainLinks).join(" · ");
     const inner = escapeHtml(txt) || "<span class='dim'>-</span>";
     const dataFull = full ? ` data-full="${escapeHtml(full)}"` : "";
     return (
@@ -1882,10 +1925,12 @@
             ? `<span class="dim" title="미국 소송 기록(CourtListener)에서 찾지 못했습니다. 그 외 소송은 별도 확인이 필요합니다">미발견</span>`
             : `<span class="dim">-</span>`;
       const cm = confidenceMeta(r.review_confidence);
+      const change = dashState.changes.get(r.issue);
       const main =
         `<tr class="ds-row" data-idx="${idx}">` +
         `<td><span class="ds-link">${escapeHtml(r.dataset || ("#" + r.issue))}</span></td>` +
-        `<td><span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span></td>` +
+        `<td><span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span>` +
+        `${change ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(verdictChangeText(change))}</span></div>` : ""}</td>` +
         `<td>${riskCell(r, "license")}</td>` +
         `<td>${riskCell(r, "collection")}</td>` +
         `<td>${riskCell(r, "privacy")}</td>` +
@@ -1901,7 +1946,7 @@
 
   // 판단 근거의 `[출처 N](url)` 마크다운 링크를 짧은 클릭형 링크로 변환한다.
   // 원문의 초장문 Vertex AI 리다이렉트 URL이 그대로 노출돼 표가 우측으로 잘리던 문제를 해결.
-  function basisCell(v) {
+  function basisCell(v, updatedAt) {
     if (!v || !String(v).trim()) return '<span class="dim">-</span>';
     const s = String(v);
     const re = /\[([^\]]+)\]\(([^)]+)\)/g;
@@ -1910,7 +1955,10 @@
       out += escapeHtml(s.slice(last, m.index));
       const label = escapeHtml(m[1].trim());
       const href = m[2].trim();
-      if (/^https?:\/\//i.test(href)) {
+      if (isExpiredLink(href, updatedAt, Date.now())) {
+        out += `<span class="src-link expired" title="검색 도구의 임시 링크라 더 이상 열리지 않습니다. 재검토하면 새 출처로 갱신됩니다">` +
+          `${label} · <span>출처 링크 만료</span></span>`;
+      } else if (/^https?:\/\//i.test(href)) {
         out += `<a class="src-link" href="${escapeHtml(href)}" target="_blank" rel="noopener">🔗 ${label}</a>`;
       } else {
         out += escapeHtml(m[0]);
@@ -1924,16 +1972,23 @@
   function detailHtml(r) {
     const vm = verdictMeta(r.verdict);
     const cm = confidenceMeta(r.review_confidence);
-    const cell = (v) => (v && String(v).trim() ? escapeHtml(String(v)) : '<span class="dim">-</span>');
+    const cell = (v) => basisCell(v, r.updated_at);
+    const change = dashState.changes.get(r.issue);
+    const changeHtml = change
+      ? `<p class="di-change">🔁 <a href="${escapeHtml(change.other.url || "#")}" target="_blank" rel="noopener">` +
+        `${escapeHtml(verdictChangeText(change))}</a> ` +
+        `<span class="dim">같은 이름의 다른 검토와 판정이 다릅니다. 두 검토의 근거를 비교하세요.</span></p>`
+      : "";
     const rowsHtml = ITEMS.map((it) =>
       `<tr><td>${it.label}</td>` +
       `<td>${cell(r[it.key + "_check"])}</td>` +
       `<td>${cell(r[it.key + "_judgment"])}</td>` +
-      `<td class="basis-cell">${basisCell(r[it.key + "_basis"])}</td></tr>`
+      `<td class="basis-cell">${cell(r[it.key + "_basis"])}</td></tr>`
     ).join("");
     return (
       `<div class="detail-inner">` +
       `<p class="di-verdict">종합 판정: <span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span></p>` +
+      changeHtml +
       `<p class="di-confidence">AI 자동리뷰 결과 만족도: <span class="cbadge ${cm.cls}">${cm.icon} ${cm.label}</span></p>` +
       `<table class="detail-table"><thead><tr><th>검토 항목</th><th>확인 결과</th>` +
       `<th>내부 판단</th><th>판단 근거</th></tr></thead><tbody>${rowsHtml}</tbody></table>` +
