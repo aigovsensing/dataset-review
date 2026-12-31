@@ -22,6 +22,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from export_dataset_reviews import parse_model
+
 API = "https://api.github.com"
 OUT_DIR = Path(__file__).resolve().parent.parent / "docs" / "data"
 
@@ -31,7 +33,6 @@ CSV_FIELDS = [
     "model", "author", "created_at", "updated_at", "url", "state", "comments",
 ]
 
-_MODEL_RE = re.compile(r"모델 정보:\*\*\s*`([^`]+)`")
 
 
 def gh_get(url: str, token: str, attempts: int = 4):
@@ -148,9 +149,7 @@ def parse_paper(body: str) -> dict:
     data = {k: "" for k in ("experiment", "data_type", "privacy", "copyright", "summary", "model")}
     if not body:
         return data
-    m = _MODEL_RE.search(body)
-    if m:
-        data["model"] = m.group(1).strip()
+    data["model"] = parse_model(body)
 
     exp = _field(body, r"실험\s*데이터셋\s*사용\s*논문\s*여부")
     # 결론 섹션의 'Dataset을 이용한 실험 논문인가?'도 보조 근거로 사용

@@ -54,7 +54,17 @@ CONFIDENCE_LABELS = {
 }
 
 _VERDICT_RE = re.compile(r"(사용 가능|추가 검토 필요|사용 비권고)")
-_MODEL_RE = re.compile(r"모델 정보:\*\*\s*`([^`]+)`")
+# 검토 댓글의 모델 표기. 위에서부터 시도한다. 하이브리드는 최종 작성 모델을 대표로 쓴다.
+_MODEL_RES = (
+    re.compile(r"최종 작성[^`\n]*`([^`\n]+)`"),             # 하이브리드 2패스
+    re.compile(r"\*\*검토 모델[^`\n]*`([^`\n]+)`"),          # 현재 형식(단일 · PLAIN)
+    re.compile(r"모델 정보:\*\*\s*`([^`\n]+)`"),            # 2026-08 이전 형식
+    re.compile(r"자동 생성 \(model:\s*(?:`|<code>)([^`<\n]+)"),  # 꼬리말(폴백 체인만 표기된 구버전)
+)
+# 웹검색 없이 생성된 검토(PLAIN). '외부 Google 검색' 보강이 붙은 경우는 제외한다.
+_UNSEARCHED_RE = re.compile(r"\*\*검토 모델 \(PLAIN(?![^)\n]*외부 Google 검색)[^)\n]*\)")
+_LIT_UNVERIFIED_RE = re.compile(r"소송 리스크[^\n]*\n[\s*\-`]*(?:소송 (?:개요|연루 여부)[*\s]*[:：][\s*`]*)?확인 불가 \(웹검색 미수행")
+_STRENGTH_VALUE_RE = re.compile(r"근거\s*강도\**\s*[:：][\s*`]*([^\n]*)")
 _DATASET_RE = re.compile(r"대상 데이터셋\*\*\s*&nbsp;\s*`([^`]+)`")
 # '1. 요약 결론' 항목 불릿: "- **라벨** — 확인 결과: … / 내부 판단: … / 판단 근거: …"
 # 들여쓰기 허용, 구분자는 em/en 대시만(하이픈 제외 — 다음 불릿의 '-' 를 삼키지 않도록),
@@ -140,6 +150,31 @@ def confidence_from_labels(labels: list[str]) -> str:
     return ""
 
 
+def parse_model(body: str) -> str:
+    """검토 댓글에서 실제 사용한 모델명을 추출한다(논문 집계와 공용)."""
+    for pattern in _MODEL_RES:
+        m = pattern.search(body or "")
+        if m:
+            return m.group(1).strip()
+    return ""
+
+
+def litigation_status(body: str) -> str:
+    """소송 여부: '있음' / '확인 불가'(웹검색을 못 해 조사하지 못함) / '해당 없음'(검색했으나 없음).
+
+    '근거 강도' 가 적혀 있으면 소송이 보고된 것이다. 단 값이 모두 '해당 없음'·'없음' 이면
+    양식만 채운 것이므로 소송으로 세지 않는다.
+    """
+    values = _STRENGTH_VALUE_RE.findall(body)
+    if "근거 강도" in body and not (values and all(re.match(r"(?:해당 )?없음", v) for v in values)):
+        # 검색하지 않았고 결론도 '확인 불가' 인데 강도 칸만 채워진 경우는 소송으로 보지 않는다.
+        if not _LIT_UNVERIFIED_RE.search(body):
+            return "있음"
+    if _UNSEARCHED_RE.search(body) or _LIT_UNVERIFIED_RE.search(body):
+        return "확인 불가"
+    return "해당 없음"
+
+
 def parse_review(body: str) -> dict:
     """검토 댓글 본문에서 구조화 필드 추출."""
     data = {k: "" for k in (
@@ -151,9 +186,7 @@ def parse_review(body: str) -> dict:
     if not body:
         return data
 
-    m = _MODEL_RE.search(body)
-    if m:
-        data["model"] = m.group(1).strip()
+    data["model"] = parse_model(body)
     m = _DATASET_RE.search(body)
     if m:
         data["dataset"] = m.group(1).strip()
@@ -199,8 +232,7 @@ def parse_review(body: str) -> dict:
         if len(cells) >= 4:
             data[f"{key}_basis"] = clean(cells[3])
 
-    # 소송: 소송 근거 강도(강/중/약) 표기가 있으면 '있음', 아니면 '해당 없음'
-    data["litigation"] = "있음" if "근거 강도" in body else "해당 없음"
+    data["litigation"] = litigation_status(body)
     return data
 
 

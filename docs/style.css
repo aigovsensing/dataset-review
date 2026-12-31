@@ -608,7 +608,7 @@ input[type="text"]:focus, textarea:focus {
 .st-name { margin-top: 8px; font-size: 0.95rem; font-weight: 700; color: var(--text); }
 .st-mean { margin-top: 3px; font-size: 0.8rem; line-height: 1.45; color: var(--text-dim); }
 
-.st-risks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.st-risks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 16px; }
 .st-risk {
   display: flex; align-items: center; gap: 12px;
   background: var(--surface-2); border: 1px solid var(--border);

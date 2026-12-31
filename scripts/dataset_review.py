@@ -257,6 +257,32 @@ def derive_dataset_name(title: str, fields: dict[str, str]) -> str:
     return name
 
 
+# 소송을 웹검색하지 못한 검토의 '3. 소송 리스크' 표기. '해당 없음'(검색했으나 없음)과 구분한다.
+LITIGATION_UNVERIFIED = "확인 불가 (웹검색 미수행 — 소송 여부 별도 확인 필요)"
+
+_LITIGATION_SECTION_RE = re.compile(r"^(#{1,3}[ \t][^\n]*소송 리스크[^\n]*\n)(.*?)(?=^#{1,3}[ \t]|\Z)", re.S | re.M)
+# '해당 없음 (검색 결과 …)' — 검색했다는 주장이므로 섹션 어디에 있든 바꾼다.
+_SEARCHED_NONE_RE = re.compile(r"해당 없음\s*\([^)\n]*검색[^)\n]*\)")
+# 섹션의 결론 자리(첫 줄 또는 '소송 개요/연루 여부:')에 쓰인 '해당 없음'. 괄호 설명까지 함께 바꾼다.
+_LEADING_NONE_RE = re.compile(
+    r"(\A\s*(?:[-*][ \t]+)?[*`]*|^[ \t]*(?:[-*][ \t]+)?\**소송[ \t]*(?:개요|연루 여부)\**[ \t]*[:：][ \t*`]*)"
+    r"해당 없음(?:[ \t]*\([^)\n]*\))?", re.M)
+
+
+def mark_litigation_unverified(text: str) -> str:
+    """웹검색 없이 쓴 검토에서 '소송 해당 없음' 결론을 '확인 불가'로 바로잡는다.
+
+    시스템 프롬프트가 '해당 없음 (검색 결과 …)' 문구를 지정하고 있어 모델이 지시를 어기고 그대로
+    쓸 수 있으므로, 프롬프트에만 맡기지 않고 코드로도 보정한다. 소송 섹션 밖은 건드리지 않는다.
+    """
+    def fix(m: re.Match) -> str:
+        body = _SEARCHED_NONE_RE.sub(LITIGATION_UNVERIFIED, m.group(2))
+        body = _LEADING_NONE_RE.sub(lambda n: n.group(1) + LITIGATION_UNVERIFIED, body)
+        return m.group(1) + body
+
+    return _LITIGATION_SECTION_RE.sub(fix, text)
+
+
 def parse_courtlistener_url(url: str) -> dict[str, str]:
     """CourtListener docket URL 에서 사건명(슬러그)·docket id 를 추출한다.
 
@@ -284,7 +310,12 @@ def parse_courtlistener_url(url: str) -> dict[str, str]:
     return info
 
 
-def build_user_prompt(title: str, fields: dict[str, str]) -> str:
+def build_user_prompt(title: str, fields: dict[str, str], litigation_searched: bool = True) -> str:
+    """검토 요청 프롬프트를 만든다.
+
+    litigation_searched=False 는 소송을 웹검색할 수 없는 실행(PLAIN 폴백)이라는 뜻이다. 이때는 검색을
+    했다는 전제의 '해당 없음 (검색 결과 …)' 대신 '확인 불가 (웹검색 미수행 …)' 로 쓰게 한다.
+    """
     name = derive_dataset_name(title, fields)
 
     lines = [
@@ -330,13 +361,25 @@ def build_user_prompt(title: str, fields: dict[str, str]) -> str:
             "조사 결과 이 데이터셋과 소송의 연관성이 실제로 확인되지 않으면 '해당 없음'이 아니라 "
             "'소송과의 직접 연관성 미확인 — 근거: …'로 사유를 명시하고, 제공된 사건 개요는 그대로 보고한다."
         )
+    if litigation_searched:
+        litigation_rule = (
+            "[소송 리스크 — 필수] 소송 URL 제공 여부와 무관하게, 이 데이터셋(및 원본 데이터셋)이 "
+            "'저작권자 허가 없이 AI 모델 학습에 무단 사용되어 제기된 소송'에 연루됐는지 Google 검색으로 "
+            "반드시 조사하라(예: \"<데이터셋명>\" lawsuit / copyright infringement / AI training lawsuit). "
+            "확인되면 '3. 소송 리스크'에 사건 개요·근거 강도와 함께 보고하고, 검색으로도 확인되지 않으면 "
+            "'해당 없음 (검색 결과 관련 소송 미확인)'으로 표기한다(검색 없이 '해당 없음' 단정 금지)."
+        )
+    else:
+        litigation_rule = (
+            "[소송 리스크 — 웹검색 불가, 시스템 지침보다 우선] 이번 실행에서는 소송 여부를 웹검색할 수 없다. "
+            "시스템 지침의 Google 검색 지시와 '해당 없음 (검색 결과 관련 소송 미확인)' 문구를 적용하지 마라. "
+            "제공된 자료나 소송 URL 로 확인되는 소송이 있으면 '3. 소송 리스크'에 사건 개요·근거 강도와 함께 보고하고, "
+            f"없으면 '{LITIGATION_UNVERIFIED}'로만 표기한다. '해당 없음'으로 단정하거나 "
+            "'검색 결과 확인되지 않음', '검색하였으나' 처럼 검색을 수행한 것으로 읽히는 표현은 쓰지 마라."
+        )
     lines += [
         "",
-        "[소송 리스크 — 필수] 소송 URL 제공 여부와 무관하게, 이 데이터셋(및 원본 데이터셋)이 "
-        "'저작권자 허가 없이 AI 모델 학습에 무단 사용되어 제기된 소송'에 연루됐는지 Google 검색으로 "
-        "반드시 조사하라(예: \"<데이터셋명>\" lawsuit / copyright infringement / AI training lawsuit). "
-        "확인되면 '3. 소송 리스크'에 사건 개요·근거 강도와 함께 보고하고, 검색으로도 확인되지 않으면 "
-        "'해당 없음 (검색 결과 관련 소송 미확인)'으로 표기한다(검색 없이 '해당 없음' 단정 금지).",
+        litigation_rule,
         "",
         "[데이터 생성·수집 방식 — 자기 재검증 필수] '데이터 생성·수집 방식' 항목은 초안 결론을 그대로 "
         "확정하지 말고, 시스템 지침의 「🔁 필수 자기 재검증」에 따라 근거 원문을 다시 읽고 재확인한 뒤 "
@@ -1469,6 +1512,18 @@ def build_external_search_query(title: str, fields: dict[str, str]) -> str:
     return f'"{subject[:300]}" license copyright privacy lawsuit terms dataset'
 
 
+# 이번 실행에서 실제로 성공한 외부 검색 질의(소송 검색을 했는지 판단하는 데 쓴다).
+_COMPLETED_SEARCH_QUERIES: set[str] = set()
+
+
+def litigation_was_searched(title: str, fields: dict[str, str], cse: list[tuple[str, str, str]]) -> bool:
+    """외부 Google 검색에서 '소송' 질의까지 성공했는가. 질의 수 제한·중간 실패면 False."""
+    return bool(cse) and any(
+        "lawsuit" in q and q in _COMPLETED_SEARCH_QUERIES
+        for q in build_external_search_queries(title, fields)
+    )
+
+
 def build_external_search_queries(title: str, fields: dict[str, str]) -> list[str]:
     """Build focused queries covering provenance, privacy, and recent legal events.
 
@@ -1549,6 +1604,7 @@ def collect_external_search_evidence(title: str, fields: dict[str, str]) -> list
                 print("[diag] external_google_search partial_results=true", file=sys.stderr)
                 break
             raise
+        _COMPLETED_SEARCH_QUERIES.add(query)
         for item in query_results:
             if item[1] not in seen_urls:
                 results.append(item)
@@ -1614,6 +1670,7 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
     name = derive_dataset_name(title, fields)
     primary, cse = gather_evidence(title, body, fields, name)
     evidence = primary + cse
+    litigation_searched = litigation_was_searched(title, fields, cse)
 
     evidence_prompt = ""
     if evidence:
@@ -1640,7 +1697,7 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
             + ", ".join(unread) + " — 이 URL의 내용(특히 라이선스·약관)을 추측해 인용하지 말고, 해당 사실은 '확인 불가'로 표시하라."
         )
 
-    user_prompt = build_user_prompt(title, fields) + evidence_prompt + (
+    user_prompt = build_user_prompt(title, fields, litigation_searched) + evidence_prompt + (
         "\n\n[중요: 무그라운딩 최후 폴백]\n"
         "Gemini 내장 검색 도구는 없지만, 위에 '수집한 근거 자료'가 있으면 그 자료는 사용할 수 있다. "
         "제공된 이슈 내용·수집 자료 이외의 URL, 출처, 인용 번호, 최신 사실을 추측하거나 만들지 마라. "
@@ -1674,6 +1731,8 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
             text = sanitize_markdown(strip_preamble(text))
             text = linkify_bracket_citations(text, sources)
             text = restructure_review(text, name)
+            if not litigation_searched:
+                text = mark_litigation_unverified(text)
             if primary:
                 warning = (
                     "> ⚠️ **Gemini 내장 웹검색(그라운딩)을 쓸 수 없어, 요청에 포함된 URL과 공개 API"

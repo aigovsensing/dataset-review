@@ -1497,6 +1497,7 @@
     rows.forEach((r) => { counts[verdictMeta(r.verdict).key]++; });
     const privacyRisk = rows.filter((r) => itemRisk(r, "privacy") === "high").length;
     const litig = rows.filter((r) => r.litigation === "있음").length;
+    const litigUnknown = rows.filter((r) => r.litigation === "확인 불가").length;
     const reviewed = rows.filter((r) => r.status === "reviewed").length;
     const usable = counts["사용 가능"];
     const usablePct = total ? Math.round((usable / total) * 100) : 0;
@@ -1538,6 +1539,7 @@
       `<div class="st-risks">` +
       riskTile("🔒", `${privacyRisk}건`, "개인정보 리스크", "(얼굴·음성 등 식별정보 포함)") +
       riskTile("⚖️", `${litig}건`, "소송 연루", "(저작권 침해 소송 대상)") +
+      riskTile("❔", `${litigUnknown}건`, "소송 여부 확인 불가", "(웹검색 없이 검토됨)") +
       riskTile("📄", `${reviewed}/${total}`, "검토 완료", "(전체 대비 완료 건수)") +
       `</div></div>`
     );
@@ -1848,7 +1850,9 @@
       const date = r.created_at ? new Date(r.created_at).toLocaleDateString(LOCALE) : "-";
       const litig = r.litigation === "있음"
         ? `<span class="vbadge fail">있음</span>`
-        : `<span class="dim">-</span>`;
+        : r.litigation === "확인 불가"
+          ? `<span class="dim" title="웹검색 없이 검토되어 소송 여부를 조사하지 못했습니다">확인 불가</span>`
+          : `<span class="dim">-</span>`;
       const cm = confidenceMeta(r.review_confidence);
       const main =
         `<tr class="ds-row" data-idx="${idx}">` +
