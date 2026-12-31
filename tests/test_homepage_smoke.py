@@ -239,6 +239,22 @@ class HomepageSmokeTest(unittest.TestCase):
           return $$("#results-list .badge").map((e) => e.className);""", ready=".tab")
         self.assertEqual(out, ["badge done", "badge fail"])
 
+    def test_lawsuits_are_separated_from_related_cases_and_disputes(self) -> None:
+        rows = [row(4, "old", "사용 비권고", "있음", litigation_case="A v. B", litigation_strength="강"),  # 새 필드가 없는 이전 집계
+                row(3, "letter", "사용 비권고", "있음", litigation_kind="분쟁 이력", litigation_overview="경고장 수령", web_search="예"),
+                row(2, "source", "추가 검토 필요", "있음", litigation_kind="관련 소송", litigation_overview="원본: C v. D", web_search="아니오"),
+                row(1, "direct", "사용 비권고", "있음", litigation_kind="소송", litigation_case="E v. F", litigation_plaintiff="E", web_search="예")]
+        script = """const cards = () => $$("#lit-list .lit-card").map((e) => [e.querySelector(".lit-card-ds").innerText.replace("▸", "").trim(),
+            e.querySelector(".lit-kind").innerText, e.querySelector(".lit-card-case").innerText.slice(3), !!e.querySelector(".unverified"), !!e.querySelector(".lit-parties")]);
+          const r = { all: cards() }; pick("#lit-kind", "관련 소송", "change"); r.related = cards();
+          await wait(); r.count = document.querySelector("#lit-search-count").innerText; r.text = $$("#lit-kind, .lit-intro, .lit-tags").map((e) => e.innerText).join(" "); return r;"""
+        out = self.open("#dashboard/litigation", script, ready="#lit-list .lit-card", rows=rows)
+        self.assertEqual(out["all"], [["old", "소송", "A v. B", False, False], ["direct", "소송", "E v. F", False, True],
+                                      ["source", "관련 소송", "원본: C v. D", True, False], ["letter", "소송 없음 · 분쟁 이력", "경고장 수령", False, False]])
+        self.assertEqual([c[0] for c in out["related"]], ["source"])
+        self.assertIn("1건 검색됨", out["count"])
+        self.assertNotRegex(self.open("#dashboard/litigation", script, ready="#lit-list .lit-card", rows=rows, lang="en")["text"], "[가-힣]")
+
     def test_english_table_controls_are_translated(self) -> None:
         out = self.open("#dashboard/table", """await wait(); return $$(".dash-tools, .dash-filter, .dash-table thead, .dash-stale, .lit-caution, #results-status")
           .map((e) => e.innerText).join("\\n");""", lang="en", age_days=5, rows=[row(1, "a", "사용 가능", "확인 불가")])

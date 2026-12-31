@@ -22,7 +22,19 @@ window.I18N_EN = {
   "<strong>데이터 생성·수집 방식</strong> — 직접 수집 / 생성형 AI / 시뮬레이터, Upstream 데이터셋": "<strong>Data creation / collection method</strong> — self-collected / generative AI / simulator, upstream datasets",
   "<strong>데이터셋</strong>과 <strong>연구논문</strong>을 <strong>킁킁</strong>대며 라이선스 · 데이터 생성/수집 방식 · 개인정보 · 저작권의 법적 리스크를 자동 검토하여 GitHub 이슈에 결과를 등록합니다. 🔍": "<strong>Datasets</strong> and <strong>research papers</strong> get <strong>sniffed out</strong> — we automatically review legal risks in licensing · data creation/collection methods · personal information · copyright, and post the results to a GitHub issue. 🔍",
   "<strong>라이선스</strong> — 라이선스 종류, 상업적 이용/AI 학습 가능 여부, 재배포 제한": "<strong>License</strong> — license type, commercial use / AI training allowed or not, redistribution limits",
-  "<strong>저작권자의 허가 없이 AI 학습 데이터로 무단 이용</strong>되어 <strong>저작권 침해 소송에 연루된</strong> 데이터셋입니다. 아래 데이터셋을 AI 모델 학습에 사용하면 동일한 <strong>법적 리스크</strong>에 노출될 수 있으니 주의가 필요합니다. 카드를 클릭하면 <strong>침해 주장 요지 · 원고의 입증 방법 · 소장 원문 인용 · 내부 판단</strong> 등 상세 정보가 펼쳐집니다.": "These datasets were <strong>used as AI training data without the copyright holders' permission</strong> and are <strong>involved in copyright infringement lawsuits</strong>. Using them to train AI models may expose you to the same <strong>legal risk</strong>, so take care. Click a card to expand details such as the <strong>summary of the infringement claim · how the plaintiff proved it · quotes from the complaint · internal judgment</strong>. <em>Note: free-text details (rationales, lawsuit summaries) are shown in the language they were written in — mostly Korean.</em>",
+  "AI 검토에서 <strong>소송이나 저작권 분쟁이 보고된</strong> 데이터셋입니다. 아래 데이터셋을 AI 모델 학습에 사용하면 같은 <strong>법적 리스크</strong>에 노출될 수 있으니 주의가 필요합니다. 이 데이터셋의 소송인지, 원본 데이터의 소송인지, 소송 전 분쟁인지 <strong>종류 표시</strong>를 함께 확인하세요. 카드를 클릭하면 <strong>침해 주장 요지 · 원고의 입증 방법 · 소장 원문 인용 · 내부 판단</strong> 등 상세 정보가 펼쳐집니다.": "Datasets for which the AI review <strong>reported a lawsuit or copyright dispute</strong>. Training AI models on them may expose you to the same <strong>legal risk</strong>, so take care. Check the <strong>type label</strong> to see whether the lawsuit concerns this dataset, its source data, or is only a pre-litigation dispute. Click a card for details such as the <strong>infringement claims · how the plaintiff found out · complaint quotes · internal assessment</strong>. <em>Note: free-text details (rationales, lawsuit summaries) are shown in the language they were written in — mostly Korean.</em>",
+  "관련 소송": "Related lawsuit",
+  "소송 없음 · 분쟁 이력": "No lawsuit · dispute on record",
+  "이 데이터셋의 이용이 문제된 소송이 보고되었습니다.": "A lawsuit over the use of this dataset was reported.",
+  "이 데이터셋의 직접 소송은 확인되지 않았고, 원본·유사 데이터나 모델의 소송이 보고되었습니다.": "No lawsuit about this dataset itself was found; one about its source data, similar data or a model was reported.",
+  "소송은 확인되지 않았고, 경고장·삭제 요청·배포 중단 같은 분쟁이 보고되었습니다.": "No lawsuit was found; a dispute such as a cease-and-desist letter, takedown request or withdrawal was reported.",
+  "⚠️ 웹검색으로 확인되지 않음": "⚠️ Not verified by web search",
+  "웹검색 없이 AI 의 지식으로 작성된 내용입니다. 사건이 실제로 있는지, 이 데이터셋과 관련 있는지 직접 확인하세요.": "Written from the AI's own knowledge without a web search. Check for yourself that the case exists and concerns this dataset.",
+  "모든 종류": "All types",
+  "소송·분쟁 종류": "Lawsuit / dispute type",
+  "개요": "Overview",
+  "소송·분쟁 보고 <span>(관련 소송·분쟁 이력 포함)</span>": "Lawsuits / disputes reported <span>(incl. related cases and past disputes)</span>",
+  "🐶 조건과 일치하는 데이터셋이 없습니다.": "🐶 No datasets match.",
   "AI 자동리뷰 만족도 필터": "AI review satisfaction filter",
   "GitHub API 접근이 거부되었습니다 (403). 잠시 후 다시 시도하거나 아래 링크를 이용하세요.": "GitHub API access was denied (403). Try again shortly or use the link below.",
   "GitHub Actions 가 이슈를 감지하여 <a><strong>Gemini</strong></a>로 논문 원문(PDF/웹페이지)을 판독하고 <strong>개인정보 · 저작권 · 데이터셋 검증</strong>을 검토합니다.": "GitHub Actions detects the issue, reads the paper (PDF/web page) with <a><strong>Gemini</strong></a>, and reviews <strong>personal information · copyright · dataset verification</strong>.",
@@ -195,7 +207,6 @@ window.I18N_EN = {
   "미발견": "Not found",
   "미국 소송 기록(CourtListener)에서 찾지 못했습니다. 그 외 소송은 별도 확인이 필요합니다": "Not found in U.S. court records (CourtListener). Other lawsuits need a separate check",
   "웹검색 없이 검토되어 소송 여부를 조사하지 못했습니다": "Reviewed without web search, so lawsuit involvement was not investigated",
-  "소송 연루 <span>(저작권 침해 소송 대상)</span>": "Lawsuit involvement <span>(subject of a copyright infringement lawsuit)</span>",
   "소송 현황 검색 (데이터셋명·원고·피고·소송번호)": "Search lawsuits (dataset name · plaintiff · defendant · case number)",
   "소스코드 저장소": "Source code repository",
   "소스코드 저장소 URL": "Source code repository URL",
@@ -299,7 +310,6 @@ window.I18N_EN = {
   "확인 결과": "Result",
   "확인 불가": "Unable to verify",
   "회사 공용 IP를 공유하는 환경에서는 한도가 빠르게 소진될 수 있습니다.": " In environments that share a company IP, the limit can be used up quickly. ",
-  "🐶 검색어와 일치하는 소송 연루 데이터셋이 없습니다.": "🐶 No lawsuit-involved datasets match your search.",
   "🐶 이미 검토된 데이터셋이에요": "🐶 This dataset has already been reviewed",
   "💬 AI 자동리뷰 결과 만족도": "💬 AI review satisfaction",
   "💬 만족도": "💬 Satisfaction",
@@ -440,8 +450,8 @@ window.I18N_EN = {
    "$1 Satisfaction: %2"
   ],
   [
-   "^⚖️ 소송이 걸려있는 데이터셋 현황 <span>\\((\\d+)건\\)</span>$",
-   "⚖️ Datasets involved in lawsuits <span>($1)</span>"
+   "^⚖️ 소송·분쟁이 보고된 데이터셋 현황 <span>\\((\\d+)건\\)</span>$",
+   "⚖️ Datasets with reported lawsuits or disputes <span>($1)</span>"
   ],
   [
    "^종합 판정: (<span>.*</span>)$",

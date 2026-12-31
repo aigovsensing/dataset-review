@@ -893,6 +893,13 @@ table.detail-table .src-link.expired, .lit-detail .src-link.expired { color: var
 .lit-card.open .lit-card-ds .chev { transform: rotate(90deg); color: var(--primary); }
 .lit-card-head .lbadge { flex: 0 0 auto; }
 
+.lit-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.lit-kind { font-size: 0.73rem; font-weight: 700; padding: 1px 8px; border-radius: 4px; border: 1px solid currentColor; }
+.lit-kind.suit { color: var(--fail); }
+.lit-kind.related { color: var(--warn); }
+.lit-kind.dispute { color: var(--primary); }
+.lit-kind.unverified { color: var(--text-dim); border-style: dashed; }
+
 /* 사건명: 다건 소송 병합 등 긴 경우 최대 2줄까지만 표시(넘치면 …), 나머지는 펼침에서 확인 */
 .lit-card-case {
   margin-top: 4px; font-size: 0.9rem; font-weight: 600; color: var(--text);

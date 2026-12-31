@@ -1383,7 +1383,7 @@
     changes: new Map(), // 재검토로 판정이 달라진 이슈(verdictChanges)
     rows: [], exportedAt: "", filter: null, confidence: null, search: "", loaded: false, page: 1, pageSize: 5,
     section: null, // 대시보드 세부 메뉴(선택된 섹션 key)
-    litSearch: "", // 소송 현황 데이터셋 검색어
+    litSearch: "", litKind: "", // 소송 현황 검색어·종류
     litPage: 1, litPageSize: 5, // 소송 현황 게시판 페이지네이션
     trendUnit: "day", // 검토 추이 단위(day/month/year)
   };
@@ -1509,7 +1509,7 @@
     });
   }
 
-  // ── ⚖️ 소송이 걸려있는 데이터셋 현황 ─────────────────────────────
+  // ── ⚖️ 소송·분쟁이 보고된 데이터셋 현황 ─────────────────────────────
   // 소송/법적 분쟁 이력이 확인된('litigation === 있음') 데이터셋을,
   // 사건명·사건번호·원고·피고·근거 강도와 함께 표로 보여주고,
   // 행을 펼치면 침해 주장 요지·원고의 입증 방법(판단 기준)·소장 인용 등을 열람한다.
@@ -1533,6 +1533,14 @@
   // 소송 현황 게시판: 페이지당 개수 옵션
   const LIT_PAGE_SIZES = [5, 10, 15, 20, 30, 50, 70, 100];
 
+  // 보고된 내용의 종류(집계 litigation_kind). 경고장·삭제 요청이나 원본 데이터의 소송을 이 데이터셋의 소송으로 오해하지 않게 구분한다.
+  const LIT_KINDS = {
+    "소송": { label: "소송", cls: "suit", hint: "이 데이터셋의 이용이 문제된 소송이 보고되었습니다." },
+    "관련 소송": { label: "관련 소송", cls: "related", hint: "이 데이터셋의 직접 소송은 확인되지 않았고, 원본·유사 데이터나 모델의 소송이 보고되었습니다." },
+    "분쟁 이력": { label: "소송 없음 · 분쟁 이력", cls: "dispute", hint: "소송은 확인되지 않았고, 경고장·삭제 요청·배포 중단 같은 분쟁이 보고되었습니다." },
+  };
+  const litKindOf = (r) => (Object.prototype.hasOwnProperty.call(LIT_KINDS, r.litigation_kind) ? r.litigation_kind : "소송");
+
   let litRows = [];
 
   // 카드 1개(컴팩트): 데이터셋명+강도 배지 / 사건명 / 원고 v. 피고 · 사건번호.
@@ -1540,9 +1548,10 @@
   function litCardHtml(r, idx) {
     const sm = litStrengthMeta(r.litigation_strength);
     const dsName = r.dataset || ("#" + r.issue);
-    const caseName = r.litigation_case && String(r.litigation_case).trim()
-      ? escapeHtml(plainLinks(r.litigation_case))
-      : '<span class="dim">사건명 확인 불가</span>';
+    const kind = LIT_KINDS[litKindOf(r)];
+    const caseText = String(r.litigation_case || r.litigation_overview || "").trim();
+    const caseName = caseText ? escapeHtml(plainLinks(caseText)) : '<span class="dim">사건명 확인 불가</span>';
+    const hasParties = [r.litigation_plaintiff, r.litigation_defendant].some((v) => String(v || "").trim());
     const docket = r.litigation_docket && String(r.litigation_docket).trim()
       ? `<span class="lit-dot" aria-hidden="true">·</span>` +
         `<span class="lit-docket">📁 ${escapeHtml(r.litigation_docket)}</span>`
@@ -1552,13 +1561,20 @@
       `<div class="lit-card-head">` +
       `<span class="lit-card-ds"><span class="chev" aria-hidden="true">▸</span>${escapeHtml(dsName)}</span>` +
       `<span class="lbadge ${sm.cls}">${sm.label}</span></div>` +
-      `<div class="lit-card-case">⚖️ ${caseName}</div>` +
-      `<div class="lit-parties">` +
-      `<span class="lit-party plaintiff"><span class="role">원고</span>${litParty(plainLinks(r.litigation_plaintiff))}</span>` +
-      `<span class="lit-vs">v.</span>` +
-      `<span class="lit-party defendant"><span class="role">피고</span>${litParty(plainLinks(r.litigation_defendant))}</span>` +
-      docket +
+      `<div class="lit-tags"><span class="lit-kind ${kind.cls}" title="${kind.hint}">${kind.label}</span>` +
+      (r.web_search === "아니오" ? '<span class="lit-kind unverified" title="웹검색 없이 AI 의 지식으로 작성된 내용입니다. 사건이 실제로 있는지, 이 데이터셋과 관련 있는지 직접 확인하세요.">⚠️ 웹검색으로 확인되지 않음</span>' : "") +
       `</div>` +
+      `<div class="lit-card-case">⚖️ ${caseName}</div>` +
+      (hasParties || docket
+        ? `<div class="lit-parties">` +
+          (hasParties
+            ? `<span class="lit-party plaintiff"><span class="role">원고</span>${litParty(plainLinks(r.litigation_plaintiff))}</span>` +
+              `<span class="lit-vs">v.</span>` +
+              `<span class="lit-party defendant"><span class="role">피고</span>${litParty(plainLinks(r.litigation_defendant))}</span>`
+            : "") +
+          docket +
+          `</div>`
+        : "") +
       `<div class="lit-card-detail" data-lit-detail="${idx}" hidden>${litDetailHtml(r)}</div>` +
       `</div>`
     );
@@ -1570,7 +1586,7 @@
   //  예: 피고 필드가 비어도 사건명 "Nassif et al v. Samsung Electronics ..." 로 검색 가능)
   function litFiltered() {
     const q = (dashState.litSearch || "").trim().toLowerCase();
-    const all = litRows.map((r, i) => ({ r, i }));
+    const all = litRows.map((r, i) => ({ r, i })).filter(({ r }) => !dashState.litKind || litKindOf(r) === dashState.litKind);
     if (!q) return all;
     return all.filter(({ r }) => {
       const haystack = [
@@ -1579,6 +1595,7 @@
         r.litigation_defendant,       // 소송 피고 명칭
         r.litigation_docket,          // 소송번호 명칭(도켓)
         r.litigation_case,            // 사건명(당사자명이 포함되는 경우 대비)
+        r.litigation_overview,        // 소송 개요(사건명을 따로 적지 않은 경우)
       ]
         .map((v) => String(v || "").toLowerCase())
         .join(" ");
@@ -1606,7 +1623,7 @@
     const countEl = $("#lit-search-count");
     if (countEl) {
       const q = (dashState.litSearch || "").trim();
-      countEl.textContent = q ? t("{total}건 검색됨 / 전체 {all}건", { total, all: litRows.length }) : t("총 {all}건", { all: litRows.length });
+      countEl.textContent = q || dashState.litKind ? t("{total}건 검색됨 / 전체 {all}건", { total, all: litRows.length }) : t("총 {all}건", { all: litRows.length });
     }
     updateLitPager(total, pages);
   }
@@ -1625,9 +1642,11 @@
   }
 
   function litigationSection(rows) {
+    const kindOrder = Object.keys(LIT_KINDS);
     litRows = (rows || [])
       .filter((r) => r.litigation === "있음")
       .sort((a, b) =>
+        kindOrder.indexOf(litKindOf(a)) - kindOrder.indexOf(litKindOf(b)) ||
         litStrengthMeta(a.litigation_strength).order - litStrengthMeta(b.litigation_strength).order ||
         String(a.dataset || "").localeCompare(String(b.dataset || ""))
       );
@@ -1638,23 +1657,28 @@
       `<option value="${n}"${n === dashState.litPageSize ? " selected" : ""}>${n}</option>`
     ).join("");
 
+    const kindOpts = [`<option value="">모든 종류</option>`].concat(kindOrder.map((k) =>
+      `<option value="${k}"${k === dashState.litKind ? " selected" : ""}>${t(LIT_KINDS[k].label)} (${litRows.filter((r) => litKindOf(r) === k).length})</option>`
+    )).join("");
+
     return (
-      `<div class="dash-section"><h4>⚖️ 소송이 걸려있는 데이터셋 현황 ` +
+      `<div class="dash-section"><h4>⚖️ 소송·분쟁이 보고된 데이터셋 현황 ` +
       `<span class="dim" style="font-size:0.8rem">(${litRows.length}건)</span></h4>` +
       `<div class="lit-intro"><span class="lit-intro-icon" aria-hidden="true">🚨</span>` +
-      `<p><strong>저작권자의 허가 없이 AI 학습 데이터로 무단 이용</strong>되어 ` +
-      `<strong>저작권 침해 소송에 연루된</strong> 데이터셋입니다. 아래 데이터셋을 AI 모델 학습에 사용하면 ` +
-      `동일한 <strong>법적 리스크</strong>에 노출될 수 있으니 주의가 필요합니다. ` +
+      `<p>AI 검토에서 <strong>소송이나 저작권 분쟁이 보고된</strong> 데이터셋입니다. 아래 데이터셋을 AI 모델 학습에 사용하면 ` +
+      `같은 <strong>법적 리스크</strong>에 노출될 수 있으니 주의가 필요합니다. ` +
+      `이 데이터셋의 소송인지, 원본 데이터의 소송인지, 소송 전 분쟁인지 <strong>종류 표시</strong>를 함께 확인하세요. ` +
       `카드를 클릭하면 <strong>침해 주장 요지 · 원고의 입증 방법 · 소장 원문 인용 · 내부 판단</strong> 등 상세 정보가 펼쳐집니다.</p></div>` +
       `<div class="lit-controls">` +
       `<input type="search" id="lit-search" class="results-search" ` +
       `placeholder="🔍 데이터셋 명칭 · 원고 · 피고 · 소송번호로 검색" aria-label="소송 현황 검색 (데이터셋명·원고·피고·소송번호)" ` +
       `value="${escapeHtml(dashState.litSearch || "")}" />` +
+      `<select id="lit-kind" class="dash-select" aria-label="소송·분쟁 종류">${kindOpts}</select>` +
       `<label class="page-size">페이지당 <select id="lit-page-size">${sizeOpts}</select> 개</label>` +
       `<span id="lit-search-count" class="lit-search-count dim"></span>` +
       `</div>` +
       `<div class="lit-list" id="lit-list"></div>` +
-      `<p id="lit-empty" class="dim lit-empty" hidden>🐶 검색어와 일치하는 소송 연루 데이터셋이 없습니다.</p>` +
+      `<p id="lit-empty" class="dim lit-empty" hidden>🐶 조건과 일치하는 데이터셋이 없습니다.</p>` +
       `<div id="lit-pager" class="results-pager" hidden>` +
       `<button id="lit-prev" class="btn ghost small" type="button">← 이전</button>` +
       `<span id="lit-page-info" class="page-info"></span>` +
@@ -1676,6 +1700,7 @@
       : '<span class="dim">—</span>';
     return (
       `<div class="lit-detail"><dl class="lit-grid">` +
+      (r.litigation_case && r.litigation_overview ? field("개요", r.litigation_overview, true) : "") +
       field("법원", r.litigation_court) +
       field("사건 상태", r.litigation_status, true) +
       field("침해 주장 요지", r.litigation_claim, true) +
@@ -1726,6 +1751,14 @@
     if (search) {
       search.addEventListener("input", () => {
         dashState.litSearch = search.value;
+        dashState.litPage = 1;
+        renderLitList();
+      });
+    }
+    const kindSel = $("#lit-kind");
+    if (kindSel) {
+      kindSel.addEventListener("change", () => {
+        dashState.litKind = kindSel.value;
         dashState.litPage = 1;
         renderLitList();
       });
@@ -1804,7 +1837,7 @@
       `<div class="st-cards">${cards}</div>` +
       `<div class="st-risks">` +
       riskTile("🔒", `${privacyRisk}건`, "개인정보 리스크", "(얼굴·음성 등 식별정보 포함)") +
-      riskTile("⚖️", `${litig}건`, "소송 연루", "(저작권 침해 소송 대상)") +
+      riskTile("⚖️", `${litig}건`, "소송·분쟁 보고", "(관련 소송·분쟁 이력 포함)") +
       riskTile("❔", `${litigUnknown}건`, "소송 여부 확인 불가", "(웹검색 없이 검토됨)") +
       riskTile("📄", `${reviewed}/${total}`, "검토 완료", "(전체 대비 완료 건수)") +
       `</div></div>`

@@ -51,6 +51,58 @@ class LitigationStatusTest(unittest.TestCase):
         self.assertEqual(XD.litigation_status(GROUNDED + body), "있음")
 
 
+class LawsuitDetailTest(unittest.TestCase):
+    """실제 검토 댓글에서 나온 표기 방식들."""
+
+    def detail(self, section: str) -> dict:
+        d = XD.parse_litigation_detail(f"## ⚖️ 소송 리스크 (해당 시)\n\n{section}\n\n## 다음 섹션\n")
+        return {k.removeprefix("litigation_"): v for k, v in d.items()}
+
+    def test_one_line_overview_is_split(self) -> None:
+        for sides in ("Paul Tremblay 등 · OpenAI", "Paul Tremblay 등 vs. OpenAI"):
+            d = self.detail(f"* 소송 개요: Tremblay v. OpenAI, Inc. / N.D. Cal. / 4:23-cv-03223 / {sides} / 진행 중 ([출처](https://e.com))\n* 근거 강도: 중")
+            self.assertEqual((d["case"], d["court"], d["docket"]), ("Tremblay v. OpenAI, Inc.", "N.D. Cal.", "4:23-cv-03223"))
+            self.assertEqual((d["plaintiff"], d["defendant"], d["status"], d["kind"]), ("Paul Tremblay 등", "OpenAI", "진행 중", "소송"))
+
+    def test_labelled_one_line_overview_does_not_leak_into_other_fields(self) -> None:
+        d = self.detail("*   소송 개요: LSAC v. Chatty Inc. / 법원: 확인 불가 / 사건번호: 확인 불가 / 원고 · 피고: 원고: LSAC, 피고: Chatty Inc. / 상태: 진행 중 [8](https://e.com)")
+        self.assertEqual((d["case"], d["court"], d["docket"], d["plaintiff"], d["defendant"], d["status"]),
+                         ("LSAC v. Chatty Inc.", "확인 불가", "확인 불가", "LSAC", "Chatty Inc.", "진행 중"))
+
+    def test_nested_bullets(self) -> None:
+        d = self.detail("""*   **소송 개요**:
+    *   **사건명**: `Nassif v. Samsung`
+    *   **원고 · 피고**:
+        *   원고: Victoria Nassif, Carol Marin
+        *   피고: Samsung
+    *   **상태**: 진행 중
+* 침해 입증 근거 요약:
+  - 근거 강도: 강
+  - 요약: 핵심""")
+        self.assertEqual((d["overview"], d["case"], d["plaintiff"], d["defendant"]), ("", "Nassif v. Samsung", "Victoria Nassif, Carol Marin", "Samsung"))
+        self.assertEqual((d["status"], d["summary"], d["strength"]), ("진행 중", "핵심", "강"))
+
+    def test_kinds(self) -> None:
+        cases = {
+            "소송": ("* 소송 개요: 다수 소송 (예: Authors Guild v. OpenAI)", "* 사건명: 원고 대 Snowflake Inc.", "* 사건번호: 1:23-cv-11195"),
+            "관련 소송": ("* 소송 개요: `X` 자체에 대한 직접적인 소송은 확인되지 않았습니다. 다만 유사 사례가 있습니다.\n  * 사건명: A v. B",
+                      "* 소송 개요: 직접 관련 소송 미확인 / 상위 원본 소송 진행 중 (예: A v. B)",
+                      "* 소송 개요: A v. B / C v. D 등 (직접적 X 소송은 아니나 원본 데이터 관련)",
+                      "* 사건명: A v. B\n* 침해 주장 요지: 이 소송이 X 와 직접적으로 연관되어 있다는 구체적인 정보가 확인되지 않았다."),
+            "분쟁 이력": ("* 소송 개요: 소송 단계 이전, Shutterstock 의 경고장 수령", "* 소송 개요: 직접적인 소송은 확인되지 않았으나 DMCA 통지로 비활성화됨"),
+        }
+        for kind, sections in cases.items():
+            for section in sections:
+                self.assertEqual(self.detail(section)["kind"], kind, section)
+
+    def test_web_search_flag(self) -> None:
+        self.assertEqual([XD.web_search(b) for b in ("", PLAIN, PRIMARY, GOOGLE, GROUNDED)], ["", "아니오", "아니오", "예", "예"])
+
+    def test_new_columns_follow_the_existing_ones(self) -> None:
+        self.assertEqual(XD.CSV_FIELDS[-5:], ["state", "comments", "litigation_overview", "litigation_kind", "web_search"])
+        self.assertEqual(len(XD.CSV_FIELDS), len(set(XD.CSV_FIELDS)))
+
+
 class MarkUnverifiedTest(unittest.TestCase):
     def test_conclusion_variants(self) -> None:
         for line in (SEARCHED_PHRASE, f"* {SEARCHED_PHRASE}", f"`{SEARCHED_PHRASE}`", "해당 없음", "**해당 없음**",

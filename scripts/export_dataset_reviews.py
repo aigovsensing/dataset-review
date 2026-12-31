@@ -32,6 +32,7 @@ LITIGATION_FIELDS = [
     "litigation_claim", "litigation_strength", "litigation_how",
     "litigation_paragraph", "litigation_quote", "litigation_summary",
     "litigation_judgment", "litigation_basis",
+    "litigation_overview", "litigation_kind",
 ]
 
 CSV_FIELDS = [
@@ -41,9 +42,11 @@ CSV_FIELDS = [
     "collection_check", "collection_judgment", "collection_basis",
     "privacy_check", "privacy_judgment", "privacy_basis",
     "litigation",
-    *LITIGATION_FIELDS,
+    *LITIGATION_FIELDS[:14],
     "author", "created_at", "updated_at", "url",
     "state", "comments",
+    # 나중에 추가한 열은 CSV 를 열 순서로 읽는 사용자를 위해 뒤에 둔다.
+    *LITIGATION_FIELDS[14:], "web_search",
 ]
 
 CONFIDENCE_LABELS = {
@@ -274,6 +277,11 @@ def litigation_status(body: str) -> str:
     return "해당 없음"
 
 
+def web_search(body: str) -> str:
+    """웹검색으로 확인한 검토인가: '예' / '아니오'(모델 지식과 직접 조회한 자료만 사용) / ''(결과 없음)."""
+    return "" if not body else "아니오" if _UNSEARCHED_RE.search(body) else "예"
+
+
 def parse_review(body: str) -> dict:
     """검토 댓글 본문에서 구조화 필드 추출."""
     data = {k: "" for k in (
@@ -354,9 +362,57 @@ def strip_cites(s: str) -> str:
     return re.sub(r"[ \t]+", " ", s).strip()
 
 
+_LIT_LABELS = r"(?:사건명|법원|사건번호|원고\s*[·・‧/]\s*피고|상태)"
+
+
 def _lit_field(text: str, key: str) -> str:
-    m = re.search(rf"{key}\s*[:：]\s*(.+)", text)
-    return m.group(1).strip() if m else ""
+    """'키: 값' 의 값. 한 줄에 다른 항목이 이어지면 그 앞에서 끊고, 값이 아래 하위 목록에 있으면 ' / ' 로 잇는다."""
+    m = re.search(rf"^(?P<lead>[ \t]*(?:[-*•][ \t]*)?)[^\n]*?{key}[ \t]*[:：][ \t]*(?P<value>[^\n]*)", text, re.M)
+    if not m:
+        return ""
+    value = re.split(rf"\s+/\s+{_LIT_LABELS}\s*[:：]", m["value"])[0].strip()
+    if value:
+        return value
+    indent = len(m["lead"].expandtabs(4)) - len(m["lead"].lstrip())
+    nested = []
+    for line in text[m.end():].splitlines()[1:]:
+        if not line.strip() or len(line.expandtabs(4)) - len(line.expandtabs(4).lstrip()) <= indent:
+            break
+        nested.append(re.sub(r"^\s*[-*•]\s*", "", line).strip())
+    return " / ".join(nested)
+
+
+# 사건번호: 3:23-cv-03417 · 1:2026cv05567 · 1:23-cv-11195
+_DOCKET_RE = re.compile(r"\d+:\d{2,4}-?\s?[a-z]{2}-?\d+", re.I)
+_CASE_NAME_RE = re.compile(r"\bvs?\.|\s대\s")
+_NOT_DIRECT_RE = re.compile(r"(?:직접|자체)[^.\n]{0,60}소송[^.\n]{0,30}(?:확인되지|미확인|아니|없)"
+                            r"|직접적으로 (?:연관|관련)[^.\n]{0,60}확인되지")
+
+
+def _split_overview(overview: str) -> dict:
+    """'사건명 / 법원 / 사건번호 / 당사자 / 상태' 처럼 한 줄로 쓴 소송 개요를 나눈다(사건번호가 확인될 때만)."""
+    parts = [p.strip() for p in re.split(r"\s+/\s+", overview)]
+    at = next((i for i, p in enumerate(parts) if _DOCKET_RE.search(p)), -1)
+    if at < 1 or not _CASE_NAME_RE.search(parts[0]):
+        return {}
+    found = {"litigation_case": parts[0], "litigation_docket": parts[at]}
+    if at >= 2:
+        found["litigation_court"] = parts[1]
+    for part in parts[at + 1:]:
+        sides = re.split(r"\s+(?:vs?\.|·)\s+", part, maxsplit=1)
+        if len(sides) == 2 and "litigation_plaintiff" not in found:
+            found["litigation_plaintiff"], found["litigation_defendant"] = sides
+        else:
+            found["litigation_status"] = part
+    return found
+
+
+def litigation_kind(detail: dict) -> str:
+    """보고된 내용이 무엇인지: '소송' / '관련 소송'(이 데이터셋의 직접 소송은 미확인) / '분쟁 이력'(경고장·삭제 요청 등, 소송 없음)."""
+    text = f"{detail['litigation_overview']} {detail['litigation_case']}"
+    if not _CASE_NAME_RE.search(text) and not _DOCKET_RE.search(detail["litigation_docket"]):
+        return "분쟁 이력"
+    return "관련 소송" if _NOT_DIRECT_RE.search(f"{text} {detail['litigation_claim']}") else "소송"
 
 
 def _lit_table_row(sec: str) -> list[str] | None:
@@ -388,6 +444,8 @@ def parse_litigation_detail(body: str) -> dict:
     sec = m.group(1)
     plain = sec.replace("**", "")  # 라벨의 굵게 제거(사건명/법원 등 매칭용)
 
+    overview = strip_cites(_lit_field(plain, r"소송\s*개요"))
+    d["litigation_overview"] = "" if re.match(rf"{_LIT_LABELS}\s*[:：]", overview) else overview  # 항목별로 나눠 썼으면 아래 필드에 담긴다
     d["litigation_case"] = strip_cites(_lit_field(plain, "사건명"))
     d["litigation_court"] = strip_cites(_lit_field(plain, "법원"))
     d["litigation_docket"] = strip_cites(_lit_field(plain, "사건번호"))
@@ -396,7 +454,8 @@ def parse_litigation_detail(body: str) -> dict:
     parties = _lit_field(plain, r"원고\s*[·・‧/]\s*피고")
     if parties:
         # "원고: A / 피고: B", "원고 - A, 피고 - B" 등 구분자(: - –)·분리자(/ ,) 혼용을 처리.
-        pm = re.search(r"원고\s*[:：\-–]?\s*(.+?)\s*[,/]\s*피고\s*[:：\-–]?\s*(.+)", parties)
+        pm = (re.search(r"원고\s*[:：\-–]?\s*(.+?)\s*[,/]\s*피고\s*[:：\-–]?\s*(.+)", parties)
+              or re.fullmatch(r"([^/]+?)\s+/\s+([^/]+)", parties))
         if pm:
             d["litigation_plaintiff"] = strip_cites(pm.group(1))
             d["litigation_defendant"] = strip_cites(pm.group(2))
@@ -415,7 +474,7 @@ def parse_litigation_detail(body: str) -> dict:
     d["litigation_how"] = strip_cites(_lit_field(plain, r"판단\s*기준[^:：\n]*"))
     d["litigation_paragraph"] = strip_cites(_lit_field(plain, r"소장\s*항\s*번호"))
     d["litigation_quote"] = strip_cites(_lit_field(plain, r"소장\s*원문\s*인용"))
-    d["litigation_summary"] = strip_cites(_lit_field(plain, r"요약"))
+    d["litigation_summary"] = strip_cites(_lit_field(plain, r"(?<![가-힣] )요약"))
 
     # (2) 표 형식 폴백(불릿에서 못 찾은 경우)
     if not d["litigation_how"]:
@@ -428,6 +487,13 @@ def parse_litigation_detail(body: str) -> dict:
             d["litigation_paragraph"] = strip_cites(cells[2])
             d["litigation_quote"] = strip_cites(cells[3])
             d["litigation_summary"] = strip_cites(cells[4])
+
+    if not d["litigation_case"]:
+        if _CASE_NAME_RE.search(overview) and re.search(rf"소송\s*개요[^\n]*\s/\s+{_LIT_LABELS}\s*[:：]", plain):
+            d["litigation_case"] = overview  # '소송 개요: A v. B / 법원: … / 사건번호: …'
+        for key, value in _split_overview(overview).items():
+            d[key] = d[key] or value
+    d["litigation_kind"] = litigation_kind(d)
 
     d["litigation_judgment"] = strip_cites(_lit_field(plain, r"내부\s*판단"))
     d["litigation_basis"] = strip_cites(_lit_field(plain, r"판단\s*근거"))
@@ -482,6 +548,7 @@ def main() -> int:
             "url": it.get("html_url", ""),
             "state": it.get("state", ""),
             "comments": it.get("comments", 0),
+            "web_search": web_search(body),
         })
 
     return 0 if write_outputs("reviews", CSV_FIELDS, rows, "verdict") else 1
