@@ -279,6 +279,7 @@ window.I18N_EN = {
   "💬 AI 자동리뷰 결과 만족도": "💬 AI review satisfaction",
   "💬 만족도": "💬 Satisfaction",
   "📁 GitHub API 대신 자동 집계 데이터로 표시합니다 ({when} 기준, 매일 갱신).": "📁 Showing automatically aggregated data instead of the GitHub API (as of {when}, refreshed daily).",
+  "최신 100건만 표시합니다. 이전 결과는 아래 링크에서 확인하세요.": "Showing the latest 100 only. See the link below for earlier results.",
   "📁 GitHub API 대신 자동 집계 데이터로 표시합니다.": "📁 Showing automatically aggregated data instead of the GitHub API.",
   "📁 아래는 마지막으로 불러온 캐시 목록입니다 ({when} 기준, 최신이 아닐 수 있음).": "📁 Below is the cached list from the last successful load (as of {when}; may be out of date).",
   "📄 논문 리뷰<span>🧪 Experimental</span>": "📄 Paper Review<span>🧪 Experimental</span>",

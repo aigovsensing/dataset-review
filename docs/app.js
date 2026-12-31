@@ -821,6 +821,8 @@
         if (getToken()) setAuthStatus("인증됨 (시간당 5,000회). 목록을 정상적으로 불러왔습니다.", "ok");
         setNotice("");
         setIssues(issues);
+        // 라이브 API 는 최신 100건만 준다. 꽉 찼으면 그보다 오래된 이슈를 집계 JSON 으로 이어 붙인다.
+        if (issues.length >= 100) appendOlderIssues(allIssues);
       })
       .catch(() => renderError(listEl, status, rateRemaining, rateReset));
   }
@@ -900,6 +902,30 @@
         labels,
       };
     });
+  }
+
+  // 라이브 목록에 없는 '더 오래된' 집계 행만 뒤에 붙인다(라이브 쪽 상태가 더 최신이므로 우선).
+  function mergeOlderIssues(live, older) {
+    const oldest = Math.min(...live.map((i) => i.number));
+    return live.concat(older.filter((i) => i.number < oldest).sort((a, b) => b.number - a.number));
+  }
+
+  // 추가 GitHub API 호출 없이(비인증 한도 절약) 동일 출처 JSON 으로 100건 이전 이슈를 채운다.
+  function appendOlderIssues(live) {
+    fetch("data/reviews.json", { cache: "no-cache" })
+      .then((res) => {
+        if (!res.ok) throw new Error("reviews.json " + res.status);
+        return res.json();
+      })
+      .then((data) => {
+        if (allIssues !== live) return; // 그사이 새로고침되어 다른 목록이 표시 중
+        allIssues = mergeOlderIssues(live, issuesFromRows((data && data.rows) || []));
+        applyView(); // 보던 페이지·검색어 유지
+      })
+      .catch(() => {
+        if (allIssues !== live) return;
+        setNotice(`<p class="dim">${t("최신 100건만 표시합니다. 이전 결과는 아래 링크에서 확인하세요.")}</p>` + ghLinkHtml);
+      });
   }
 
   function fallbackFromJson(notice) {

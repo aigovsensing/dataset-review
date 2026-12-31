@@ -890,7 +890,9 @@ def opinion_conclusion(lead: str) -> str:
     matches = list(_SUMMARY_ITEM_RE.finditer(lead))
     if not matches:
         return ""
-    return " ".join(lead[matches[-1].end():].split()).strip()
+    # 모델이 다음 섹션과의 사이에 둔 구분선(---)이 한 줄로 합쳐지며 문장 끝에 붙지 않게 제거한다.
+    tail = re.sub(r"^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$", "", lead[matches[-1].end():], flags=re.M)
+    return " ".join(tail.split())
 
 
 # 상세 섹션 본문 안의 마크다운 헤딩(#..######)을 잡아 볼드 라벨로 낮춘다.
