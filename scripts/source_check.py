@@ -17,6 +17,7 @@ import html
 import json
 import os
 import re
+import socket
 import sys
 import threading
 import time
@@ -81,6 +82,13 @@ def _paper(arxiv_id: str) -> tuple[int, str, str]:
     return status, es.clean(html.unescape(title.group(1)) if title else "", 200), html.unescape(abstract.group(1)) if abstract else ""
 
 
+def _dns_works() -> bool:
+    try:
+        return bool(socket.getaddrinfo("huggingface.co", 443))
+    except OSError:
+        return False
+
+
 def check(url: str, datasets: list[str]) -> dict:
     """링크 하나를 확인한다. {"s": ok|dead|unknown, "title": 논문 제목, "no": [제목·초록에 이름이 없는 데이터셋]}"""
     kind, args = es.classify_url(url)
@@ -93,6 +101,8 @@ def check(url: str, datasets: list[str]) -> dict:
         else:  # Hugging Face 는 웹페이지보다 API 의 호출 한도가 넉넉하다
             target = f"https://huggingface.co/api/datasets/{args[0]}?expand[]=gated" if kind == "hf" else url
             status, _, _ = es.http_get(target, max_bytes=2_000)
+    except es.NoSuchHost:  # 지어낸 주소. 이쪽 DNS 가 통째로 고장 난 경우와 구분하려고 확실한 주소도 확인한다
+        return {"s": "dead" if _dns_works() else "unknown"}
     except Exception:  # noqa: BLE001 - 시간 초과·접속 끊김은 링크가 틀렸다는 뜻이 아니다
         return {"s": "unknown"}
     # Hugging Face 는 없는 저장소와 비공개 저장소에 모두 401 을 준다. 어느 쪽이든 독자가 근거를 확인할 수 없다.
@@ -139,17 +149,18 @@ def update(rows: list[dict], old: dict, now: datetime, check=check, budget: floa
     def one(url: str):
         return (url, check(url, sorted(datasets[url]))) if time.monotonic() < deadline else (url, None)
 
-    left = 0
+    left = lost = 0
+    tried = sum((known.get(u) or {}).get("s") in ("ok", "dead") for u in due)
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for url, entry in pool.map(one, due):
             if entry is None:
                 left += 1
             elif entry["s"] == "unknown" and (known.get(url) or {}).get("s") in ("ok", "dead"):
-                known[url] = {**known[url]}  # 이번에만 확인하지 못했다 → 이전 결과를 유지하고 다음 집계에서 다시 본다
+                lost += 1  # 이번에만 확인하지 못했다 → 이전 결과를 유지하고 다음 집계에서 다시 본다
             else:
                 known[url] = entry | {"at": today}
     found = [{"issue": r["issue"], "problems": p} for r in rows if (p := problems(by_issue[r["issue"]], r["dataset"], known))]
-    return {"checked_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"), "left": left, "rows": found,
+    return {"checked_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"), "left": left, "failed": es.outage(lost, tried), "rows": found,
             "links": {u: known[u] for u in sorted(datasets) if u in known}}
 
 

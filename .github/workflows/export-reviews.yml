@@ -2,7 +2,7 @@ name: 검토 결과 CSV 내보내기
 
 # 검토 결과(이슈)를 집계해 docs/data/reviews.csv · reviews.json 으로 커밋한다.
 #  - 수동 실행(Actions 탭 → Run workflow)
-#  - 이슈 레이블 추가·제거 시 즉시 자동 갱신
+#  - 이슈 레이블 추가·제거, 이슈 닫기·다시 열기·삭제 시 즉시 자동 갱신
 #  - 검토 워크플로가 끝나면 자동 갱신(워크플로가 붙인 라벨은 라벨 이벤트를 발생시키지 않으므로 별도로 받는다)
 #  - 매일 자동 갱신(스케줄)
 on:
@@ -25,16 +25,18 @@ on:
       - "scripts/commit_data.sh"
       - ".github/workflows/export-reviews.yml"
   issues:
-    types: [labeled, unlabeled]
+    types: [labeled, unlabeled, closed, reopened, deleted]
   schedule:
     - cron: "17 0 * * *" # 매일 00:17 UTC (한국 시각 09:17)
 
 # 한 번에 하나만 실행하고, 그 사이 들어온 요청은 마지막 것 하나만 이어서 실행한다. 커밋·푸시 도중에 끊기지 않도록
-# 진행 중인 실행은 취소하지 않는다. 검토를 건너뛴(skipped) 알림은 별도 그룹에 두어 대기 중인 집계를 밀어내지 않게 한다.
+# 진행 중인 실행은 취소하지 않는다. '크게 줄어도 저장' 실행은 뒤에 온 요청에 밀려 선택이 사라지지 않게 따로 실행한다
+# (동시에 저장해도 commit_data.sh 가 차례로 합친다). 검토를 건너뛴(skipped) 알림은 별도 그룹에 두어 대기 중인 집계를 밀어내지 않게 한다.
 concurrency:
   group: >-
-    export-reviews-${{ github.event_name == 'workflow_run' &&
-    github.event.workflow_run.conclusion == 'skipped' && github.run_id || 'main' }}
+    export-reviews-${{ (github.event_name == 'workflow_run' &&
+    github.event.workflow_run.conclusion == 'skipped' ||
+    github.event_name == 'workflow_dispatch' && inputs.allow_shrink) && github.run_id || 'main' }}
   cancel-in-progress: false
 
 permissions:

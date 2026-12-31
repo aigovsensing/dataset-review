@@ -292,7 +292,7 @@ def evidence_level(body: str) -> str:
 
 
 # 판정의 엄격한 정도. "추가 검토 불필요" 같은 부정형은 세지 않는다.
-_STRICTNESS = (("사용 비권고", re.compile(r"비권고")), ("추가 검토 필요", re.compile(r"추가\s*검토[가는]?\s*필요")), ("사용 가능", None))
+_STRICTNESS = (("사용 비권고", re.compile(r"비권고(?![^(（—–.,;\n]{0,8}(?:없|아님|아니|않))")), ("추가 검토 필요", re.compile(r"추가\s*검토[가는]?\s*필요(?!(?:성[이은]?)?\s*(?:없|하지\s*않|치\s*않))")), ("사용 가능", None))
 GAP_ITEMS = (("license", "라이선스"), ("collection", "수집·생성"), ("privacy", "개인정보"))
 
 

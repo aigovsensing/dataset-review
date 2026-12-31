@@ -10,7 +10,7 @@ import re
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -146,9 +146,16 @@ class ExportTriggerTest(unittest.TestCase):
             "workflow_run": {"conclusion": conclusion}}}}
         for context, runs in ((finished("success"), True), (finished("failure"), True), (finished("skipped"), False),
                               ({"github": {"event_name": "schedule", "run_id": "R1"}}, True),
+                              ({"github": {"event_name": "workflow_dispatch", "run_id": "R1"}, "inputs": {"allow_shrink": False}}, True),
                               (issue_event("issues", action="labeled"), True)):
             self.assertIs(bool(evaluate(workflow["jobs"]["export"]["if"], context)), runs)
             self.assertEqual(render(workflow["concurrency"]["group"], context), "export-reviews-" + ("main" if runs else "R1"))
+
+
+    def test_a_run_that_allows_shrinking_is_not_replaced_while_waiting(self) -> None:
+        group = load("export-reviews")["concurrency"]["group"]
+        context = {"github": {"event_name": "workflow_dispatch", "run_id": "R1"}, "inputs": {"allow_shrink": True}}
+        self.assertEqual(render(group, context), "export-reviews-R1")
 
 
 class RecheckUnsourcedTest(unittest.TestCase):
@@ -182,6 +189,12 @@ class RecheckUnsourcedTest(unittest.TestCase):
         self.assertEqual([r["issue"] for r in RU.candidates(self.ROWS)], [6, 2, 5, 1])
         self.assertEqual(self.run_main({"RECHECK_LIMIT": "3", "RECHECK_VERDICT": "전체"}), (0, [6, 2, 5]))
         self.assertEqual(self.run_main({"RECHECK_VERDICT": "사용 가능"}), (0, [6, 2]))
+
+    def test_recently_tried_issues_move_to_the_back(self) -> None:
+        """다시 검토해도 해결되지 않는 이슈가 매번 앞자리를 차지하면 나머지는 순서가 오지 않는다."""
+        ago = lambda days: (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
+        rows = [{**r, "updated_at": ago(2 if r["issue"] in (6, 2) else 30 + r["issue"])} for r in self.ROWS]
+        self.assertEqual([r["issue"] for r in RU.candidates(rows)], [5, 1, 6, 2])
 
     def test_license_mismatches_can_be_chosen_instead(self) -> None:
         env = {"RECHECK_TARGET": "라이선스 불일치"}

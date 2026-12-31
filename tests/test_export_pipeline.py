@@ -139,6 +139,21 @@ class CommitDataTest(unittest.TestCase):
         self.assertEqual((self.remote("docs/data/reviews.json"), self.remote("code.py"), self.remote("code2.py")), ("new", "a", "b"))
         self.assertEqual(self.remote("docs/data/licenses.json"), "checks")
 
+    def test_a_network_error_between_attempts_does_not_give_up(self) -> None:
+        """푸시가 거절된 직후의 fetch 까지 실패해도 다음 시도로 넘어간다."""
+        shim = self.tmp / "bin"
+        shim.mkdir()
+        real = subprocess.run(["which", "git"], capture_output=True, text=True, check=True).stdout.strip()
+        (shim / "git").write_text(f'#!/bin/bash\nif [ "$1" = fetch ] && [ ! -e "{shim}/failed" ]; then touch "{shim}/failed"; exit 128; fi\nexec "{real}" "$@"\n')
+        (shim / "git").chmod(0o755)
+        (self.runner / "docs/data/reviews.json").write_text("new\n")
+        self.push_other("code.py", "a")
+        self.env["PATH"] = f"{shim}:{self.env['PATH']}"
+        done = self.commit_data()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertTrue((shim / "failed").exists())
+        self.assertEqual((self.remote("docs/data/reviews.json"), self.remote("code.py")), ("new", "a"))
+
     def test_conflicting_data_uses_the_latest_export(self) -> None:
         (self.runner / "docs/data/reviews.json").write_text("new\n")
         self.push_other("docs/data/reviews.json", "other export\n")
@@ -219,6 +234,18 @@ class WatchdogTest(unittest.TestCase):
         self.assertEqual(self.run_main(9).call_count, W.MAX_PER_RUN)
         self.assertEqual(self.run_main(9, WATCHDOG_DRY_RUN="1").call_count, 0)
 
+    def test_issues_about_to_pass_the_time_limit_go_first(self) -> None:
+        now = datetime.now(timezone.utc)
+        self.NOW = now
+        data = [self.issue(n, created_h=30 - n) for n in range(6)] + [self.issue(90, created_h=9000)]
+        paper = [self.issue(50, created_h=70)]
+        get = lambda url, _t: [] if "/comments" in url else paper if "paper-review" in url else data  # noqa: E731
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "t", "GITHUB_REPOSITORY": "o/r", "WATCHDOG_DRY_RUN": ""}), \
+                mock.patch.object(W, "gh_get", side_effect=get), mock.patch.object(W, "dispatch") as dispatch, redirect_stdout(StringIO()):
+            W.main()
+        self.assertEqual([c.args[1:3] for c in dispatch.call_args_list],
+                         [(W.WORKFLOWS["paper-review"], 50), *((W.WORKFLOWS["dataset-review"], n) for n in range(4))])
+
     def test_old_issue_is_started_once_and_found_beyond_the_first_page(self) -> None:
         started = {"user": {"login": "github-actions[bot]"}, "body": "검토를 시작합니다"}
         question = {"user": {"login": "someone"}, "body": "언제 되나요?"}
@@ -227,6 +254,26 @@ class WatchdogTest(unittest.TestCase):
         self.assertEqual(self.run_main(1, comments=[started], created_h=24).call_count, 1)  # 최근 이슈는 중단된 뒤에도 다시 시도
         with mock.patch.object(W, "gh_get", side_effect=[[{}] * 100, [{}] * 3]):
             self.assertEqual(len(W.list_open_issues("o/r", "dataset-review", "t")), 103)
+
+
+class PaperFieldsTest(unittest.TestCase):
+    """논문 대시보드의 항목 값: 뒤에 붙은 설명의 낱말이 판정을 뒤집으면 안 된다."""
+
+    def test_the_stated_judgment_wins_over_words_in_the_explanation(self) -> None:
+        for norm, cases in (
+            (P.norm_privacy, {"미포함": "미포함", "포함": "포함", "확인 불가": "확인 불가", "": "확인 불가", "없음": "미포함",
+                              "포함 — 얼굴 영상 (동의 절차 언급 없음)": "포함", "포함(이름). 익명화 조치 없음": "포함",
+                              "확인 불가 (원문에 언급 없음)": "확인 불가", "미포함 (논문에 명시 없음)": "미포함", "포함되지 않음": "미포함",
+                              "논문에 명시 없음": "확인 불가", "얼굴 영상 포함": "포함"}),
+            (P.norm_data_type, {"외부 Dataset(AI Dataset) 사용": "외부 Dataset", "연구자 자체 생성(실험) 데이터": "자체 생성", "혼합": "혼합",
+                                "미사용 (외부 Dataset 없음)": "미사용", "확인 불가": "확인 불가", "자체 생성 (외부 데이터 없음)": "자체 생성"}),
+            (P.norm_copyright, {"문제없음": "문제없음", "문제 없음 (추가 확인 필요 없음)": "문제없음", "검토 필요": "검토 필요",
+                                "문제없음으로 단정할 수 없음": "검토 필요", "검토 필요 없음": "문제없음", "검토 필요 (문제없음 확인 불가)": "검토 필요"}),
+            (P.norm_experiment, {"예": "예", "아니오": "아니오", "확인 불가 (예: 코드만 공개)": "확인 불가", "예 (ImageNet 사용)": "예",
+                                 "아니오 — 예비 실험": "아니오", "": "확인 불가"}),
+        ):
+            for text, expected in cases.items():
+                self.assertEqual(norm(text), expected, (norm.__name__, text))
 
 
 class SiteHealthTest(unittest.TestCase):
@@ -240,6 +287,7 @@ class SiteHealthTest(unittest.TestCase):
         self.assertEqual(H.check_warning(b'{"checked_at": "%s"}' % self.NOW.isoformat().encode(), self.NOW), "")
         self.assertIn("마지막 확인", H.check_warning(b'{"checked_at": "2020-01-01T00:00:00Z"}', self.NOW))
         self.assertIn("형식", H.check_warning(b"[]", self.NOW))
+        self.assertIn("158건을 조회하지 못해", H.check_warning(b'{"checked_at": "%s", "failed": 158}' % self.NOW.isoformat().encode(), self.NOW))
         for raw, text in ((self.data(40), "36시간"), (self.data(1, ()), "0건"), (b"<html>", "형식"), (b"[]", "형식"), (b"{}", "형식")):
             self.assertIn(text, H.data_problem(raw, self.NOW))
 

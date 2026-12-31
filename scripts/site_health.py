@@ -47,10 +47,14 @@ def data_problem(raw: bytes, now: datetime) -> str:
 
 def check_warning(raw: bytes, now: datetime) -> str:
     try:
-        checked = datetime.fromisoformat(json.loads(raw)["checked_at"].replace("Z", "+00:00"))
+        data = json.loads(raw)
+        checked = datetime.fromisoformat(data["checked_at"].replace("Z", "+00:00"))
+        failed = int(data.get("failed") or 0)
     except (ValueError, KeyError, TypeError, AttributeError):
         return "형식이 올바르지 않습니다"
-    return f"마지막 확인이 {checked:%Y-%m-%d %H:%M} UTC 입니다" if now - checked > MAX_AGE else ""
+    if now - checked > MAX_AGE:
+        return f"마지막 확인이 {checked:%Y-%m-%d %H:%M} UTC 입니다"
+    return f"최근 확인에서 {failed}건을 조회하지 못해 이전 결과를 보여 주고 있습니다" if failed else ""
 
 
 def main() -> int:

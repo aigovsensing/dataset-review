@@ -36,7 +36,7 @@ for i in 1 2 3 4 5; do
   fi
   echo "::warning::푸시 거절 ($i/5) → 원격 변경을 받아 다시 시도합니다"
   sleep $((i * wait_seconds))
-  git fetch -q origin "$branch"
+  git fetch -q origin "$branch" || continue # 일시적인 접속 오류로 남은 시도를 포기하지 않는다
   if ! git rebase -q FETCH_HEAD; then
     # 집계 파일 자체가 충돌하면 더 최근에 만든 이번 집계(rebase 에서는 theirs)를 쓴다.
     git checkout --theirs -- docs/data

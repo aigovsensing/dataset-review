@@ -84,7 +84,7 @@ def main() -> int:
         print("GITHUB_TOKEN 과 GITHUB_REPOSITORY 가 필요합니다.", file=sys.stderr)
         return 2
     now = datetime.now(timezone.utc)
-    targets: list[tuple[str, int]] = []
+    found: list[tuple[bool, str, str, int]] = []
     for label, workflow in WORKFLOWS.items():
         for issue in list_open_issues(repo, label, token):
             if not needs_retry(issue, now):
@@ -93,7 +93,9 @@ def main() -> int:
             if not is_recent(issue, now) and any(map(is_bot_comment, comments)):
                 continue
             if not is_permanent_failure(comments):
-                targets.append((workflow, issue["number"]))
+                found.append((not is_recent(issue, now), issue["created_at"], workflow, issue["number"]))
+    # 재시도 기한(MAX_AGE)이 먼저 끝나는 이슈부터 실행한다. 최신순이면 오래된 이슈와 논문이 기회 없이 기한을 넘긴다.
+    targets = [(workflow, number) for _, _, workflow, number in sorted(found)]
 
     print(f"재시도 대상 {len(targets)}건: {', '.join(f'#{n}' for _, n in targets) or '없음'}")
     if os.environ.get("WATCHDOG_DRY_RUN") == "1":

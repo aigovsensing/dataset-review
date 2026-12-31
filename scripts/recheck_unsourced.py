@@ -35,17 +35,25 @@ TARGETS = ("근거 없음", "라이선스 불일치", "출처 링크 문제", "�
 MISMATCH = ("더 엄격", "다름", "별도 조건", "새로 표시됨")
 VERDICT_ORDER = ("사용 가능", "추가 검토 필요", "사용 비권고")
 MAX_LIMIT = 20
+TRIED = timedelta(days=7)      # 이 안에 갱신된 이슈는 뒤로 미룬다. 다시 검토해도 해결되지 않는 이슈가 매번 앞자리를 차지하지 않게 한다
 RECENT = timedelta(hours=24)   # 방금 다시 검토했지만 집계에 아직 반영되지 않은 이슈를 또 실행하지 않는다
 INTERVAL = 20                  # 초. 한꺼번에 시작하면 Gemini 분당 한도에 걸린다
 
 
-def candidates(rows: list[dict], verdict: str = "", mismatch: dict[int, str] | None = None) -> list[dict]:
+def candidates(rows: list[dict], verdict: str = "", mismatch: dict[int, str] | None = None,
+               now: datetime | None = None) -> list[dict]:
     """mismatch(이슈 → 확인 결과)를 주면 라이선스·출처·판정에 문제가 있는 검토를, 없으면 근거 없이 작성된 검토를 고른다."""
     rank = {v: i for i, v in enumerate(VERDICT_ORDER)}
     picked = [r for r in rows if r.get("state") == "open" and (not verdict or r.get("verdict") == verdict)
               and (r.get("evidence") == "없음" if mismatch is None else mismatch.get(r["issue"]) in (*MISMATCH, *TARGETS[2:]))]
-    return sorted(picked, key=lambda r: (rank.get(r.get("verdict"), len(rank)),
-                                         (mismatch or {}).get(r["issue"]) != "더 엄격", -int(r["issue"])))
+    since = ((now or datetime.now(timezone.utc)) - TRIED).isoformat()
+
+    def order(r: dict) -> tuple:
+        updated = str(r.get("updated_at") or "")
+        return (updated > since, rank.get(r.get("verdict"), len(rank)), (mismatch or {}).get(r["issue"]) != "더 엄격",
+                updated, -int(r["issue"]))
+
+    return sorted(picked, key=order)
 
 
 def is_ready(issue: dict, now: datetime) -> bool:
@@ -94,8 +102,8 @@ def main() -> int:
     reviews = json.loads(DATA.read_text(encoding="utf-8"))["rows"]
     if target == TARGETS[3]:
         mismatch = {r["issue"]: target for r in reviews if r.get("verdict_gap")}
-    rows = candidates(reviews, verdict, mismatch)
     now = datetime.now(timezone.utc)
+    rows = candidates(reviews, verdict, mismatch, now)
     done = failed = 0
     print(f"[{target}] 검토 {len(rows)}건 중 최대 {limit}건을 {'확인만' if dry_run else '다시 검토'}합니다.")
     for row in rows:

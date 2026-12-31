@@ -39,6 +39,7 @@ def pick_repo(dataset: str, *texts: str) -> str:
 
 # ── 라이선스 비교 ──────────────────────────────────────────────────
 _CC_RE = re.compile(r"\bcc[\s\-_]*by((?:[\s\-_]*(?:nc|sa|nd)\b)*)|creative commons attribution((?:[\s\-]*(?:non-?commercial|share-?\s?alike|no-?deriv\w*))*)", re.I)
+_CC_KO_RE = re.compile(r"(?:\bcc|커먼즈)(?:\s*라이선스)?[\s\-:]*저작자\s*표시((?:[\s\-]*(?:비영리|변경\s*금지|동일\s*조건\s*변경\s*허락))*)", re.I)
 _OTHERS = (
     ("cc0", r"\bcc[\s\-]?0\b|\bcc0|public domain|퍼블릭 도메인"), ("mit", r"\bmit\b"), ("apache", r"\bapache"),
     ("bsd", r"\bbsd\b"), ("odc-by", r"\bodc[\s\-]*by\b|open data commons attribution"), ("odbl", r"\bodbl\b"),
@@ -56,6 +57,10 @@ def terms(text: str) -> tuple[set[str], set[str]]:
     for m in _CC_RE.finditer(text or ""):
         tail = (m.group(1) or m.group(2) or "").lower()
         found = {k for k, p in (("nc", r"nc|non-?comm"), ("sa", r"sa|share"), ("nd", r"nd|no-?deriv")) if re.search(p, tail)}
+        names.add("-".join(["cc-by", *sorted(found)]))
+        limits |= found
+    for m in _CC_KO_RE.finditer(text or ""):
+        found = {k for k, word in (("nc", "비영리"), ("sa", "동일"), ("nd", "금지")) if word in m.group(1)}
         names.add("-".join(["cc-by", *sorted(found)]))
         limits |= found
     for name, pattern in _OTHERS:
@@ -156,8 +161,9 @@ def update(rows: list[dict], old: dict, now: datetime, fetch=fetch_license) -> d
 
     stamp = now.isoformat(timespec="seconds").replace("+00:00", "Z")
     failed = 0
+    due = [r for r in wanted if not is_fresh(r)]
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        for repo, value, error in pool.map(one, [r for r in wanted if not is_fresh(r)]):
+        for repo, value, error in pool.map(one, due):
             if error is not None:
                 failed += 1
                 print(f"::warning::라이선스 조회 실패 {repo}: {type(error).__name__} {error}", file=sys.stderr)
@@ -175,7 +181,7 @@ def update(rows: list[dict], old: dict, now: datetime, fetch=fetch_license) -> d
         result = compare(row.get("license_check", ""), entry["license"]) if entry else ""
         if result:
             results.append({"issue": row["issue"], "repo": row["hf_repo"], "result": result} | entry)
-    return {"checked_at": stamp, "failed": failed, "repos": {r: known[r] for r in wanted if r in known}, "rows": results}
+    return {"checked_at": stamp, "failed": es.outage(failed, len(due)), "repos": {r: known[r] for r in wanted if r in known}, "rows": results}
 
 
 def main() -> int:

@@ -58,6 +58,8 @@ class CompareTest(unittest.TestCase):
             ("Apache 2.0", "other (custom)", "별도 조건"),
             ("other", "other", "일치"),
             ("별도 약관", "other", ""),
+            ("CC 저작자표시 4.0 국제", "cc-by-4.0", "일치"), ("크리에이티브 커먼즈 저작자표시-비영리 4.0", "cc-by-nc-4.0", "일치"),
+            ("CC 저작자표시 4.0", "cc-by-nc-4.0", "더 엄격"),
             ("MIT", "", "미표시"), ("MIT", None, "열 수 없음"), ("", "mit", ""),
         ):
             self.assertEqual(L.compare(review, live), want, (review, live))
@@ -92,8 +94,18 @@ class UpdateTest(unittest.TestCase):
         with mock.patch("sys.stderr"):
             again = L.update(self.rows, first, NOW + timedelta(days=2), mock.Mock(side_effect=RuntimeError("HTTP 503")))
             empty = L.update(self.rows, {}, NOW, mock.Mock(side_effect=RuntimeError("HTTP 503")))
-        self.assertEqual((again["failed"], [r["result"] for r in again["rows"]]), (2, ["일치", "일치"]))
+        self.assertEqual((again["failed"], [r["result"] for r in again["rows"]]), (0, ["일치", "일치"]))  # 몇 건은 장애로 보지 않는다
         self.assertEqual(empty["rows"], [])
+
+    def test_an_outage_is_recorded(self) -> None:
+        rows = [{"issue": n, "hf_repo": f"o/r{n}", "license_check": "MIT"} for n in range(20)]
+        for broken, failed in ((20, 20), (10, 10), (9, 0)):
+            def fetch(repo, broken=broken):
+                if int(repo[3:]) < broken:
+                    raise RuntimeError("HTTP 503")
+                return "mit"
+            with mock.patch("sys.stderr"):
+                self.assertEqual(L.update(rows, {}, NOW, fetch)["failed"], failed)
 
     def test_broken_history_is_ignored(self) -> None:
         self.assertEqual(L.update(self.rows, {"repos": {"o/a": {"checked_at": None}}}, NOW, lambda _r: None)["rows"][0]["result"], "열 수 없음")

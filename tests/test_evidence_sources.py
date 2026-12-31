@@ -58,6 +58,20 @@ class SafetyTest(unittest.TestCase):
             with self.assertRaises(ValueError, msg=bad):
                 ES._check_url(bad)
 
+    def test_a_server_that_drips_bytes_is_given_up(self) -> None:
+        class Drip:
+            sent = 0
+
+            def read1(self, size: int) -> bytes:
+                self.sent += 1
+                return b"x"
+        clock = iter(range(0, 10_000, 10))
+        slow = Drip()
+        with mock.patch.object(ES.time, "monotonic", lambda: next(clock)), self.assertRaises(TimeoutError):
+            ES._read(slow, 1_000_000)
+        self.assertLess(slow.sent, 10)
+        self.assertEqual(ES._read(Drip(), 5), b"xxxxx")
+
     def test_clean_strips_control_chars_and_limits(self) -> None:
         self.assertEqual(ES.clean("a\x00b\x07c \n\t d"), "a b c d")
         self.assertEqual(len(ES.clean("x" * 5000, 100)), 100)

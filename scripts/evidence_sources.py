@@ -27,6 +27,7 @@ import re
 import socket
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -39,6 +40,7 @@ TIMEOUT = 20
 SNIPPET_MAX = 2800           # 근거 1건의 내용 상한(글자)
 TOTAL_MAX = 30000            # 전체 근거 내용 상한(글자)
 MAX_ITEMS = 14
+MAX_SECONDS = 40             # 응답 하나를 받는 전체 시간 상한. TIMEOUT 은 '아무것도 오지 않는 시간'만 제한한다
 
 Evidence = tuple[str, str, str]  # (제목, URL, 내용 요약)
 
@@ -51,6 +53,15 @@ KEYWORDS = (
 
 
 # ───────────────────────── 안전한 HTTP ─────────────────────────
+def outage(failed: int, tried: int) -> int:
+    """조회가 대부분 실패했으면 실패 건수, 아니면 0. 몇 건의 실패는 흔하므로 장애로 기록하지 않는다."""
+    return failed if failed >= 10 and failed * 2 >= tried else 0
+
+
+class NoSuchHost(ValueError):
+    """도메인이 존재하지 않는다(DNS 장애로 확인하지 못한 것과 구분한다)."""
+
+
 def _check_url(url: str) -> None:
     """http/https 와 공개 주소만 허용한다(SSRF 방지). 위반 시 ValueError."""
     p = urllib.parse.urlparse(url)
@@ -61,7 +72,8 @@ def _check_url(url: str) -> None:
     try:
         infos = socket.getaddrinfo(p.hostname, p.port or (443 if p.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
     except socket.gaierror as exc:
-        raise ValueError("도메인 확인 실패") from exc
+        kind = NoSuchHost if exc.errno in (socket.EAI_NONAME, getattr(socket, "EAI_NODATA", None)) else ValueError
+        raise kind("도메인 확인 실패") from exc
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
         if (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved
@@ -78,6 +90,16 @@ class _SafeRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def _read(response, max_bytes: int) -> bytes:
+    """max_bytes 까지 읽는다. 조금씩 계속 보내는 서버에 붙잡히지 않도록 전체 시간도 제한한다."""
+    deadline, raw = time.monotonic() + MAX_SECONDS, bytearray()
+    while len(raw) < max_bytes and (chunk := response.read1(min(65_536, max_bytes - len(raw)))):
+        raw += chunk
+        if time.monotonic() > deadline:
+            raise TimeoutError("응답이 너무 느립니다")
+    return bytes(raw)
+
+
 def http_get(url: str, headers: dict[str, str] | None = None, max_bytes: int = MAX_BYTES) -> tuple[int, str, str]:
     """(상태코드, content-type, 본문 텍스트). 네트워크 오류는 예외로 올린다."""
     _check_url(url)
@@ -86,7 +108,7 @@ def http_get(url: str, headers: dict[str, str] | None = None, max_bytes: int = M
     opener = urllib.request.build_opener(_SafeRedirect, urllib.request.HTTPSHandler(context=_SSL))
     try:
         with opener.open(urllib.request.Request(url, headers=h), timeout=TIMEOUT) as r:
-            raw = r.read(max_bytes + 1)[:max_bytes]
+            raw = _read(r, max_bytes)
             ctype = r.headers.get("Content-Type", "")
             return r.status, ctype, raw.decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:

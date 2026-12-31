@@ -70,44 +70,38 @@ def _field(body: str, key_regex: str) -> str:
     return val.strip().strip(".·-  ")
 
 
-def norm_experiment(s: str) -> str:
-    s = (s or "").strip()
-    if "예" in s and "아니오" not in s:
-        return "예"
-    if "아니오" in s:
-        return "아니오"
+def _decide(value: str, *rules: tuple[str, str]) -> str:
+    """항목 값에서 판정을 고른다. 앞에 적힌 판정이 우선이고, 거기서 정해지지 않을 때만 뒤의 설명까지 본다.
+
+    "포함 — 얼굴 영상 (동의 절차 언급 없음)" 처럼 설명에 든 낱말이 판정을 뒤집지 않게 한다.
+    """
+    value = (value or "").strip()
+    head = re.split(r"[(（—–:：.,;]|\s-\s", value, maxsplit=1)[0]
+    for text in (head, value):
+        if re.search(r"확인\s*불가|(?:언급|명시|기재|정보)[이가는]?\s*없", text):
+            break
+        for pattern, result in rules:
+            if re.search(pattern, text):
+                return result
     return "확인 불가"
+
+
+def norm_experiment(s: str) -> str:
+    return _decide(s, (r"아니[오요]", "아니오"), (r"(?<![가-힣])예(?![가-힣])", "예"))
 
 
 def norm_data_type(s: str) -> str:
-    s = (s or "")
-    if "혼합" in s:
-        return "혼합"
-    if "외부" in s or "AI Dataset" in s:
-        return "외부 Dataset"
-    if "자체" in s or "생성" in s:
-        return "자체 생성"
-    if "미사용" in s or "없음" in s or "미포함" in s:
-        return "미사용"
-    return "확인 불가"
+    return _decide(s, (r"혼합", "혼합"), (r"^\W*미사용", "미사용"), (r"외부|AI Dataset", "외부 Dataset"),
+                   (r"자체|생성", "자체 생성"), (r"미사용|없음|미포함", "미사용"))
 
 
 def norm_privacy(s: str) -> str:
-    s = (s or "")
-    if "미포함" in s or "없" in s:
-        return "미포함"
-    if "포함" in s:
-        return "포함"
-    return "확인 불가"
+    return _decide(s, (r"미포함|포함[가-힣]*지\s*않|없", "미포함"), (r"포함", "포함"))
 
 
 def norm_copyright(s: str) -> str:
-    s = (s or "")
-    if "문제없" in s or "문제 없" in s:
-        return "문제없음"
-    if "검토 필요" in s or "필요" in s:
-        return "검토 필요"
-    return "확인 불가"
+    return _decide(s, (r"필요[가는]?\s*(?:없|하지\s*않)|불필요", "문제없음"),
+                   (r"문제\s*없.*(?:수\s*없|어렵|않)", "검토 필요"), (r"문제\s*없", "문제없음"), (r"필요", "검토 필요"))
 
 
 def source_read(body: str) -> str:

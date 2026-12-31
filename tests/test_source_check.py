@@ -67,6 +67,16 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(self.check(url, {url: TimeoutError()}), {"s": "unknown"})
         self.assertEqual(self.check("https://huggingface.co/datasets/a/b", {"/api/datasets/a/b": (401, "", "")}), {"s": "dead"})
 
+    def test_an_invented_domain_is_dead_unless_our_own_dns_is_down(self) -> None:
+        url = "https://no-such-host.example/x"
+        for works, expected in ((True, "dead"), (False, "unknown")):
+            with mock.patch.object(C, "_dns_works", return_value=works):
+                self.assertEqual(self.check(url, {url: C.es.NoSuchHost()}), {"s": expected})
+        for code, kind in ((C.socket.EAI_NONAME, C.es.NoSuchHost), (C.socket.EAI_AGAIN, ValueError)):
+            with mock.patch.object(C.es.socket, "getaddrinfo", side_effect=C.socket.gaierror(code, "x")), self.assertRaises(ValueError) as caught:
+                C.es._check_url(url)
+            self.assertIs(type(caught.exception), kind)
+
     def test_paper_title_is_compared_with_every_dataset_that_cites_it(self) -> None:
         listed = {"huggingface.co/api/papers/2406.04318": (200, "", json.dumps({"title": "k-Space in MRI", "summary": "FastMRI data."}))}
         self.assertEqual(self.check(MRI, listed, ("VideoPhy", "FastMRI")),
@@ -106,7 +116,13 @@ class UpdateTest(unittest.TestCase):
     def test_a_temporary_failure_keeps_the_previous_result(self) -> None:
         first = C.update(self.ROWS, {}, NOW, self.fake)
         out = C.update(self.ROWS, first, NOW + timedelta(days=30), lambda *_: {"s": "unknown"})
-        self.assertEqual(out["rows"], first["rows"])
+        self.assertEqual((out["rows"], out["failed"]), (first["rows"], 0))
+
+    def test_an_outage_is_recorded(self) -> None:
+        rows = [row(n, "Good", f"https://ok{n}.example/") for n in range(12)]
+        first = C.update(rows, {}, NOW, self.fake)
+        self.assertEqual(first["failed"], 0)
+        self.assertEqual(C.update(rows, first, NOW + timedelta(days=30), lambda *_: {"s": "unknown"})["failed"], 12)
 
     def test_time_limit_leaves_the_rest_for_the_next_run(self) -> None:
         out = C.update(self.ROWS, {}, NOW, self.fake, budget=-1)
