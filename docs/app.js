@@ -140,13 +140,14 @@
   }
 
   // 대시보드 세부 메뉴 딥링크: #dashboard/<section>
-  //   #dashboard/stats, /litigation, /charts, /trend, /table, /confidence
+  //   #dashboard/stats, /litigation, /charts, /trend, /table, /lookup, /confidence
   const DASH_SECTION_LABELS = {
     stats: "🧭 검토 현황",
     litigation: "⚖️ 소송 현황",
     charts: "📈 시각화",
     trend: "🗓️ 검토 추이",
     table: "🗂️ 데이터셋별 결과",
+    lookup: "📋 여러 개 한번에 조회",
     confidence: "💬 만족도",
   };
   const DASH_SECTIONS = Object.keys(DASH_SECTION_LABELS);
@@ -178,13 +179,15 @@
     document.querySelectorAll(".tab-panel").forEach((p) => {
       p.classList.toggle("active", p.id === `tab-${target}`);
     });
+    if (target === "request" && query) prefillRequest(new URLSearchParams(query));
     if (target === "results") loadResults();
     if (target === "paper-results") loadPaperResults();
     if (target === "paper-dashboard") loadPaperDashboard();
     if (target === "dashboard") {
       const wantSub = sub && DASH_SECTIONS.includes(sub) ? sub : null;
       if (wantSub) dashState.section = wantSub; // 첫 렌더 시 이 섹션이 열리도록
-      if (query) Object.assign(dashState, parseTableQuery(query), { page: 1 }); // 공유 링크의 조건 적용
+      if (query && sub === "lookup") dashState.lookup = new URLSearchParams(query).get("names") || "";
+      else if (query) Object.assign(dashState, parseTableQuery(query), { page: 1 }); // 공유 링크의 조건 적용
       const wasLoaded = dashState.loaded;
       // 세부 메뉴가 없는 주소는 지금 화면의 주소로 바꿔 적는다. 그대로 두면 뒤로가기로 돌아왔을 때 화면이 바뀌지 않는다.
       if (!wantSub) history.replaceState(null, "", `#dashboard/${DASH_SECTIONS.includes(dashState.section) ? dashState.section : DASH_SECTIONS[0]}`);
@@ -193,6 +196,7 @@
       if (wasLoaded && wantSub) activateDashSection(wantSub);
       // 주소의 조건을 표에 반영하고, 조건을 둔 채 돌아왔으면 주소창에 다시 적는다.
       if (wasLoaded && dashState.section === "table") { syncTableControls(); renderDashTbody(); }
+      if (wasLoaded && dashState.section === "lookup") runLookup(dashState.lookup);
     }
   }
 
@@ -598,6 +602,17 @@
         ? `<p class="dim">이미 검토된 비슷한 데이터셋입니다. 누르면 결과를 바로 볼 수 있습니다.</p>${hits.map(suggestionHtml).join("")}`
         : "";
     }).catch(() => { box.hidden = true; }); // 집계를 못 받아도 검토 요청은 그대로 가능
+  }
+
+  // #request?name=…&repo=… 로 열면 명칭·저장소 칸을 채운다(여러 개 조회의 '검토 요청' 링크, 사내 위키 링크 등).
+  function prefillRequest(p) {
+    [["dataset-name", "name"], ["dataset-repo-url", "repo"]].forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (!el || !p.get(key)) return;
+      el.value = p.get(key);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    history.replaceState(null, "", "#request"); // 새로고침할 때 고쳐 쓴 내용을 다시 덮지 않게 한다
   }
 
   // ---- 제출 ----
@@ -1645,14 +1660,31 @@
     "collection_check", "collection_judgment", "collection_basis",
     "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url", "license_live", "license_match", "source_problems", "verdict_gap", "concerns", "check_reasons",
   ];
-  function rowsToCsv(rows) {
+  function csvText(lines) {
     const cell = (v) => {
       let s = String(v === undefined || v === null ? "" : v);
       if (/^[=+\-@\t\r]./.test(s)) s = "'" + s; // 엑셀이 외부 입력을 수식으로 실행하지 않게 한다
       return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    return [TABLE_CSV_FIELDS.join(",")]
-      .concat(rows.map((r) => TABLE_CSV_FIELDS.map((f) => cell(f === "check_reasons" ? checkReasons(r).join(" | ") : r[f])).join(","))).join("\r\n") + "\r\n";
+    return lines.map((line) => line.map(cell).join(",")).join("\r\n") + "\r\n";
+  }
+  const csvField = (r, f) => (f === "check_reasons" ? checkReasons(r).join(" | ") : r[f]);
+  function rowsToCsv(rows) {
+    return csvText([TABLE_CSV_FIELDS].concat(rows.map((r) => TABLE_CSV_FIELDS.map((f) => csvField(r, f)))));
+  }
+  function downloadCsv(name, text) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" }));
+    a.download = `${name}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  // 링크를 복사하고 버튼에 잠시 알린다. 복사할 수 없는 환경이면 직접 복사할 수 있게 보여준다.
+  async function copyLink(btn, url) {
+    if (!(await copyText(url))) { window.prompt(t("아래 링크를 복사하세요."), url); return; }
+    const label = btn.textContent;
+    btn.textContent = t("✅ 복사됨");
+    setTimeout(() => { btn.textContent = label; }, 2000);
   }
 
   // 집계는 매일 갱신된다. 이틀 넘게 멈춰 있으면 지난 일수를 돌려준다(정상이면 0).
@@ -1668,6 +1700,7 @@
     section: null, // 대시보드 세부 메뉴(선택된 섹션 key)
     litSearch: "", litKind: "", // 소송 현황 검색어·종류
     litPage: 1, litPageSize: 5, // 소송 현황 게시판 페이지네이션
+    lookup: "", // 여러 개 한번에 조회에 입력한 목록
     trendUnit: "day", // 검토 추이 단위(day/month/year)
   };
   const DASH_PAGE_SIZES = [5, 10, 15, 30, 50, 70, 100];
@@ -1726,6 +1759,7 @@
       { key: "charts",     label: "📈 시각화",           html: chartsSection(rows) },
       { key: "trend",      label: "🗓️ 검토 추이",        html: trendSection(rows) },
       { key: "table",      label: "🗂️ 데이터셋별 결과",  html: tableSection() },
+      { key: "lookup",     label: "📋 여러 개 한번에 조회", html: lookupSection() },
       { key: "confidence", label: "💬 만족도",           html: confidenceSection(rows) },
     ].filter((s) => s.html && s.html.trim());
 
@@ -1755,6 +1789,7 @@
     bindDashTable();
     bindLitTable();
     bindTrend();
+    bindLookup();
   }
 
   // 지정한 섹션만 보이고 나머지는 숨긴다(세부 메뉴/딥링크 공통).
@@ -2733,26 +2768,112 @@
       renderDashTbody();
     });
     const link = $("#dash-link");
-    if (link) link.addEventListener("click", async () => {
+    if (link) link.addEventListener("click", () => {
       const query = tableQuery(dashState);
-      const url = tabUrl("dashboard", "table") + (query ? "?" + query : "");
-      if (await copyText(url)) {
-        link.textContent = t("✅ 복사됨");
-        setTimeout(() => { link.textContent = t("🔗 이 화면 링크 복사"); }, 2000);
-      } else {
-        window.prompt(t("아래 링크를 복사하세요."), url);
-      }
+      copyLink(link, tabUrl("dashboard", "table") + (query ? "?" + query : ""));
     });
     const csv = $("#dash-csv");
-    if (csv) csv.addEventListener("click", () => {
-      const blob = new Blob(["\ufeff" + rowsToCsv(filteredRows())], { type: "text/csv;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `dataset-reviews-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    });
+    if (csv) csv.addEventListener("click", () => downloadCsv("dataset-reviews", rowsToCsv(filteredRows())));
     syncTableControls();
+  }
+
+  // ── ⑥ 여러 개 한번에 조회: 붙여 넣은 목록을 이미 있는 검토와 비교한다 ───────────
+  // 집계 파일을 받아 브라우저 안에서만 비교한다. 목록은 주소의 # 뒤에만 적으므로 서버로 전송되지 않는다.
+  const LOOKUP_MAX = 300;
+  // 한 줄 → { input, name, repo }. 표에서 복사한 줄은 첫 칸만, 주소는 저장소 이름만 쓴다.
+  function lookupEntries(text) {
+    const seen = new Set();
+    return String(text || "").split(/\r?\n/).map((line) => line.split("\t")[0].replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim()).filter((s) => {
+      const key = s.toLowerCase();
+      return s && !seen.has(key) && seen.add(key);
+    }).map((input) => {
+      const path = input.replace(/^https?:\/\/[^/]+\//i, "").replace(/[?#].*$/, "").replace(/^datasets\//i, "").replace(/\/+$/, "");
+      const isUrl = /^https?:\/\//i.test(input);
+      const pair = !isUrl && /^[\w.-]+\/[\w.-]+$/.test(path); // "소유자/이름"
+      const [owner1, name1] = path.split("/");
+      const name = isUrl || pair ? name1 || owner1 : input;
+      return { input, name: /^[\d.]*$/.test(name) ? input : name, // zenodo·arXiv 처럼 번호뿐인 주소는 이름을 알 수 없다
+               repo: hfRepos(input)[0] || (pair ? path.toLowerCase() : ""),
+               url: isUrl ? input : pair ? `https://huggingface.co/datasets/${path}` : "" };
+    });
+  }
+  // 저장소가 같거나 이름이 같으면 그 검토. 둘 다 저장소를 아는데 서로 다르면 이름만 같은 다른 데이터로 보고 후보로만 보여준다.
+  function lookupOne(rows, e) {
+    const repoOf = (r) => String(r.hf_repo || "").toLowerCase();
+    const same = rows.filter((r) => (e.repo && repoOf(r) === e.repo) ||
+      ([compactName(e.input), compactName(e.name)].includes(compactName(r.dataset)) && !(e.repo && repoOf(r))));
+    const done = same.filter((r) => r.verdict).sort((a, b) => b.issue - a.issue);
+    const hit = done[0] || null;
+    return { ...e, hit, waiting: hit ? null : same[0] || null,
+             others: done.slice(1).filter((r) => r.verdict !== hit.verdict),
+             similar: hit ? [] : similarReviews(rows, e.name, 3) };
+  }
+
+  function lookupSection() {
+    return (
+      `<div class="dash-section" id="dash-lookup"><h4>📋 여러 개 한번에 조회</h4>` +
+      `<p class="dim">데이터셋 이름이나 Hugging Face 주소를 한 줄에 하나씩 붙여 넣으면 이미 검토된 결과를 한 번에 보여줍니다. ` +
+      `입력한 목록은 이 브라우저 안에서만 비교하며 다른 곳으로 전송하지 않습니다.</p>` +
+      `<label class="field"><span class="field-label">데이터셋 목록</span>` +
+      `<textarea id="lookup-input" rows="6" placeholder="GSM8K&#10;https://huggingface.co/datasets/openai/gsm8k&#10;Anthropic/hh-rlhf"></textarea></label>` +
+      `<div class="actions"><button id="lookup-run" class="btn primary" type="button">조회</button></div>` +
+      `<div id="lookup-result" aria-live="polite"></div></div>`
+    );
+  }
+
+  let lookupResults = [];
+  function lookupRowHtml(x) {
+    const ask = "#request?" + new URLSearchParams({ name: x.name === x.url ? "" : x.name, repo: x.url });
+    const issue = (r) => `<a href="${escapeHtml(r.url || `${repoUrl}/issues/${r.issue}`)}" target="_blank" rel="noopener">#${r.issue}</a>`;
+    const body = x.hit
+      ? suggestionHtml(x.hit) + (x.others.length
+        ? `<p class="lookup-note"><span>⚠️ 같은 데이터셋의 다른 검토는 판정이 다릅니다:</span> ${x.others.map((r) => `${issue(r)} ${verdictBadge(r.verdict)}`).join(" ")}</p>` : "")
+      : (x.waiting
+        ? `<p class="lookup-note"><span>🕒 요청했지만 아직 결과가 없습니다.</span> ${issue(x.waiting)}</p>`
+        : `<p class="lookup-note"><span>검토한 적이 없습니다.</span> <a href="${escapeHtml(ask)}">검토 요청 →</a></p>`) +
+        (x.similar.length ? `<p class="lookup-note dim">이름이 비슷한 검토입니다. 같은 데이터셋인지 확인하세요.</p>${x.similar.map(suggestionHtml).join("")}` : "");
+    return `<li class="lookup-row"><strong translate="no">${escapeHtml(x.input)}</strong>${body}</li>`;
+  }
+
+  // 목록을 조회해 그린다. 주소가 너무 길어지지 않는 목록은 주소에도 적어 링크로 공유할 수 있게 한다.
+  function runLookup(text) {
+    const box = $("#lookup-result"), input = $("#lookup-input");
+    if (!box || !input) return;
+    dashState.lookup = text;
+    if (input.value !== text) input.value = text;
+    const all = lookupEntries(text);
+    lookupResults = all.slice(0, LOOKUP_MAX).map((e) => lookupOne(dashState.rows, e));
+    const query = text.trim() ? "?" + new URLSearchParams({ names: all.map((e) => e.input).join("\n") }) : "";
+    const { tab, sub } = parseHash();
+    if (tab === "dashboard" && sub === "lookup") history.replaceState(null, "", "#dashboard/lookup" + (query.length <= 4000 ? query : ""));
+    if (!all.length) { box.innerHTML = ""; return; }
+    const count = (test) => lookupResults.filter(test).length;
+    const chips = VERDICTS.map((v) => [`${v.icon} ${t(v.key)}`, count((x) => x.hit && verdictMeta(x.hit.verdict).key === v.key)])
+      .concat([[t("🚩 사용 전 확인 필요"), count((x) => x.hit && checkReasons(x.hit).length)], [t("검토 없음"), count((x) => !x.hit)]])
+      .filter(([, n]) => n).map(([label, n]) => `<span class="lookup-chip">${escapeHtml(label)} <strong>${n}</strong></span>`).join("");
+    box.innerHTML =
+      `<p>${escapeHtml(t("{n}개 중 {found}개는 검토 결과가 있습니다.", { n: lookupResults.length, found: count((x) => x.hit) }))}` +
+      (all.length > LOOKUP_MAX ? ` ${escapeHtml(t("한 번에 {max}개까지 조회합니다. 나머지는 나눠서 조회하세요.", { max: LOOKUP_MAX }))}` : "") + `</p>` +
+      `<div class="lookup-chips">${chips}</div>` +
+      `<div class="dash-tools">` +
+      (query.length <= 4000 ? `<button id="lookup-link" class="btn ghost small" type="button">🔗 이 화면 링크 복사</button>` : "") +
+      `<button id="lookup-csv" class="btn ghost small" type="button">⬇️ 이 목록 CSV</button></div>` +
+      `<ol class="lookup-list">${lookupResults.map(lookupRowHtml).join("")}</ol>`;
+    const link = $("#lookup-link");
+    if (link) link.addEventListener("click", () => copyLink(link, tabUrl("dashboard", "lookup") + query));
+    $("#lookup-csv").addEventListener("click", () => downloadCsv("dataset-lookup", lookupCsv(lookupResults)));
+  }
+  const LOOKUP_CSV_FIELDS = ["issue", "dataset", "verdict", "check_reasons", "litigation", "license_check", "collection_check", "privacy_check", "url"];
+  function lookupCsv(results) {
+    return csvText([["input", ...LOOKUP_CSV_FIELDS, "similar"]].concat(results.map((x) => [x.input,
+      ...LOOKUP_CSV_FIELDS.map((f) => (x.hit ? csvField(x.hit, f) : "")), x.similar.map((r) => `#${r.issue} ${r.dataset}`).join(" | ")])));
+  }
+  function bindLookup() {
+    const run = $("#lookup-run"), input = $("#lookup-input");
+    if (!run || !input) return;
+    run.addEventListener("click", () => runLookup(input.value));
+    input.addEventListener("input", () => { dashState.lookup = input.value; }); // 새로고침 버튼을 눌러도 입력이 남게 한다
+    runLookup(dashState.lookup);
   }
 
   const dashRefresh = $("#dash-refresh");

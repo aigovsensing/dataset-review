@@ -1043,3 +1043,13 @@ table.dash-table tr.ds-row:focus-visible, .th-sort:focus-visible { outline: 2px 
 .source-check ul { margin: 6px 0 0; padding-left: 18px; }
 .source-check li { margin-top: 4px; overflow-wrap: anywhere; }
 .src-bad { font-size: 0.74rem; color: var(--warn); white-space: nowrap; }
+
+/* 여러 개 한번에 조회 */
+.lookup-hint { margin: 0 0 16px; }
+.lookup-hint a { color: var(--primary); text-underline-offset: 2px; }
+.lookup-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.lookup-chip { padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.84rem; }
+.lookup-list { margin: 12px 0 0; padding: 0; list-style: none; }
+.lookup-row { padding: 10px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.lookup-note { margin: 4px 0; font-size: 0.88rem; }
+.lookup-note a { color: var(--primary); text-underline-offset: 2px; }

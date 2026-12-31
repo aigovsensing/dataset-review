@@ -7,6 +7,19 @@
  */
 window.I18N_EN = {
  "map": {
+  "📋 여러 개 한번에 조회": "📋 Look up a list",
+  "📋 확인할 데이터셋이 여러 개면 <a>목록을 붙여 넣어 한번에 조회</a>하세요. 이미 검토된 것은 바로 결과가 나옵니다.": "📋 Checking several datasets? <a>Paste the list to look them all up</a>. Existing results appear right away.",
+  "데이터셋 이름이나 Hugging Face 주소를 한 줄에 하나씩 붙여 넣으면 이미 검토된 결과를 한 번에 보여줍니다. 입력한 목록은 이 브라우저 안에서만 비교하며 다른 곳으로 전송하지 않습니다.": "Paste dataset names or Hugging Face addresses, one per line, to see existing review results at once. The list is compared inside this browser only and is not sent anywhere.",
+  "데이터셋 목록": "Dataset list",
+  "조회": "Look up",
+  "⚠️ 같은 데이터셋의 다른 검토는 판정이 다릅니다:": "⚠️ Another review of the same dataset has a different verdict:",
+  "🕒 요청했지만 아직 결과가 없습니다.": "🕒 Requested, but no result yet.",
+  "검토한 적이 없습니다.": "Not reviewed yet.",
+  "검토 요청 →": "Request a review →",
+  "이름이 비슷한 검토입니다. 같은 데이터셋인지 확인하세요.": "These reviews have a similar name. Check whether they are the same dataset.",
+  "검토 없음": "Not reviewed",
+  "{n}개 중 {found}개는 검토 결과가 있습니다.": "{found} of {n} {n|dataset|datasets} {found|has|have} a review result.",
+  "한 번에 {max}개까지 조회합니다. 나머지는 나눠서 조회하세요.": "Up to {max} are looked up at a time. Split the rest into another lookup.",
   "(이하 생략 — 전체 내용을 이 칸에 붙여 넣어 주세요)": "(cut here — please paste the full text into this field)",
   "GitHub 이슈 작성 화면을 새 창으로 열었습니다. 내용을 확인하고 등록하면 검토가 시작됩니다.": "The GitHub issue form opened in a new window. Check the content and submit it to start the review.",
   "⚠️ 입력한 내용이 길어 작성 화면에는 앞부분만 들어갔습니다. 아래 전체 내용을 복사해 해당 칸에 붙여 넣어 주세요.": "⚠️ Your text is too long, so only the beginning was filled in. Copy the full text below and paste it into that field.",

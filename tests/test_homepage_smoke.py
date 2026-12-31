@@ -366,7 +366,7 @@ class HomepageSmokeTest(unittest.TestCase):
                  "리스크는 낮으나 원본 권리 확인 필요": "unknown", "상업적 이용 가능": "low"}
         rows = [row(i, f"d{i}", "사용 가능", privacy_judgment=text) for i, text in enumerate(cases, 1)]
         out = self.open("#dashboard/charts", """
-          const label = $$(".risk-item").map((e) => e.innerText.replace(/\s+/g, " "));
+          const label = $$(".risk-item").map((e) => e.innerText.replace(/\\s+/g, " "));
           location.hash = "dashboard/table"; await wait(); pick("#dash-page-size", "30", "change"); await wait();
           return { label, dots: $$("#dash-tbody tr.ds-row").map((e) => e.children[4].querySelector(".risk-dot").className.split(" ")[1]) };""", rows=rows)
         self.assertEqual(dict(zip(cases, out["dots"])), cases)
@@ -385,6 +385,41 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual((out["first"], out["trend"], out["back"]), ("stats", "trend", "stats"))
         self.assertEqual(out["hash"], "#dashboard/stats")
         self.assertEqual((out["range"], out["days"][-1]), ("(검토가 있던 최근 2일)", out["local"]))
+
+    def test_a_pasted_list_is_compared_with_existing_reviews(self) -> None:
+        rows = [row(9, "GSM8K", "사용 가능", hf_repo="openai/gsm8k", evidence="없음", license_check="=MIT"), row(8, "GSM8K", "사용 비권고", hf_repo="openai/gsm8k"),
+                row(7, "HH-RLHF", "추가 검토 필요"), row(6, "Squad", "사용 가능", hf_repo="rajpurkar/squad"), {**row(5, "Waiting", ""), "status": "pending"}]
+        scenario = """
+          document.querySelector('[data-section="lookup"]').click(); await wait(); await wait();
+          const box = document.querySelector("#lookup-input");
+          box.value = "1. gsm8k\\tMIT\\nhttps://huggingface.co/datasets/OpenAI/gsm8k?x=1\\nAnthropic/hh-rlhf\\n\\nGSM8K\\nother/squad\\n- waiting\\n<b>new</b>\\nhttps://zenodo.org/records/123";
+          box.dispatchEvent(new Event("input")); document.querySelector("#lookup-run").click(); await wait();
+          const r = { hash: location.hash, inputs: $$(".lookup-row > strong").map((e) => e.textContent), text: document.querySelector("#lookup-result").innerText,
+            badges: $$(".lookup-row").map((e) => [...e.querySelectorAll(":scope > .suggest-row .vbadge")].length),
+            asks: $$('.lookup-row a[href^="#request?"]').map((e) => Object.fromEntries(new URLSearchParams(e.getAttribute("href").split("?")[1]))) };
+          let blob; const make = URL.createObjectURL; URL.createObjectURL = (b) => { blob = b; return make.call(URL, b); };
+          HTMLAnchorElement.prototype.click = () => {};
+          document.querySelector("#lookup-csv").click(); r.csv = (await blob.text()).split("\\r\\n");
+          const link = location.hash; box.value = ""; document.querySelector("#lookup-run").click(); r.cleared = [location.hash, document.querySelector("#lookup-result").innerText];
+          location.hash = link; await wait(); await wait(); r.shared = $$(".lookup-row").length;
+          location.hash = $$('.lookup-row a[href^="#request?"]')[0].getAttribute("href"); await wait(); await wait();
+          r.form = [document.querySelector("#dataset-name").value, document.querySelector("#dataset-repo-url").value, location.hash];
+          return r;"""
+        out = self.open("#dashboard", scenario, rows=rows)
+        self.assertEqual(out["inputs"], ["gsm8k", "https://huggingface.co/datasets/OpenAI/gsm8k?x=1", "Anthropic/hh-rlhf", "other/squad", "waiting", "<b>new</b>", "https://zenodo.org/records/123"])
+        self.assertEqual(out["badges"], [1, 1, 1, 1, 0, 0, 0])  # 저장소가 다른 squad 는 후보로만 보인다
+        self.assertIn("7개 중 3개는 검토 결과가 있습니다", out["text"])
+        self.assertIn("다른 검토는 판정이 다릅니다: #8", out["text"])
+        self.assertIn("아직 결과가 없습니다. #5", out["text"])
+        self.assertEqual(out["asks"], [{"name": "squad", "repo": "https://huggingface.co/datasets/other/squad"}, {"name": "<b>new</b>", "repo": ""},
+                                       {"name": "", "repo": "https://zenodo.org/records/123"}])
+        self.assertTrue(out["csv"][1].startswith("gsm8k,9,GSM8K,사용 가능,근거 조회 없음,해당 없음,'=MIT,"), out["csv"][1])
+        self.assertIn("#6 Squad", out["csv"][4])
+        self.assertEqual((out["cleared"], out["shared"]), (["#dashboard/lookup", ""], 7))
+        self.assertEqual(out["form"], ["squad", "https://huggingface.co/datasets/other/squad", "#request"])
+        en = self.open("#dashboard", scenario, rows=rows, lang="en")
+        self.assertIn("3 of 7 datasets have a review result", en["text"])
+        self.assertNotRegex(en["text"], "[가-힣]")
 
     def test_trend_dates_do_not_overlap_on_a_phone(self) -> None:
         rows = [row(i, f"d{i}", "사용 가능", created_at=f"{2020 + i // 12}-{i % 12 + 1:02d}-15T12:00:00Z") for i in range(14)]
@@ -525,7 +560,7 @@ class HomepageSmokeTest(unittest.TestCase):
 
     def test_no_page_scrolls_sideways_on_a_phone(self) -> None:
         pages = ["request", "results", "dashboard/stats", "dashboard/table", "dashboard/litigation", "dashboard/charts",
-                 "dashboard/trend", "how", "paper-request", "paper-results", "paper-dashboard"]
+                 "dashboard/trend", "dashboard/lookup?names=" + "a" * 90 + "%0Amany-1%0Abeta", "how", "paper-request", "paper-results", "paper-dashboard"]
         # 건수가 세 자리일 때 넘치는 칸이 있었다. 실제 규모로 확인한다.
         rows = ROWS + [row(100 + i, f"many-{i}", "추가 검토 필요" if i % 3 else "사용 가능", evidence="없음") for i in range(330)]
         out = self.open("#request", """
