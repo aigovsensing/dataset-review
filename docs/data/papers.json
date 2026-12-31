@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-31T14:17:59.814961Z",
+  "exported_at": "2026-12-31T15:06:44.501705Z",
   "rows": [
     {
       "issue": 34,
@@ -17,7 +17,8 @@
       "url": "https://github.com/aigovsensing/dataset-review/issues/34",
       "state": "open",
       "comments": 2,
-      "source_read": "미확인"
+      "source_read": "미확인",
+      "paper_url": "https://www.sciencedirect.com/journal/water-research https://www.sciencedirect.com/science/article/abs/pii/S004313542601287X"
     },
     {
       "issue": 33,
@@ -35,7 +36,8 @@
       "url": "https://github.com/aigovsensing/dataset-review/issues/33",
       "state": "open",
       "comments": 2,
-      "source_read": "전문"
+      "source_read": "전문",
+      "paper_url": "https://arxiv.org/pdf/1512.03385"
     }
   ]
 }
