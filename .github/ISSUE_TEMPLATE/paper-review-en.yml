@@ -1,5 +1,5 @@
 name: Legal risk review request (research paper) — English
-description: Request an automated legal review (personal information, copyright, dataset verification) of a research paper (PDF or web page). The result is posted in English.
+description: Request an automated legal review (personal information, copyright, dataset verification) of a research paper (PDF or web page). The result is in Korean by default.
 title: "[Paper Review] "
 labels: ["paper-review"]
 body:
@@ -9,8 +9,10 @@ body:
         ## Research paper legal pre-review request
         Enter a paper PDF or the URL of the web page where the paper is published and the automated review agent
         (Gemini) will review **① personal information · ② copyright · ③ dataset verification** based on the
-        paper itself, then post the result as a comment on this issue — **in English** (the Korean original is
-        included in a collapsed section).
+        paper itself, then post the result as a comment on this issue.
+
+        > **Language of the result:** Korean by default — use your browser's page translation to read it in English.
+        > If the maintainers have turned on English output, an English version is posted above the Korean original.
 
         > This review is a reference for internal pre-screening of risk and does not replace legal advice.
   - type: input

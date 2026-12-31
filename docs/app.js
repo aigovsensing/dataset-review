@@ -1551,6 +1551,25 @@
     return `<div class="read-warn source-check"><span>⚠️ 종합 판정보다 엄격하게 판단된 항목이 있습니다. 사용 전에 해당 항목을 직접 확인하세요.</span><ul>${items}</ul></div>`;
   }
 
+  // 사용 전에 사람이 확인해야 하는 이유. 급한 것부터이며 순서는 일괄 재검토(scripts/recheck_unsourced.py 의 SEVERITY)와 같다.
+  const CHECK_REASONS = [
+    { text: "저장소 라이선스가 더 엄격", test: (r) => r.license_match === "더 엄격" },
+    { text: "출처 링크 문제", test: hasBadSource },
+    { text: "근거 조회 없음", test: (r) => r.evidence === "없음" },
+    { text: "항목 판단이 더 엄격", test: (r) => !!r.verdict_gap },
+    { text: "라이선스 확인 필요", test: (r) => r.license_match !== "더 엄격" && needsLicenseCheck(r) },
+  ];
+  const checkReasons = (r) => CHECK_REASONS.filter((c) => c.test(r)).map((c) => c.text);
+  // 급한 순서: '사용 가능' 판정(잘못되면 가장 위험하다) → 더 급한 이유 → 이유가 많은 것 → 최신
+  function byUrgency(rows) {
+    const rank = (r) => {
+      const hits = CHECK_REASONS.map((c, i) => (c.test(r) ? i : -1)).filter((i) => i >= 0);
+      return [r.verdict === "사용 가능" ? 0 : 1, hits.length ? hits[0] : CHECK_REASONS.length, -hits.length, -r.issue];
+    };
+    return rows.map((r) => ({ r, k: rank(r) }))
+      .sort((a, b) => a.k.reduce((d, v, i) => d || v - b.k[i], 0)).map((x) => x.r);
+  }
+
   // 표의 라이선스 칸: 검토 내용과 어긋나는 경우에만 저장소의 표시를 함께 보여준다.
   function licenseBadge(r) {
     if (!needsLicenseCheck(r)) return "";
@@ -1575,6 +1594,7 @@
     if (s.search.trim()) p.set("q", s.search.trim());
     if (s.filter) p.set("verdict", s.filter);
     if (s.gap) p.set("gap", "1");
+    if (s.check) p.set("check", "1");
     if (s.confidence) p.set("confidence", s.confidence);
     if (s.litigation) p.set("litigation", s.litigation);
     if (s.evidence) p.set("evidence", s.evidence);
@@ -1591,6 +1611,7 @@
       search: p.get("q") || "",
       filter: known(p.get("verdict"), VERDICTS.map((v) => v.key)),
       gap: p.get("gap") === "1" || p.get("verdict") === GAP_ANY,
+      check: p.get("check") === "1",
       confidence: known(p.get("confidence"), CONFIDENCE.map((c) => c.key)),
       litigation: known(p.get("litigation"), LITIGATION_VALUES),
       evidence: known(p.get("evidence"), [SOURCE_ANY, ...EVIDENCE.map((e) => e.key)]),
@@ -1603,7 +1624,7 @@
     "issue", "dataset", "verdict", "model", "review_confidence", "litigation", "evidence",
     "license_check", "license_judgment", "license_basis",
     "collection_check", "collection_judgment", "collection_basis",
-    "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url", "license_live", "license_match", "source_problems", "verdict_gap",
+    "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url", "license_live", "license_match", "source_problems", "verdict_gap", "check_reasons",
   ];
   function rowsToCsv(rows) {
     const cell = (v) => {
@@ -1612,7 +1633,7 @@
       return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
     return [TABLE_CSV_FIELDS.join(",")]
-      .concat(rows.map((r) => TABLE_CSV_FIELDS.map((f) => cell(r[f])).join(","))).join("\r\n") + "\r\n";
+      .concat(rows.map((r) => TABLE_CSV_FIELDS.map((f) => cell(f === "check_reasons" ? checkReasons(r).join(" | ") : r[f])).join(","))).join("\r\n") + "\r\n";
   }
 
   // 집계는 매일 갱신된다. 이틀 넘게 멈춰 있으면 지난 일수를 돌려준다(정상이면 0).
@@ -1622,7 +1643,7 @@
   }
 
   const dashState = {
-    evidence: null, license: null, litigation: null, gap: false, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
+    evidence: null, license: null, litigation: null, gap: false, check: false, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
     changes: new Map(), // 재검토로 판정이 달라진 이슈(verdictChanges)
     rows: [], exportedAt: "", filter: null, confidence: null, search: "", loaded: false, page: 1, pageSize: 5,
     section: null, // 대시보드 세부 메뉴(선택된 섹션 key)
@@ -2080,6 +2101,11 @@
     const badSource = rows.filter(hasBadSource);
     const badSourceUsable = badSource.filter((r) => r.verdict === "사용 가능").length;
 
+    // '사용 가능' 판정이라도 사용 전에 확인할 것이 있는 검토: 한 줄 요약 + 이유별 목록
+    const usableCheck = rows.filter((r) => r.verdict === "사용 가능" && checkReasons(r).length).length;
+    const warnItem = (n, text, where) => (n ? `<li><strong>${n}건</strong>은 ${text} ` +
+      `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", ...where })}">목록 보기</a></li>` : "");
+
     // ③ 세부 리스크 지표(뜻풀이 포함)
     // where: 숫자를 눌렀을 때 열 목록의 조건. 없으면 숫자만 보여준다.
     const riskTile = (ico, num, label, hint, where) =>
@@ -2092,14 +2118,13 @@
       `<p class="st-intro">지금까지 <strong>${total}개</strong> 데이터셋의 법적 리스크를 검토했습니다. ` +
       `각 데이터셋은 <strong>사용 가능 여부</strong>에 따라 아래 4가지로 분류되며, 이 중 ‘사용 가능’으로 판정된 ` +
       `데이터셋은 <strong class="st-hl-ok">${usable}개 · ${usablePct}%</strong>입니다.</p>` +
-      (unsourcedUsable ? `<p class="read-warn">⚠️ ‘사용 가능’ 판정 중 <strong>${unsourcedUsable}건</strong>은 자료를 조회하지 않은 결과입니다. ` +
-        `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", evidence: "없음" })}">목록 보기</a></p>` : "") +
-      (stricterUsable ? `<p class="read-warn">⚠️ ‘사용 가능’ 판정 중 <strong>${stricterUsable}건</strong>은 저장소에 표시된 라이선스의 제한이 검토 내용보다 많습니다. ` +
-        `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", license: "더 엄격" })}">목록 보기</a></p>` : "") +
-      (badSourceUsable ? `<p class="read-warn">⚠️ ‘사용 가능’ 판정 중 <strong>${badSourceUsable}건</strong>은 열리지 않거나 다른 논문일 수 있는 출처를 근거로 들었습니다. ` +
-        `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", evidence: SOURCE_ANY })}">목록 보기</a></p>` : "") +
-      (gapUsable ? `<p class="read-warn">⚠️ ‘사용 가능’ 판정 중 <strong>${gapUsable}건</strong>은 일부 항목이 더 엄격하게 판단됐습니다. ` +
-        `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", gap: true })}">목록 보기</a></p>` : "") +
+      (usableCheck ? `<div class="read-warn"><p>⚠️ ‘사용 가능’ 판정 ${usable}건 중 <strong>${usableCheck}건</strong>은 사용 전에 확인이 필요합니다. ` +
+        `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", check: true })}">급한 것부터 보기</a></p><ul>` +
+        warnItem(stricterUsable, "저장소에 표시된 라이선스의 제한이 검토 내용보다 많습니다.", { license: "더 엄격" }) +
+        warnItem(badSourceUsable, "열리지 않거나 다른 논문일 수 있는 출처를 근거로 들었습니다.", { evidence: SOURCE_ANY }) +
+        warnItem(unsourcedUsable, "자료를 조회하지 않은 결과입니다.", { evidence: "없음" }) +
+        warnItem(gapUsable, "일부 항목이 더 엄격하게 판단됐습니다.", { gap: true }) +
+        `</ul></div>` : "") +
       `<div class="st-bar" role="img" aria-label="판정 분포: 사용 가능 ${counts["사용 가능"]}건, 추가 검토 필요 ${counts["추가 검토 필요"]}건, 사용 비권고 ${counts["사용 비권고"]}건, 미판정 ${counts["미판정"]}건">${segs}</div>` +
       `<div class="st-cards">${cards}</div>` +
       `<div class="st-risks">` +
@@ -2336,7 +2361,9 @@
         const val = c.key === null ? "" : c.key;
         return `<button class="chip${active}" type="button" aria-pressed="${!!active}" data-verdict="${escapeHtml(val)}">${c.label}</button>`;
       }).join("") + (dashState.rows.some((r) => r.verdict_gap)
-        ? `<button id="dash-gap" class="chip${dashState.gap ? " active" : ""}" type="button" aria-pressed="${!!dashState.gap}">🔎 항목 판단이 더 엄격</button>` : "");
+        ? `<button id="dash-gap" class="chip${dashState.gap ? " active" : ""}" type="button" aria-pressed="${!!dashState.gap}">🔎 항목 판단이 더 엄격</button>` : "") + (dashState.rows.some((r) => checkReasons(r).length)
+        ? `<button id="dash-check" class="chip${dashState.check ? " active" : ""}" type="button" aria-pressed="${!!dashState.check}" ` +
+          `title="근거·출처·라이선스·항목 판단 중 사람이 확인할 것이 있는 검토를 급한 순서로 보여줍니다.">🚩 사용 전 확인 필요</button>` : "");
 
     const sizeOpts = DASH_PAGE_SIZES.map((n) =>
       `<option value="${n}"${n === dashState.pageSize ? " selected" : ""}>${n}</option>`
@@ -2392,12 +2419,13 @@
       if (dashState.evidence === SOURCE_ANY ? !hasBadSource(r) : dashState.evidence && r.evidence !== dashState.evidence) return false;
       if (dashState.license === LICENSE_ANY ? !needsLicenseCheck(r) : dashState.license && r.license_match !== dashState.license) return false;
       if (dashState.gap && !r.verdict_gap) return false;
+      if (dashState.check && !checkReasons(r).length) return false;
       if (dashState.filter && verdictMeta(r.verdict).key !== dashState.filter) return false;
       if (dashState.confidence && confidenceMeta(r.review_confidence).key !== dashState.confidence) return false;
       if (q && !String(r.dataset || "").toLowerCase().includes(q)) return false;
       return true;
     });
-    return sortRows(rows, dashState.sort);
+    return dashState.check && !dashState.sort ? byUrgency(rows) : sortRows(rows, dashState.sort);
   }
 
   // 검색창·선택 상자·정렬 표시를 현재 조건에 맞춘다(공유 링크로 들어왔을 때와 초기화할 때).
@@ -2409,7 +2437,7 @@
     set("#dash-evidence", dashState.evidence || "");
     set("#dash-license", dashState.license || "");
     document.querySelectorAll("#dash-body .chip").forEach((c) => {
-      const on = c.id === "dash-gap" ? !!dashState.gap : (c.getAttribute("data-verdict") || "") === (dashState.filter || "");
+      const on = c.id === "dash-gap" ? !!dashState.gap : c.id === "dash-check" ? !!dashState.check : (c.getAttribute("data-verdict") || "") === (dashState.filter || "");
       c.classList.toggle("active", on);
       c.setAttribute("aria-pressed", String(on));
     });
@@ -2597,6 +2625,7 @@
     document.querySelectorAll("#dash-body .chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         if (chip.id === "dash-gap") dashState.gap = !dashState.gap;
+        else if (chip.id === "dash-check") dashState.check = !dashState.check;
         else dashState.filter = chip.getAttribute("data-verdict") || null;
         dashState.page = 1;
         syncTableControls();

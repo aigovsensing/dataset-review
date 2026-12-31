@@ -355,6 +355,8 @@ window.I18N_EN = {
   "⚠️ 근거 없음": "⚠️ Evidence: none",
   "⚠️ 근거 조회 없음": "⚠️ No sources looked up",
   "근거 조회 없음 <span>(AI 의 기억만으로 작성됨)</span>": "No sources looked up <span>(written from AI memory only)</span>",
+  "🚩 사용 전 확인 필요": "🚩 Check before use",
+  "근거·출처·라이선스·항목 판단 중 사람이 확인할 것이 있는 검토를 급한 순서로 보여줍니다.": "Shows reviews with evidence, sources, a license or an item that a person should check, most urgent first.",
   "🔎 항목 판단이 더 엄격": "🔎 An item is judged more strictly",
   "종합 판정보다 엄격하게 판단된 항목이 있습니다. 행을 펼쳐 확인하세요.": "An item is judged more strictly than the overall verdict. Expand the row to check.",
   "⚠️ 종합 판정보다 엄격하게 판단된 항목이 있습니다. 사용 전에 해당 항목을 직접 확인하세요.": "⚠️ An item is judged more strictly than the overall verdict. Check that item yourself before use.",
@@ -428,20 +430,24 @@ window.I18N_EN = {
    "So far the legal risks of <strong>$1</strong> datasets have been reviewed. Each dataset is classified into the 4 categories below by <strong>usability</strong>; the datasets judged “Usable” number <strong>$2 · $3%</strong>."
   ],
   [
-   "^⚠️ ‘사용 가능’ 판정 중 <strong>(\\d+)건</strong>은 저장소에 표시된 라이선스의 제한이 검토 내용보다 많습니다\\. <a>목록 보기</a>$",
-   "⚠️ <strong>$1</strong> “Usable” verdicts state a license less restrictive than the one shown on the repository. <a>View list</a>"
+   "^⚠️ ‘사용 가능’ 판정 (\\d+)건 중 <strong>(\\d+)건</strong>은 사용 전에 확인이 필요합니다\\. <a>급한 것부터 보기</a>$",
+   "⚠️ <strong>$2</strong> of the $1 “Usable” verdicts need a check before use. <a>View the most urgent first</a>"
   ],
   [
-   "^⚠️ ‘사용 가능’ 판정 중 <strong>(\\d+)건</strong>은 열리지 않거나 다른 논문일 수 있는 출처를 근거로 들었습니다\\. <a>목록 보기</a>$",
-   "⚠️ <strong>$1</strong> ‘Usable’ verdicts cite sources that cannot be opened or may be a different paper. <a>View list</a>"
+   "^<strong>(\\d+)건</strong>은 저장소에 표시된 라이선스의 제한이 검토 내용보다 많습니다\\. <a>목록 보기</a>$",
+   "<strong>$1</strong> state a license less restrictive than the one shown on the repository. <a>View list</a>"
   ],
   [
-   "^⚠️ ‘사용 가능’ 판정 중 <strong>(\\d+)건</strong>은 일부 항목이 더 엄격하게 판단됐습니다\\. <a>목록 보기</a>$",
-   "⚠️ <strong>$1</strong> ‘Usable’ verdicts have an item judged more strictly. <a>View list</a>"
+   "^<strong>(\\d+)건</strong>은 열리지 않거나 다른 논문일 수 있는 출처를 근거로 들었습니다\\. <a>목록 보기</a>$",
+   "<strong>$1</strong> cite sources that cannot be opened or may be a different paper. <a>View list</a>"
   ],
   [
-   "^⚠️ ‘사용 가능’ 판정 중 <strong>(\\d+)건</strong>은 자료를 조회하지 않은 결과입니다\\. <a>목록 보기</a>$",
-   "⚠️ <strong>$1</strong> of the “Usable” verdicts were made without looking up any source. <a>Show the list</a>"
+   "^<strong>(\\d+)건</strong>은 일부 항목이 더 엄격하게 판단됐습니다\\. <a>목록 보기</a>$",
+   "<strong>$1</strong> have an item judged more strictly. <a>View list</a>"
+  ],
+  [
+   "^<strong>(\\d+)건</strong>은 자료를 조회하지 않은 결과입니다\\. <a>목록 보기</a>$",
+   "<strong>$1</strong> were made without looking up any source. <a>View list</a>"
   ],
   [
    "^⚠️ 원문을 읽었는지 확인되지 않은 결과가 <strong>(\\d+)편</strong> 있습니다\\. 아래 표의 ‘원문 미확인’ 표시를 확인하세요\\.$",

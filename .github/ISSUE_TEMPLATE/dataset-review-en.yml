@@ -1,5 +1,5 @@
 name: Legal risk review request (open dataset) — English
-description: Request an automated legal-risk review (license, data creation method, personal information) of an open dataset. The result is posted in English.
+description: Request an automated legal-risk review (license, data creation method, personal information) of an open dataset. The result is in Korean by default.
 title: "[Dataset Review] "
 labels: ["dataset-review"]
 body:
@@ -9,7 +9,10 @@ body:
         ## Open dataset legal-risk review request
         Fill in the information below and the automated review agent (Gemini) will look up public sources and review
         **license / data creation & collection method / personal information**, then post the result
-        as a comment on this issue — **in English** (the Korean original is included in a collapsed section).
+        as a comment on this issue.
+
+        > **Language of the result:** Korean by default — use your browser's page translation to read it in English.
+        > If the maintainers have turned on English output, an English version is posted above the Korean original.
 
         > This review is a reference for internal pre-screening of risk and does not replace legal advice.
   - type: input

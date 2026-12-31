@@ -156,7 +156,7 @@ class HomepageSmokeTest(unittest.TestCase):
           document.querySelector("tr.ds-row").click(); await wait();
           const detail = document.querySelector(".source-check").innerText.replace(/\\s+/g, " ");
           location.hash = "dashboard/stats"; await wait(); await wait();
-          const warn = $$(".read-warn").find((e) => e.querySelector('a[href*="gap="]')), text = warn.innerText;
+          const warn = $$(".read-warn li").find((e) => e.querySelector('a[href*="gap="]')), text = warn.innerText;
           warn.querySelector("a").click(); await wait(); await wait();
           return { badge, detail, text, listed: names(), hash: decodeURIComponent(location.hash), chip: $$(".chip.active").map((e) => e.innerText) };"""
         out = self.open("#dashboard/table", scenario, rows=rows)
@@ -169,6 +169,34 @@ class HomepageSmokeTest(unittest.TestCase):
         en = self.open("#dashboard/table", scenario, rows=rows, lang="en")
         self.assertIn("Needs further review", en["detail"])
         self.assertNotRegex(" ".join(en["badge"] + en["chip"]) + en["detail"] + en["text"], "[가-힣]")
+
+    def test_reviews_to_check_before_use_are_listed_most_urgent_first(self) -> None:
+        rows = [row(9, "strict-item", "추가 검토 필요", verdict_gap="라이선스: 사용 비권고"), row(8, "fine", "사용 가능", evidence="공개 자료"),
+                row(7, "memory", "사용 가능", evidence="없음"), row(6, "memory-gap", "사용 가능", evidence="없음", verdict_gap="개인정보: 추가 검토 필요"),
+                row(5, "bad-link", "사용 가능"), row(4, "nc", "사용 가능")]
+        checks = [{"issue": 4, "repo": "o/nc", "result": "더 엄격", "license": "cc-by-nc-4.0"}]
+        sources = [{"issue": 5, "problems": [{"url": "https://e.org/x", "kind": "열리지 않음", "title": ""}]}]
+        scenario = """
+          const warn = document.querySelector(".read-warn"), r = { text: warn.innerText.replace(/\\s+/g, " ") };
+          warn.querySelector("a").click(); await wait(); await wait();
+          r.usable = names(); r.hash = decodeURIComponent(location.hash); r.chips = $$(".chip.active").map((e) => e.innerText);
+          document.querySelector('.chip[data-verdict=""]').click(); r.all = names(); r.count = document.querySelector("#dash-count").innerText;
+          let blob; URL.createObjectURL = (b) => { blob = b; return "blob:x"; }; HTMLAnchorElement.prototype.click = () => {};
+          document.querySelector("#dash-csv").click(); r.csv = (await blob.text()).trim().split("\\r\\n").map((l) => l.split(",").pop());
+          document.querySelector("#dash-check").click(); r.off = names().length; r.offHash = location.hash;
+          return r;"""
+        out = self.open("#dashboard/stats", scenario, rows=rows, licenses=checks, sources=sources)
+        self.assertIn("5건 중 4건은 사용 전에 확인이 필요합니다", out["text"])
+        self.assertEqual(out["usable"], ["nc", "bad-link", "memory-gap", "memory"])
+        self.assertEqual(out["chips"], ["✅ 사용 가능", "🚩 사용 전 확인 필요"])
+        self.assertIn("verdict=사용+가능&check=1", out["hash"])
+        self.assertEqual(out["all"], out["usable"] + ["strict-item"])
+        self.assertIn("5건 검색됨 / 전체 6건", out["count"])
+        self.assertEqual(out["csv"], ["check_reasons", "저장소 라이선스가 더 엄격", "출처 링크 문제", "근거 조회 없음 | 항목 판단이 더 엄격", "근거 조회 없음", "항목 판단이 더 엄격"])
+        self.assertEqual((out["off"], out["offHash"]), (5, "#dashboard/table"))
+        en = self.open("#dashboard/stats", scenario, rows=rows, licenses=checks, sources=sources, lang="en")
+        self.assertIn("4 of the 5", en["text"])
+        self.assertNotRegex(en["text"] + " ".join(en["chips"]), "[가-힣]")
 
     def test_table_sorts_filters_and_shares_its_state(self) -> None:
         out = self.open("#dashboard/table", """
@@ -436,6 +464,8 @@ class HomepageSmokeTest(unittest.TestCase):
     def test_no_page_scrolls_sideways_on_a_phone(self) -> None:
         pages = ["request", "results", "dashboard/stats", "dashboard/table", "dashboard/litigation", "dashboard/charts",
                  "dashboard/trend", "how", "paper-request", "paper-results", "paper-dashboard"]
+        # 건수가 세 자리일 때 넘치는 칸이 있었다. 실제 규모로 확인한다.
+        rows = ROWS + [row(100 + i, f"many-{i}", "추가 검토 필요" if i % 3 else "사용 가능", evidence="없음") for i in range(330)]
         out = self.open("#request", """
           const f = document.createElement("iframe"); f.style.cssText = "width:360px;height:1500px;border:0";
           f.src = "plain.html"; document.body.append(f); await new Promise((r) => { f.onload = r; });
@@ -443,9 +473,19 @@ class HomepageSmokeTest(unittest.TestCase):
           for (const p of PAGES) {
             f.contentWindow.location.hash = p; for (let i = 0; i < 4; i++) await wait();
             const w = f.contentDocument.documentElement.scrollWidth; if (w > 360) over[p] = w;
+            // 화면은 옆으로 밀리지 않아도 상자 밖으로 삐져나온 내용이 있으면 깨져 보인다(스스로 스크롤하는 표는 제외).
+            const scrolls = (e) => ["auto", "scroll", "hidden"].includes(f.contentWindow.getComputedStyle(e).overflowX);
+            for (const card of f.contentDocument.querySelectorAll(".tab-panel.active .card")) {
+              const right = card.getBoundingClientRect().right;
+              for (const e of card.querySelectorAll("*")) {
+                if (e.getBoundingClientRect().right <= right + 1) continue;
+                let up = e.parentElement; while (up !== card && !scrolls(up)) up = up.parentElement;
+                if (up === card) { over[p + " " + e.className] = Math.round(e.getBoundingClientRect().right - right); break; }
+              }
+            }
           }
           return { over, width: f.contentWindow.innerWidth, table: f.contentDocument.querySelectorAll("tr.ds-row").length,
-                   papers: f.contentDocument.querySelectorAll(".paper-item").length };""".replace("PAGES", json.dumps(pages)), ready="#dataset-name")
+                   papers: f.contentDocument.querySelectorAll(".paper-item").length };""".replace("PAGES", json.dumps(pages)), ready="#dataset-name", rows=rows)
         self.assertEqual((out["over"], out["width"]), ({}, 360))
         self.assertGreater(out["table"], 0)
         self.assertGreater(out["papers"], 0)

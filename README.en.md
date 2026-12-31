@@ -30,8 +30,9 @@ controversies cannot be verified without search and are reported as "unverifiabl
   (or open it with `?lang=en`). Your choice is remembered; first-time visitors whose browser language is not Korean see
   English automatically. Everything — request form, results, dashboards, guides — is translated.
 - **Request a review in English:** with English selected, the *Request review* button opens the **English issue form**
-  (`dataset-review-en.yml` / `paper-review-en.yml`). The review result is then posted **in English**, with the Korean
-  original in a collapsed section at the bottom of the same comment.
+  (`dataset-review-en.yml` / `paper-review-en.yml`). The review result is posted **in Korean by default**; read it with
+  your browser's page translation. To post an English version above the Korean original, a maintainer sets the
+  repository variable `REVIEW_ENGLISH_OUTPUT` to `1` (Settings → Secrets and variables → Actions → Variables).
 - **Dashboards:** the aggregated data (CSV/JSON, charts) is built from the Korean original, so labels are translated but
   free-text details (rationales, lawsuit summaries) are shown in the language they were written in — mostly Korean.
 
@@ -87,7 +88,7 @@ CelebA
 ### Dataset repository URL
 
 https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html"
-python scripts/dataset_review.py     # writes review.md (in English, because of the English form headings)
+python scripts/dataset_review.py     # writes review.md (Korean; run with REVIEW_ENGLISH_OUTPUT=1 for English)
 ```
 
 Check a key first with `./tools/gemini_api_key_test.sh <API_KEY>`.

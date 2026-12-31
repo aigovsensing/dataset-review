@@ -9,7 +9,7 @@ window.DATASET_REVIEW_CONFIG = {
   // 연구논문 리뷰용 템플릿 / 라벨
   paperTemplate: "paper-review.yml",
   paperLabel: "paper-review",
-  // English 모드에서 사용할 영어 이슈 양식(영어 라벨 → 검토 결과도 영어로 게시)
+  // English 모드에서 사용할 영어 이슈 양식(결과는 기본 한국어, 저장소 변수 REVIEW_ENGLISH_OUTPUT=1 이면 영어도 게시)
   templateEn: "dataset-review-en.yml",
   paperTemplateEn: "paper-review-en.yml",
 
