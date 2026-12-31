@@ -57,7 +57,7 @@ jobs:
       ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
     steps:
       - name: 저장소 체크아웃
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: 이슈 불러오기 (번호로 실행한 경우)
         id: load_issue
@@ -76,7 +76,7 @@ jobs:
           fi
 
       - name: Python 설정
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
