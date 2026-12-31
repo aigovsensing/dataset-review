@@ -580,7 +580,7 @@
 
   // 이미 검토된 데이터셋 한 줄: 이름 · 판정 · 소송 주의 · 대시보드 링크
   function suggestionHtml(r) {
-    const link = "#dashboard/table?" + new URLSearchParams({ q: r.dataset || "" });
+    const link = "#dashboard/table?" + new URLSearchParams({ q: "#" + r.issue });
     return (
       `<a class="suggest-row" href="${escapeHtml(link)}">` +
       `<span class="suggest-name">${escapeHtml(r.dataset)}</span>${verdictBadge(r.verdict)}` +
@@ -1185,6 +1185,7 @@
         number: r.issue,
         title: r.dataset ? `${t("[데이터셋검토]")} ${r.dataset}` : `#${r.issue}`,
         html_url: r.url,
+        user: { login: r.author || "" },
         created_at: r.created_at,
         state: r.state, // 구버전 JSON 엔 없을 수 있음(그때는 상태·댓글 표기 생략)
         comments: r.comments,
@@ -1296,6 +1297,7 @@
         // 메타는 있는 값만 이어붙인다(JSON 폴백엔 state·comments 가 없을 수 있음).
         const meta = [new Date(i.created_at).toLocaleString(LOCALE)];
         if (i.state) meta.push(t(i.state === "closed" ? "닫힘" : "열림"));
+        if (i.user && i.user.login) meta.push(`<span translate="no">@${escapeHtml(i.user.login)}</span>`);
         if (typeof i.comments === "number") meta.push(t("댓글 {n}", { n: i.comments }));
         const review = verdicts && issueStatus(i.labels) === "reviewed" ? verdicts.get(i.number) : null;
         // 제한이 있다는 판정은 그 자체로 조심하게 되므로, 그대로 믿고 쓰기 쉬운 '사용 가능'에만 주의를 붙인다.
@@ -1326,10 +1328,18 @@
     applyView();
   }
 
+  // 검색어: 이름 일부, "@요청자", "#번호". 이름으로 찾다가 요청자 계정을 그대로 적어도 찾는다.
+  function matchesSearch(term, { name, author, number }) {
+    const q = term.trim().toLowerCase();
+    const by = String(author || "").toLowerCase();
+    if (/^#\d+$/.test(q)) return q === "#" + number;
+    if (/^@./.test(q)) return by.startsWith(q.slice(1));
+    return !q || String(name || "").toLowerCase().includes(q) || by === q;
+  }
+
   function getFiltered() {
-    const q = searchTerm.trim().toLowerCase();
     return allIssues.filter((i) =>
-      (!q || (i.title || "").toLowerCase().includes(q)) &&
+      matchesSearch(searchTerm, { name: i.title, author: i.user && i.user.login, number: i.number }) &&
       (!statusFilter || issueStatus(i.labels) === statusFilter));
   }
 
@@ -2447,7 +2457,7 @@
     return (
       `<div class="dash-section"><h4>🗂️ 데이터셋별 검토 결과</h4>` +
       `<div class="dash-filter">${chips}` +
-      `<input type="search" id="dash-search" class="results-search" placeholder="🔍 데이터셋 검색" ` +
+      `<input type="search" id="dash-search" class="results-search" placeholder="🔍 이름, @요청자, #번호" ` +
       `value="${escapeHtml(dashState.search)}" aria-label="데이터셋 검색" />` +
       `<select id="dash-confidence" class="dash-select" aria-label="AI 자동리뷰 만족도 필터">` +
       `<option value="">만족도 전체</option>${confidenceOpts}</select>` +
@@ -2462,7 +2472,8 @@
       `<div class="dash-tools"><span id="dash-count" class="dim" aria-live="polite"></span>` +
       `<button id="dash-reset" class="btn ghost small" type="button" hidden>조건 초기화</button>` +
       `<button id="dash-link" class="btn ghost small" type="button">🔗 이 화면 링크 복사</button>` +
-      `<button id="dash-csv" class="btn ghost small" type="button">⬇️ 이 목록 CSV</button></div>` +
+      `<button id="dash-csv" class="btn ghost small" type="button">⬇️ 이 목록 CSV</button>` +
+      `<button id="dash-print" class="btn ghost small" type="button">🖨️ 보고서 인쇄·PDF</button></div>` +
       `<div class="dash-table-wrap"><table class="dash-table">` +
       `<thead><tr>${th("데이터셋", "dataset")}${th("판정", "verdict")}<th>라이선스</th><th>수집·생성</th>` +
       `<th>개인정보</th>${th("만족도", "confidence")}${th("소송", "litigation")}${th("모델", "model")}${th("요청일", "date")}</tr></thead>` +
@@ -2478,7 +2489,6 @@
   }
 
   function filteredRows() {
-    const q = dashState.search.trim().toLowerCase();
     const rows = dashState.rows.filter((r) => {
       if (dashState.litigation && r.litigation !== dashState.litigation) return false;
       if (dashState.evidence === SOURCE_ANY ? !hasBadSource(r) : dashState.evidence && r.evidence !== dashState.evidence) return false;
@@ -2488,8 +2498,7 @@
       if (dashState.check === true ? !checkReasons(r).length : dashState.check && !checkReasons(r).includes(dashState.check)) return false;
       if (dashState.filter && verdictMeta(r.verdict).key !== dashState.filter) return false;
       if (dashState.confidence && confidenceMeta(r.review_confidence).key !== dashState.confidence) return false;
-      if (q && !String(r.dataset || "").toLowerCase().includes(q)) return false;
-      return true;
+      return matchesSearch(dashState.search, { name: r.dataset, author: r.author, number: r.issue });
     });
     return dashState.check && !dashState.sort ? byUrgency(rows) : sortRows(rows, dashState.sort);
   }
@@ -2520,6 +2529,8 @@
     if (reset) reset.hidden = !query;
     const csv = $("#dash-csv");
     if (csv) csv.disabled = !total;
+    const print = $("#dash-print");
+    if (print) print.disabled = !total;
     document.querySelectorAll("#dash-body [data-sort-col]").forEach((th) => {
       const on = dashState.sort && dashState.sort.key === th.getAttribute("data-sort-col");
       th.setAttribute("aria-sort", !on ? "none" : dashState.sort.dir > 0 ? "ascending" : "descending");
@@ -2587,6 +2598,7 @@
     const start = (dashState.page - 1) * dashState.pageSize;
     const rows = all.slice(start, start + dashState.pageSize);
     updateDashPager(total, pages);
+    const single = total === 1 && /^\s*#\d+\s*$/.test(dashState.search); // 검토 하나의 주소(reviewLink)로 열었으면 바로 펼친다
 
     tbody.innerHTML = rows.map((r, idx) => {
       const vm = verdictMeta(r.verdict);
@@ -2601,7 +2613,7 @@
       const cm = confidenceMeta(r.review_confidence);
       const change = dashState.changes.get(r.issue);
       const main =
-        `<tr class="ds-row" data-idx="${idx}" tabindex="0" aria-expanded="false">` +
+        `<tr class="ds-row" data-idx="${idx}" tabindex="0" aria-expanded="${single}">` +
         `<td><span class="ds-link">${escapeHtml(r.dataset || ("#" + r.issue))}</span></td>` +
         `<td><span class="vbadge ${vm.cls}">${vm.icon} ${escapeHtml(r.verdict || "미판정")}</span>` +
         `${r.previous_verdict ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(reReviewText(r))}</span></div>` : ""}` +
@@ -2619,7 +2631,7 @@
         `<td class="dim" style="white-space:nowrap">${escapeHtml(r.model || "-")}</td>` +
         `<td class="dim" style="white-space:nowrap">${date}</td></tr>`;
       const detail =
-        `<tr class="detail-row" data-detail="${idx}" hidden><td colspan="9">${detailHtml(r)}</td></tr>`;
+        `<tr class="detail-row" data-detail="${idx}"${single ? "" : " hidden"}><td colspan="9">${detailHtml(r)}</td></tr>`;
       return main + detail;
     }).join("");
   }
@@ -2660,6 +2672,50 @@
       (e.key === "없음" ? ` <span>이슈에 <code>/재검토</code> 댓글을 달면 공개 자료를 조회해 다시 작성합니다.</span>` : "") + `</p>`;
   }
 
+  // 검토 하나만 펼쳐서 여는 주소
+  const reviewLink = (issue) => tabUrl("dashboard", "table") + "?" + new URLSearchParams({ q: "#" + issue });
+
+  // 인쇄·PDF 보고서: 요약 표와 검토별 상세를 별도 영역에 그린 뒤 인쇄 창을 연다(화면에는 보이지 않는다).
+  const PRINT_MAX = 100;
+  function printReport(rows, missing) {
+    const list = rows.slice(0, PRINT_MAX);
+    let sheet = $("#print-sheet");
+    if (!sheet) {
+      sheet = document.createElement("div");
+      sheet.id = "print-sheet";
+      document.body.appendChild(sheet);
+    }
+    const day = (value) => new Date(value).toLocaleDateString(LOCALE);
+    const summary = list.length > 1
+      ? `<table class="detail-table print-summary"><thead><tr><th>데이터셋</th><th>판정</th><th>사용 전 확인할 점</th><th>이슈</th></tr></thead><tbody>` +
+        list.map((r) => `<tr><td translate="no">${escapeHtml(r.dataset)}</td><td>${verdictBadge(r.verdict)}</td><td>${cautionBadges(r) || "-"}</td><td>#${r.issue}</td></tr>`).join("") +
+        `</tbody></table>`
+      : "";
+    sheet.innerHTML =
+      `<h1>데이터셋 법적 리스크 검토 보고서</h1>` +
+      `<p>${escapeHtml(t("출력일: {date}", { date: day(Date.now()) }))}` +
+      (dashState.exportedAt ? ` · ${escapeHtml(t("집계 기준일: {date}", { date: day(dashState.exportedAt) }))}` : "") +
+      ` · ${escapeHtml(t("검토 {n}건", { n: list.length }))}</p>` +
+      (rows.length > PRINT_MAX ? `<p>${escapeHtml(t("전체 {n}건 중 앞의 {max}건만 실었습니다.", { n: rows.length, max: PRINT_MAX }))}</p>` : "") +
+      `<p>회사 내부 사전 리스크 검토용 참고 자료이며, 법률 자문이나 법적 판단을 대체하지 않습니다.</p>` +
+      summary +
+      (missing && missing.length ? `<p><strong>검토한 적이 없는 데이터셋</strong></p><ul translate="no">${missing.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul>` : "") +
+      list.map((r) => `<section><h2 translate="no">${escapeHtml(r.dataset)} (#${r.issue})</h2>${detailHtml(r)}<p class="print-url" translate="no">${escapeHtml(r.url || "")}</p></section>`).join("");
+    document.body.classList.add("print-report");
+    setTimeout(() => window.print(), 100); // 영어 화면이면 그사이 번역된다
+  }
+  // 인쇄할 때는 화면 테마와 관계없이 밝은 색으로 바꾸고, 끝나면 되돌린다.
+  let themeBeforePrint = null;
+  window.addEventListener("beforeprint", () => {
+    if (themeBeforePrint === null) themeBeforePrint = root.getAttribute("data-theme") || "";
+    root.setAttribute("data-theme", "light");
+  });
+  window.addEventListener("afterprint", () => {
+    if (themeBeforePrint !== null) root.setAttribute("data-theme", themeBeforePrint);
+    themeBeforePrint = null;
+    document.body.classList.remove("print-report");
+  });
+
   function detailHtml(r) {
     const vm = verdictMeta(r.verdict);
     const cm = confidenceMeta(r.review_confidence);
@@ -2694,7 +2750,9 @@
       `<p class="di-confidence">AI 자동리뷰 결과 만족도: <span class="cbadge ${cm.cls}">${cm.icon} ${cm.label}</span></p>` +
       `<table class="detail-table"><thead><tr><th>검토 항목</th><th>확인 결과</th>` +
       `<th>내부 판단</th><th>판단 근거</th></tr></thead><tbody>${rowsHtml}</tbody></table>` +
-      `<p class="di-foot"><a class="btn ghost small" href="${escapeHtml(r.url || "#")}" target="_blank" rel="noopener">GitHub 이슈 #${r.issue} 상세 보기 →</a>` +
+      `<p class="di-foot"><a class="btn ghost small" href="${escapeHtml(r.url || "#")}" target="_blank" rel="noopener">GitHub 이슈 #${r.issue} 상세 보기 →</a> ` +
+      `<button class="btn ghost small" type="button" data-review-link="${r.issue}">🔗 이 검토 링크 복사</button> ` +
+      `<button class="btn ghost small" type="button" data-review-print="${r.issue}">🖨️ 인쇄·PDF</button>` +
       (r.reviewed_at ? ` <span class="dim">${escapeHtml(t("검토 작성일: {date}", { date: new Date(r.reviewed_at).toLocaleDateString(LOCALE) }))}</span>` : "") + `</p>` +
       `</div>`
     );
@@ -2791,6 +2849,15 @@
     });
     const csv = $("#dash-csv");
     if (csv) csv.addEventListener("click", () => downloadCsv("dataset-reviews", rowsToCsv(filteredRows())));
+    const print = $("#dash-print");
+    if (print) print.addEventListener("click", () => printReport(filteredRows()));
+    if (tbody) tbody.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-review-link], [data-review-print]");
+      if (!btn) return;
+      const link = btn.getAttribute("data-review-link"), issue = link || btn.getAttribute("data-review-print");
+      if (link) copyLink(btn, reviewLink(link));
+      else printReport(dashState.rows.filter((r) => String(r.issue) === issue));
+    });
     syncTableControls();
   }
 
@@ -2874,10 +2941,13 @@
       `<div class="lookup-chips">${chips}</div>` +
       `<div class="dash-tools">` +
       (query.length <= 4000 ? `<button id="lookup-link" class="btn ghost small" type="button">🔗 이 화면 링크 복사</button>` : "") +
-      `<button id="lookup-csv" class="btn ghost small" type="button">⬇️ 이 목록 CSV</button></div>` +
+      `<button id="lookup-csv" class="btn ghost small" type="button">⬇️ 이 목록 CSV</button>` +
+      `<button id="lookup-print" class="btn ghost small" type="button">🖨️ 보고서 인쇄·PDF</button></div>` +
       `<ol class="lookup-list">${lookupResults.map(lookupRowHtml).join("")}</ol>`;
     const link = $("#lookup-link");
     if (link) link.addEventListener("click", () => copyLink(link, tabUrl("dashboard", "lookup") + query));
+    $("#lookup-print").addEventListener("click", () => printReport(
+      [...new Set(lookupResults.filter((x) => x.hit).map((x) => x.hit))], lookupResults.filter((x) => !x.hit).map((x) => x.input)));
     $("#lookup-csv").addEventListener("click", () => downloadCsv("dataset-lookup", lookupCsv(lookupResults)));
   }
   const LOOKUP_CSV_FIELDS = ["issue", "dataset", "verdict", "check_reasons", "litigation", "license_check", "collection_check", "privacy_check", "url"];

@@ -1053,3 +1053,24 @@ table.dash-table tr.ds-row:focus-visible, .th-sort:focus-visible { outline: 2px 
 .lookup-row { padding: 10px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
 .lookup-note { margin: 4px 0; font-size: 0.88rem; }
 .lookup-note a { color: var(--primary); text-underline-offset: 2px; }
+
+/* 인쇄·PDF: 메뉴와 버튼을 빼고 내용만. 보고서(#print-sheet)를 인쇄할 때는 그 영역만 나온다. */
+#print-sheet { display: none; }
+@media print {
+  body { background: #fff; font-size: 10.5pt; }
+  .site-header, .site-footer, .mode-switch, .tabs, .btn, .chip, .dash-subnav, .dash-filter, .dash-tools, .results-pager,
+  .results-controls, .cell-tip, #login-overlay { display: none !important; }
+  .card { border: 0; box-shadow: none; padding: 0; }
+  .dash-table-wrap { overflow: visible; }
+  tr, li, .st-card, .result-row { break-inside: avoid; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body.print-report > :not(#print-sheet) { display: none !important; }
+  body.print-report > #print-sheet { display: block; padding: 0 1px; }
+  #print-sheet h1 { font-size: 17pt; margin: 0 0 6px; }
+  #print-sheet h2 { font-size: 13pt; margin: 0; padding: 0 16px; break-after: avoid; }
+  #print-sheet section { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 12px; }
+  #print-sheet .print-summary { margin: 12px 0; }
+  #print-sheet .print-summary :is(th, td) { width: auto; }
+  #print-sheet .print-url { padding: 0 16px; font-size: 9pt; }
+  #print-sheet .lit-caution { display: inline-block; margin-right: 8px; }
+}

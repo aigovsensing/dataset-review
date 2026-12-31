@@ -148,6 +148,33 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(en["marks"], ["⚠️ Check this paper"])
         self.assertIn("Sources need checking", en["tile"])
 
+    def test_requester_and_number_search_open_and_print_one_review(self) -> None:
+        rows = [row(31, "Alpha", "사용 가능", author="kim", url="https://github.com/o/r/issues/31"), row(3, "Beta kim", "사용 비권고", author="lee"),
+                row(1, "<img src=x onerror=alert(1)>", "추가 검토 필요", author="kimchi")]
+        scenario = """
+          const r = {}, find = async (q) => { const e = document.querySelector("#dash-search"); e.value = q; e.dispatchEvent(new Event("input")); await wait(); return names(); };
+          const opened = () => $$("#dash-tbody .detail-row:not([hidden])").length;
+          r.link = [names(), opened()];
+          r.found = [await find("@kim"), await find("#3"), await find("LEE"), await find("alp"), await find("")]; r.closed = opened();
+          let printed = 0; window.print = () => { printed++; };
+          const sheet = async () => { await wait(); await wait(); const e = document.querySelector("#print-sheet");
+            return { text: e.innerText || e.textContent, on: document.body.className.includes("print-report"), parts: e.querySelectorAll("section").length, rows: e.querySelectorAll(".print-summary tbody tr").length, img: e.querySelectorAll("img").length }; };
+          document.querySelector("#dash-print").click(); r.all = await sheet();
+          window.dispatchEvent(new Event("beforeprint")); r.light = document.documentElement.getAttribute("data-theme");
+          window.dispatchEvent(new Event("afterprint")); r.after = [document.documentElement.getAttribute("data-theme"), document.body.className];
+          document.querySelector('[data-review-print="31"]').click(); r.one = await sheet(); r.printed = printed;
+          return r;"""
+        out = self.open("#dashboard/table?q=%2331", scenario, rows=rows)
+        self.assertEqual(out["link"], [["Alpha"], 1])
+        self.assertEqual(out["found"][:4], [["Alpha", rows[2]["dataset"]], ["Beta kim"], ["Beta kim"], ["Alpha"]])
+        self.assertEqual((len(out["found"][4]), out["closed"]), (3, 0))
+        self.assertEqual((out["all"]["parts"], out["all"]["rows"], out["all"]["img"], out["all"]["on"]), (3, 3, 0, True))
+        self.assertEqual((out["one"]["parts"], out["one"]["rows"], out["printed"]), (1, 0, 2))
+        self.assertIn("https://github.com/o/r/issues/31", out["one"]["text"])
+        self.assertEqual((out["light"], out["after"][0] != "", out["after"][1]), ("light", True, ""))
+        en = self.open("#dashboard/table?q=%2331", scenario, rows=rows, lang="en")
+        self.assertNotRegex(en["all"]["text"], "[가-힣]")
+
     def test_a_verdict_changed_by_a_re_review_is_shown(self) -> None:
         rows = [row(9, "Changed", "추가 검토 필요", previous_verdict="사용 가능"), row(8, "Same", "사용 가능"),
                 row(7, "Twice", "사용 비권고"), row(6, "twice", "사용 가능")]
