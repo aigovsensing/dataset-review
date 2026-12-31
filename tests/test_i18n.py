@@ -212,5 +212,13 @@ class I18nTest(unittest.TestCase):
         self.assertLess(html.index("I18N.init()"), html.index('src="app.js"'))
 
 
+class ScriptNamesTest(unittest.TestCase):
+    def test_no_function_silently_replaces_another(self) -> None:
+        # 같은 이름의 함수를 두 번 정의하면 자바스크립트는 오류 없이 앞의 것을 버린다.
+        for script in ("app.js", "i18n.js"):
+            names = re.findall(r"^  (?:async )?function (\w+)", (DOCS / script).read_text(encoding="utf-8"), re.M)
+            self.assertEqual(sorted({n for n in names if names.count(n) > 1}), [], script)
+
+
 if __name__ == "__main__":
     unittest.main()

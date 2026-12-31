@@ -1040,6 +1040,10 @@ table.detail-table .src-link.expired, .lit-detail .src-link.expired { color: var
 .page-info { font-size: 0.88rem; color: var(--text-dim); min-width: 8em; text-align: center; }
 
 /* 논문 주소 확인 안내 · 원문 미확인 경고 */
+:where(a:not([class])) { color: var(--primary-text); } /* 색을 따로 정하지 않은 링크도 어두운 화면에서 읽히게 */
+.repo-check { margin: -8px 0 16px; overflow-wrap: anywhere; }
+.repo-more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; color: var(--text-dim); }
+.repo-hit { white-space: normal; }
 .url-check { display: block; margin-top: 6px; font-size: 0.86rem; }
 .url-check[hidden] { display: none; }
 .url-check.ok { color: var(--accent); }

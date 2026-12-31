@@ -390,6 +390,49 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual((out["openedSame"], out["otherRepo"]), (1, ""))
         self.assertEqual((out["opened"], out["openedNew"]), (0, 1))  # 중복이면 새 이슈를 열지 않고, 새 이름이면 연다
 
+    def test_the_repository_address_is_checked_and_can_be_found_by_name(self) -> None:
+        scenario = """
+          const asked = [];
+          const hub = { "datasets/o/nc": { cardData: { license: ["cc-by-nc-4.0"] }, gated: "auto", tags: ["arxiv:2401.00001"] },
+                        "datasets/o/none": { cardData: {}, gated: false, tags: [] }, "datasets/o/evil": { cardData: { license: "<img src=x>" } } };
+          window.fetch = (u, o) => {
+            if (!String(u).startsWith("https://huggingface.co/api/")) return realFetch(u, o);
+            const path = String(u).slice(27); asked.push(path);
+            if (path.startsWith("datasets?")) return Promise.resolve(new Response(JSON.stringify([
+              { id: "copy/gsm8k-ko-large-translated", downloads: 9 }, { id: "openai/gsm8k", downloads: 5000 }, { id: "x/<b>gsm8k", downloads: 1 }, { id: "u/GSM_8K", downloads: 70 }])));
+            if (path.startsWith("datasets/o/down")) return Promise.reject(new Error("offline"));
+            const hit = hub[path.split("?")[0]];
+            return Promise.resolve(new Response(JSON.stringify(hit || {}), { status: hit ? 200 : 401 }));
+          };
+          const box = document.querySelector("#repo-check"), url = document.querySelector("#dataset-repo-url");
+          const settle = async () => { for (let i = 0; i < 6; i++) await wait(); };
+          const type = async (v) => { pick("#dataset-repo-url", v, "input"); await settle(); return box.hidden ? "" : box.innerText; };
+          const r = { nc: await type("https://huggingface.co/datasets/o/nc/tree/main") };
+          document.querySelector("#repo-check [data-fill]").click(); await settle();
+          r.paper = document.querySelector("#paper-urls").value; r.after = $$("#repo-check [data-fill]").length;
+          r.none = await type("https://huggingface.co/datasets/o/none"); r.typo = await type("https://huggingface.co/datasets/o/typo");
+          r.model = await type("https://huggingface.co/openai/gsm8k"); r.down = await type("https://huggingface.co/datasets/o/down");
+          r.other = await type("https://zenodo.org/records/1"); r.evil = await type("https://huggingface.co/datasets/o/evil"); r.imgs = $$("#repo-check img").length;
+          await type(""); asked.length = 0;
+          pick("#dataset-name", "gsm8k", "input"); await settle(); r.askedWhileTyping = asked.length;
+          document.querySelector("#repo-search").click(); await settle();
+          r.found = $$("#repo-check [data-fill]").map((b) => b.textContent); r.text = box.innerText;
+          document.querySelector("#repo-check [data-fill]").click(); r.filled = url.value;
+          return r;"""
+        out = self.open("#request", scenario, ready="#dataset-name", rows=[])
+        for part in ("저장소를 찾았습니다", "cc-by-nc-4.0", "비상업", "이용 신청"):
+            self.assertIn(part, out["nc"])
+        self.assertEqual((out["paper"], out["after"]), ("https://arxiv.org/abs/2401.00001", 0))
+        self.assertIn("라이선스 표시가 없습니다", out["none"])
+        self.assertIn("찾을 수 없습니다", out["typo"])
+        self.assertIn("데이터셋 주소가 아닙니다", out["model"])
+        self.assertEqual((out["down"], out["other"], out["imgs"]), ("", "", 0))  # 확인하지 못했으면 조용히 넘어간다
+        self.assertEqual(out["askedWhileTyping"], 0)  # 이름은 버튼을 눌러야 외부로 나간다
+        self.assertEqual(out["found"], ["openai/gsm8k", "u/GSM_8K"])
+        self.assertEqual(out["filled"], "https://huggingface.co/datasets/openai/gsm8k")
+        en = self.open("#request", scenario, ready="#dataset-name", rows=[], lang="en")
+        self.assertNotRegex("".join(str(en[k]) for k in ("nc", "none", "typo", "model", "text")), "[가-힣]")
+
     def test_existing_issue_without_a_result_is_not_called_reviewed(self) -> None:
         rows = [row(9, "failed one", "", status="review-failed"), row(8, "waiting one", "", status="pending"), row(7, "running one", "", status="reviewing"),
                 row(6, "twice", "", status="review-failed"), row(5, "twice", "사용 가능")]

@@ -658,6 +658,106 @@
     history.replaceState(null, "", "#request"); // 새로고침할 때 고쳐 쓴 내용을 다시 덮지 않게 한다
   }
 
+  // ---- 저장소 주소 확인 ----
+  // 주소를 적으면 저장소가 있는지와 표시된 라이선스를 제출 전에 보여주고, 주소가 없으면 이름으로 찾아 채울 수 있게 한다.
+  // 이름만 적었을 때는 버튼을 눌러야 조회한다(입력 중인 글을 외부로 보내지 않는다).
+  const HUB = "https://huggingface.co";
+  const repoBox = $("#dataset-repo-url"), repoCheck = $("#repo-check"), paperBox = $("#paper-urls");
+  const hubGet = (path) => fetch(`${HUB}/api/${path}`, { signal: AbortSignal.timeout(6000) });
+  let repoTimer = 0, repoTurn = 0;
+
+  function sayRepo(kind, html) {
+    repoCheck.innerHTML = html ? `<div class="url-check ${kind}">${html}</div>` : "";
+    repoCheck.hidden = !html;
+  }
+  const fillButton = (target, value, label) =>
+    `<button type="button" class="btn ghost small" data-fill="${target}" data-value="${escapeHtml(value)}">${escapeHtml(label)}</button>`;
+
+  function hubLicenseText(licenses, gated) {
+    const names = [].concat(licenses || []).map(String).filter(Boolean);
+    const all = names.join(", ");
+    return [
+      !names.length ? t("저장소에 라이선스 표시가 없습니다. 공식 홈페이지나 논문 주소를 함께 적으면 검토가 정확해집니다.")
+        : t("표시된 라이선스: {license}", { license: all }),
+      /(^|[-\s,])nc([-\s,]|$)/i.test(all) && t("비상업 조건이 있습니다."),
+      /(^|[-\s,])nd([-\s,]|$)/i.test(all) && t("변경 금지 조건이 있습니다."),
+      /^(other|unknown)$/i.test(all) && t("별도 약관이므로 저장소에서 내용을 직접 확인하세요."),
+      gated && t("이용 신청이 필요한 저장소입니다."),
+    ].filter(Boolean).join(" ");
+  }
+
+  async function checkRepoUrl() {
+    const turn = ++repoTurn;
+    const text = repoBox.value.trim();
+    const [, id] = /huggingface\.co\/datasets\/([\w.-]+(?:\/[\w.-]+)?)/i.exec(text) || [];
+    if (!text) {
+      const name = document.getElementById("dataset-name").value.trim();
+      sayRepo("info", compactName(name).length < 3 ? "" :
+        `<span>저장소 주소가 있으면 검토가 정확해집니다.</span> <button type="button" class="btn ghost small" id="repo-search">🔎 이 이름으로 Hugging Face 에서 찾기</button>`);
+      return;
+    }
+    if (!id) {
+      sayRepo("warn", /huggingface\.co\/(?!papers\/|datasets\/?$)[\w.-]+/i.test(text)
+        ? t("⚠️ 데이터셋 주소가 아닙니다. Hugging Face 데이터셋은 https://huggingface.co/datasets/… 로 시작합니다.") : "");
+      return;
+    }
+    let res, data;
+    try {
+      res = await hubGet(`datasets/${id}?expand[]=cardData&expand[]=gated&expand[]=tags`);
+      data = res.ok ? await res.json() : null;
+    } catch (e) { /* 확인하지 못해도 요청은 그대로 할 수 있다 */ }
+    if (turn !== repoTurn) return; // 그사이 주소를 고쳤다
+    if (data) {
+      const papers = paperBox.value.trim() ? [] : (data.tags || []).map((tag) => (/^arxiv:(\d{4}\.\d{4,5})$/.exec(tag) || [])[1]).filter(Boolean).slice(0, 2);
+      sayRepo("ok", escapeHtml(`✅ ${t("저장소를 찾았습니다.")} ${hubLicenseText((data.cardData || {}).license, data.gated)}`) +
+        (papers.length ? `<div class="repo-more"><span>저장소에 적힌 논문입니다. 이 데이터셋의 논문이면 눌러서 추가하세요.</span> ` +
+          papers.map((p) => fillButton("paper-urls", `https://arxiv.org/abs/${p}`, `📄 arXiv ${p}`)).join(" ") + `</div>` : ""));
+    } else if (res && (res.status === 401 || res.status === 404)) { // Hugging Face 는 없는 저장소에도 401 을 준다
+      sayRepo("warn", t("⚠️ Hugging Face 에서 이 저장소를 찾을 수 없습니다. 주소에 오타가 없는지 확인하세요(비공개 저장소일 수도 있습니다)."));
+    } else sayRepo("", "");
+  }
+
+  async function searchRepo() {
+    const turn = ++repoTurn;
+    const name = document.getElementById("dataset-name").value.trim();
+    sayRepo("info", "<span>찾는 중…</span>");
+    let rows = null;
+    try {
+      const res = await hubGet("datasets?" + new URLSearchParams({ search: name, limit: 30, sort: "downloads", direction: -1 }));
+      if (res.ok) rows = await res.json();
+    } catch (e) { /* 아래에서 안내한다 */ }
+    if (turn !== repoTurn) return;
+    const want = compactName(name.split("/").pop());
+    // 이름이 절반 넘게 겹치는 저장소만, 비슷한 순서로 보여준다. 나머지는 대개 파생 데이터셋이다.
+    const near = (Array.isArray(rows) ? rows : []).filter((r) => r && /^[\w.-]+(\/[\w.-]+)?$/.test(r.id)).map((r) => {
+      const key = compactName(r.id.split("/").pop());
+      return { r, score: key.includes(want) || want.includes(key) ? Math.min(key.length, want.length) / Math.max(key.length, want.length) : 0 };
+    }).filter((x) => x.score > 0.5).sort((a, b) => b.score - a.score || (b.r.downloads || 0) - (a.r.downloads || 0)).slice(0, 4);
+    if (!rows) sayRepo("warn", t("⚠️ Hugging Face 를 조회하지 못했습니다. 주소를 직접 적어 주세요."));
+    else if (!near.length) sayRepo("info", t("이름이 비슷한 저장소가 없습니다. 공식 홈페이지·GitHub·논문 주소를 적어 주세요."));
+    else sayRepo("info", `<span>공식 배포처가 맞는 것을 누르면 주소가 채워집니다. 이름만 같은 다른 데이터셋일 수 있습니다.</span><div class="repo-more">` +
+      near.map(({ r }) => `<span class="repo-hit">${fillButton("dataset-repo-url", `${HUB}/datasets/${r.id}`, r.id)} ` +
+        `<a href="${HUB}/datasets/${escapeHtml(r.id)}" target="_blank" rel="noopener">열어 보기 ↗</a> ` +
+        `<span class="dim">${escapeHtml(t("다운로드 {n}", { n: Number(r.downloads || 0).toLocaleString(LOCALE) }))}</span></span>`).join("") + `</div>`);
+  }
+
+  if (repoBox && repoCheck && paperBox) {
+    const later = () => { clearTimeout(repoTimer); repoTimer = setTimeout(checkRepoUrl, 400); };
+    repoBox.addEventListener("input", later);
+    document.getElementById("dataset-name").addEventListener("input", () => { if (!repoBox.value.trim()) later(); });
+    repoCheck.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.id === "repo-search") { searchRepo(); return; }
+      const field = document.getElementById(btn.dataset.fill);
+      field.value = [field.value.trim(), btn.dataset.value].filter(Boolean).join("\n");
+      btn.disabled = true;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      if (field !== repoBox) checkRepoUrl(); // 이미 넣은 논문은 더 권하지 않는다
+      field.focus();
+    });
+  }
+
   // ---- 제출 ----
   const form = $("#review-form");
   if (form) {
