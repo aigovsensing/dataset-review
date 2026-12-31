@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """다시 볼 필요가 있는 검토를 골라 다시 검토한다(수동 실행 전용).
 
-대상은 셋 중 하나다.
+대상은 넷 중 하나다.
  - 근거 없음: 집계(docs/data/reviews.json)의 evidence 열이 '없음'. 모델의 기억만으로 작성된 결과다.
  - 라이선스 불일치: 저장소에 표시된 라이선스와 다른 결과(docs/data/licenses.json).
  - 출처 링크 문제: 열리지 않는 링크나 데이터셋 이름이 없는 논문을 근거로 든 결과(docs/data/sources.json).
+ - 항목 판단 불일치: 종합 판정보다 엄격하게 판단된 항목이 있는 결과(집계의 verdict_gap 열).
 지금의 검토는 공식 자료를 직접 조회하므로 다시 검토하면 근거가 붙는다. Gemini 무료 한도를 쓰고 이슈마다 댓글이 달리므로
 자동으로는 실행하지 않는다.
 
 순서: '사용 가능'(잘못되면 가장 위험하다) → '추가 검토 필요' → '사용 비권고', 같은 판정 안에서는 최근 요청부터.
 
 환경 변수: GITHUB_TOKEN·GITHUB_REPOSITORY(필수), RECHECK_LIMIT(기본 5, 최대 20), RECHECK_VERDICT(판정 하나만),
-          RECHECK_TARGET(근거 없음(기본) / 라이선스 불일치 / 출처 링크 문제),
+          RECHECK_TARGET(근거 없음(기본) / 라이선스 불일치 / 출처 링크 문제 / 항목 판단 불일치),
           RECHECK_DRY_RUN=1(대상만 출력)
 """
 from __future__ import annotations
@@ -29,7 +30,7 @@ from review_watchdog import WORKFLOWS, _time, dispatch
 DATA = Path(__file__).resolve().parents[1] / "docs" / "data" / "reviews.json"
 LICENSES = DATA.with_name("licenses.json")
 SOURCES = DATA.with_name("sources.json")
-TARGETS = ("근거 없음", "라이선스 불일치", "출처 링크 문제")
+TARGETS = ("근거 없음", "라이선스 불일치", "출처 링크 문제", "항목 판단 불일치")
 # 다시 검토하면 저장소의 표시를 읽고 고쳐 쓸 수 있는 결과. '열 수 없음'은 다시 검토해도 그대로라 제외한다.
 MISMATCH = ("더 엄격", "다름", "별도 조건", "새로 표시됨")
 VERDICT_ORDER = ("사용 가능", "추가 검토 필요", "사용 비권고")
@@ -39,18 +40,22 @@ INTERVAL = 20                  # 초. 한꺼번에 시작하면 Gemini 분당 �
 
 
 def candidates(rows: list[dict], verdict: str = "", mismatch: dict[int, str] | None = None) -> list[dict]:
-    """mismatch(이슈 → 확인 결과)를 주면 라이선스·출처에 문제가 있는 검토를, 없으면 근거 없이 작성된 검토를 고른다."""
+    """mismatch(이슈 → 확인 결과)를 주면 라이선스·출처·판정에 문제가 있는 검토를, 없으면 근거 없이 작성된 검토를 고른다."""
     rank = {v: i for i, v in enumerate(VERDICT_ORDER)}
     picked = [r for r in rows if r.get("state") == "open" and (not verdict or r.get("verdict") == verdict)
-              and (r.get("evidence") == "없음" if mismatch is None else mismatch.get(r["issue"]) in (*MISMATCH, TARGETS[2]))]
+              and (r.get("evidence") == "없음" if mismatch is None else mismatch.get(r["issue"]) in (*MISMATCH, *TARGETS[2:]))]
     return sorted(picked, key=lambda r: (rank.get(r.get("verdict"), len(rank)),
                                          (mismatch or {}).get(r["issue"]) != "더 엄격", -int(r["issue"])))
 
 
 def is_ready(issue: dict, now: datetime) -> bool:
-    """실제 이슈 상태로 한 번 더 확인한다: 열려 있고, 검토 중이 아니며, 최근에 바뀌지 않았다."""
+    """실제 이슈 상태로 한 번 더 확인한다: 열려 있고 최근에 바뀌지 않았다.
+
+    검토 중(reviewing)인 이슈는 시작할 때 갱신되므로 이 조건으로 제외된다. 하루가 지나도 라벨이 남아 있으면
+    실행이 도중에 끊긴 것(제한 시간은 60분)이므로 다시 검토한다.
+    """
     labels = {label["name"] for label in issue.get("labels", [])}
-    return (issue.get("state") == "open" and "dataset-review" in labels and "reviewing" not in labels
+    return (issue.get("state") == "open" and "dataset-review" in labels
             and now - _time(issue["updated_at"]) > RECENT)
 
 
@@ -86,7 +91,10 @@ def main() -> int:
             return 1
         mismatch = {r["issue"]: target for r in json.loads(SOURCES.read_text(encoding="utf-8"))["rows"]}
 
-    rows = candidates(json.loads(DATA.read_text(encoding="utf-8"))["rows"], verdict, mismatch)
+    reviews = json.loads(DATA.read_text(encoding="utf-8"))["rows"]
+    if target == TARGETS[3]:
+        mismatch = {r["issue"]: target for r in reviews if r.get("verdict_gap")}
+    rows = candidates(reviews, verdict, mismatch)
     now = datetime.now(timezone.utc)
     done = failed = 0
     print(f"[{target}] 검토 {len(rows)}건 중 최대 {limit}건을 {'확인만' if dry_run else '다시 검토'}합니다.")

@@ -10,6 +10,7 @@ import re
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -159,7 +160,8 @@ class RecheckUnsourcedTest(unittest.TestCase):
 
     def run_main(self, env: dict, stale=(), checks=None, sources=None):
         sent, issue = [], {"state": "open", "labels": [{"name": "dataset-review"}, {"name": "reviewed"}], "updated_at": "2026-01-01T00:00:00Z"}
-        busy = {**issue, "labels": issue["labels"] + [{"name": "reviewing"}]}
+        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        busy = {**issue, "labels": issue["labels"] + [{"name": "reviewing"}], "updated_at": now}
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp) / "reviews.json"
             data.write_text(json.dumps({"rows": self.ROWS}), encoding="utf-8")
@@ -193,6 +195,17 @@ class RecheckUnsourcedTest(unittest.TestCase):
         env = {"RECHECK_TARGET": "출처 링크 문제", "RECHECK_VERDICT": "전체"}
         self.assertEqual(self.run_main(env, sources=[1, 3, 4]), (0, [3, 1]))
         self.assertEqual(self.run_main(env), (1, []))  # 확인 기록이 아직 없음
+
+    def test_reviews_with_a_stricter_item_can_be_chosen_instead(self) -> None:
+        rows = [{**r, "verdict_gap": "개인정보: 추가 검토 필요" if r["issue"] in (3, 4, 5) else ""} for r in self.ROWS]
+        with mock.patch.object(self, "ROWS", rows, create=True):
+            self.assertEqual(self.run_main({"RECHECK_TARGET": "항목 판단 불일치", "RECHECK_VERDICT": "전체"}), (0, [3, 5]))
+
+    def test_a_review_that_died_midway_can_be_chosen_again(self) -> None:
+        now = datetime(2026, 1, 3, tzinfo=timezone.utc)
+        labels = [{"name": n} for n in ("dataset-review", "reviewed", "reviewing")]
+        ready = [RU.is_ready({"state": "open", "labels": labels, "updated_at": at}, now) for at in ("2026-01-01T00:00:00Z", "2026-01-02T23:00:00Z")]
+        self.assertEqual(ready, [True, False])
 
     def test_reviews_in_progress_are_skipped_and_dry_run_sends_nothing(self) -> None:
         self.assertEqual(self.run_main({"RECHECK_LIMIT": "1"}, stale=(6,)), (0, [2]))
