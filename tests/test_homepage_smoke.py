@@ -301,8 +301,8 @@ class HomepageSmokeTest(unittest.TestCase):
           r.pager = getComputedStyle(document.querySelector("#dash-pager")).display; r.csvOff = document.querySelector("#dash-csv").disabled;
           document.querySelector("#dash-reset").click();
           r.reset = names(); r.resetHash = location.hash; r.search = document.querySelector("#dash-search").value;
-          const rowEl = document.querySelector("tr.ds-row");
-          rowEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+          const rowEl = document.querySelector("tr.ds-row .ds-link");
+          rowEl.click();
           r.opened = rowEl.getAttribute("aria-expanded") === "true" && !document.querySelector(".detail-row").hidden;
           return r;""")
         self.assertEqual(out["first"], ["Beta", "alpha", "beta", "=cmd|x", "delta"])  # 최신순, 한 쪽에 5개
@@ -396,7 +396,7 @@ class HomepageSmokeTest(unittest.TestCase):
           for (const name of ["failed one", "waiting one", "running one", "twice"]) {
             pick("#dataset-name", name, "input");
             document.querySelector("#review-form").requestSubmit(); await wait(); await wait(); await wait();
-            const el = document.querySelector("#request-notice"); r[name] = [el.querySelector("h4").innerText, el.innerText.includes("/재검토"), el.innerText];
+            const el = document.querySelector("#request-notice"); r[name] = [el.querySelector("h3").innerText, el.innerText.includes("/재검토"), el.innerText];
           }
           return r;"""
         out = self.open("#request", scenario, ready="#dataset-name", rows=rows)
@@ -545,11 +545,16 @@ class HomepageSmokeTest(unittest.TestCase):
 
     def test_paper_rows_open_with_the_keyboard(self) -> None:
         out = self.open("#paper-dashboard", """
-          const el = document.querySelector("#paper-dash-tbody tr.ds-row"); el.focus();
-          const r = { focused: document.activeElement === el };
-          el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-          r.open = el.getAttribute("aria-expanded") === "true" && !el.nextElementSibling.hidden; return r;""", rows=None, ready="#paper-dash-tbody tr.ds-row")
-        self.assertEqual(out, {"focused": True, "open": True})
+          const el = document.querySelector("#paper-dash-tbody tr.ds-row .ds-link"); el.focus();
+          const r = { focused: document.activeElement === el, tag: el.tagName }; // 버튼이므로 Enter·스페이스는 브라우저가 처리한다
+          el.click();
+          r.open = el.getAttribute("aria-expanded") === "true" && !el.closest("tr").nextElementSibling.hidden;
+          document.querySelector("#skip-link").click(); r.skipped = document.activeElement.id; r.hash = location.hash;
+          r.current = $$("[aria-current]").map((x) => x.textContent.trim().slice(0, 8)); r.title = document.title.split(" · ")[0];
+          return r;""", rows=None, ready="#paper-dash-tbody tr.ds-row")
+        self.assertEqual({k: out[k] for k in ("focused", "tag", "open", "skipped", "hash", "title")},
+                         {"focused": True, "tag": "BUTTON", "open": True, "skipped": "main", "hash": "#paper-dashboard", "title": "논문 대시보드"})
+        self.assertEqual(len(out["current"]), 2, out)  # 검토 유형과 메뉴에서 하나씩
 
     def test_results_list_warns_about_doubtful_usable_verdicts(self) -> None:
         rows = [row(3, "a", "사용 가능", evidence="없음", verdict_gap="개인정보: 추가 검토 필요"), row(2, "b", "사용 가능", evidence="웹검색"),

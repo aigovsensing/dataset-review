@@ -167,15 +167,22 @@
     const frag = sub ? `${tab}/${sub}` : tab;
     return location.origin + location.pathname + "#" + frag;
   }
+  // 지금 열린 메뉴를 화면(색)과 화면 낭독기(aria-current)에 함께 알린다.
+  function markCurrent(btn, on, value) {
+    btn.classList.toggle("active", on);
+    if (on) btn.setAttribute("aria-current", value || "page"); else btn.removeAttribute("aria-current");
+  }
+  const SITE_TITLE = document.title;
   function applyTabFromHash() {
     const { tab: target, sub, query } = parseHash();
     const mode = deriveMode(target);
     // 검토 유형(모드) 반영: 해당 모드의 nav/패널만 노출
     root.setAttribute("data-mode", mode);
     document.querySelectorAll("[data-mode-btn]").forEach((b) =>
-      b.classList.toggle("active", b.getAttribute("data-mode-btn") === mode)
+      markCurrent(b, b.getAttribute("data-mode-btn") === mode, "true")
     );
-    document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === target));
+    document.querySelectorAll(".tab").forEach((b) => markCurrent(b, b.dataset.tab === target));
+    document.title = `${t(TAB_LABELS[target]).replace(/^\S+ /, "")} · ${SITE_TITLE}`; // 방문 기록·즐겨찾기에서 메뉴를 구분한다
     document.querySelectorAll(".tab-panel").forEach((p) => {
       p.classList.toggle("active", p.id === `tab-${target}`);
     });
@@ -220,6 +227,8 @@
     });
   });
   window.addEventListener("hashchange", applyTabFromHash);
+  // 주소의 "#" 은 메뉴를 가리키므로, 건너뛰기는 링크 대신 버튼으로 본문에 초점을 옮긴다.
+  $("#skip-link").addEventListener("click", () => $("#main").focus());
 
   // ---- 메뉴별 공유 링크 ----
   async function copyText(text) {
@@ -260,7 +269,7 @@
       `</div>`
     ).join("");
     menu.innerHTML =
-      `<h4>🔗 메뉴별 공유 링크</h4>${rows}` +
+      `<h3>🔗 메뉴별 공유 링크</h3>${rows}` +
       `<p id="share-copied" class="share-copied"></p>`;
   }
 
@@ -552,7 +561,7 @@
     const say = EXISTING[existing.status] || EXISTING.reviewed;
     el.innerHTML =
       `<div class="dup-card">` +
-      `<h4>${say.title}</h4>` +
+      `<h3>${say.title}</h3>` +
       `<p>${say.text}</p>` +
       `<p class="dup-issue">📌 등록된 이슈: ` +
       `<a href="${url}" target="_blank" rel="noopener">#${existing.number} ${title}</a></p>` +
@@ -967,7 +976,7 @@
 
     body.innerHTML =
       `<p class="dash-updated dim">최근 집계: ${escapeHtml(latest)} · 총 <strong>${total}</strong>건</p>` +
-      `<div class="dash-section"><h4>🧭 검토 현황</h4>` +
+      `<div class="dash-section"><h3>🧭 검토 현황</h3>` +
       (unread ? `<p class="read-warn">⚠️ 원문을 읽었는지 확인되지 않은 결과가 <strong>${unread}편</strong> 있습니다. ` +
         `아래 표의 ‘원문 미확인’ 표시를 확인하세요.</p>` : "") +
       `<p class="st-intro">지금까지 <strong>${total}편</strong>의 논문을 법무 검토했습니다. ` +
@@ -979,10 +988,10 @@
       riskTile("🔒", `${privacy}편`, "개인정보 포함", "(식별정보 사용)") +
       riskTile("©️", `${copyright}편`, "저작권 검토 필요", "(출처·라이선스 확인)") +
       `</div></div>` +
-      `<div class="dash-section"><h4>📈 데이터 유형 분포</h4>` +
+      `<div class="dash-section"><h3>📈 데이터 유형 분포</h3>` +
       `<div class="st-bar" role="img" aria-label="데이터 유형 분포">${segs}</div>` +
       `<div class="cf-bar-legend" style="margin-top:10px">${legend}</div></div>` +
-      `<div class="dash-section"><h4>🗂️ 논문별 검토 결과</h4>` +
+      `<div class="dash-section"><h3>🗂️ 논문별 검토 결과</h3>` +
       `<div class="lit-controls">` +
       `<input type="search" id="paper-dash-search" class="results-search" ` +
       `placeholder="🔍 논문 제목으로 검색" aria-label="논문 제목으로 검색" value="${escapeHtml(paperDash.search || "")}" />` +
@@ -1035,8 +1044,8 @@
     tbody.innerHTML = rows.map((r, idx) => {
       const date = r.created_at ? new Date(r.created_at).toLocaleDateString(LOCALE) : "-";
       const main =
-        `<tr class="ds-row" data-pidx="${idx}" tabindex="0" aria-expanded="false">` +
-        `<td><span class="ds-link">${escapeHtml(r.title || ("#" + r.issue))}</span>` +
+        `<tr class="ds-row" data-pidx="${idx}">` +
+        `<td><button type="button" class="ds-link" aria-expanded="false">${escapeHtml(r.title || ("#" + r.issue))}</button>` +
         (r.source_read === "미확인" ? ` <span class="pbadge fail">⚠️ 원문 미확인</span>` : "") + `</td>` +
         `<td>${pbadge(r.experiment)}</td>` +
         `<td>${pbadge(r.data_type)}</td>` +
@@ -1089,23 +1098,18 @@
     });
   }
 
-  // 표의 행을 누르거나 Enter·스페이스로 바로 아래의 상세 행을 여닫는다(데이터셋·논문 표 공용).
+  // 표의 행(키보드로는 이름 버튼)을 누르면 바로 아래의 상세 행을 여닫는다(데이터셋·논문 표 공용).
   function bindRowToggle(tbody) {
     const toggle = (row) => {
       const detail = row.nextElementSibling;
       if (!detail || !detail.classList.contains("detail-row")) return;
       detail.hidden = !detail.hidden;
       row.classList.toggle("open", !detail.hidden);
-      row.setAttribute("aria-expanded", String(!detail.hidden));
+      row.querySelector(".ds-link").setAttribute("aria-expanded", String(!detail.hidden));
     };
     tbody.addEventListener("click", (e) => {
       const row = e.target.closest("tr.ds-row");
       if (row) toggle(row);
-    });
-    tbody.addEventListener("keydown", (e) => {
-      if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches("tr.ds-row")) return;
-      e.preventDefault();
-      toggle(e.target);
     });
   }
 
@@ -1850,8 +1854,8 @@
 
     const nav = sections.map((s) =>
       `<button class="dash-navbtn${s.key === dashState.section ? " active" : ""}" ` +
-      `type="button" data-section="${s.key}" role="tab" ` +
-      `aria-selected="${s.key === dashState.section}">${s.label}</button>`
+      `type="button" data-section="${s.key}"` +
+      `${s.key === dashState.section ? ' aria-current="page"' : ""}>${s.label}</button>`
     ).join("");
 
     const panels = sections.map((s) =>
@@ -1862,7 +1866,7 @@
     body.innerHTML =
       `<p class="dash-updated dim">최근 집계: ${escapeHtml(latestTxt)} · 총 <strong>${rows.length}</strong>건</p>` +
       (stale ? `<p class="dash-stale" role="status">${escapeHtml(t("⚠️ 집계가 {n}일째 갱신되지 않았습니다. 최근 검토는 '검토 결과' 메뉴에서 확인하세요.", { n: stale }))}</p>` : "") +
-      `<div class="dash-subnav" role="tablist" aria-label="대시보드 세부 메뉴">${nav}</div>` +
+      `<nav class="dash-subnav" aria-label="대시보드 세부 메뉴">${nav}</nav>` +
       `<div class="dash-panels">${panels}</div>`;
 
     bindDashSubnav();
@@ -1881,9 +1885,7 @@
     const btns = Array.prototype.slice.call(nav.querySelectorAll(".dash-navbtn"));
     if (!btns.some((b) => b.getAttribute("data-section") === key)) return false;
     btns.forEach((b) => {
-      const on = b.getAttribute("data-section") === key;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-selected", on ? "true" : "false");
+      markCurrent(b, b.getAttribute("data-section") === key);
     });
     document.querySelectorAll("#dash-body .dash-panel").forEach((p) => {
       p.hidden = p.getAttribute("data-section-panel") !== key;
@@ -2065,8 +2067,8 @@
     )).join("");
 
     return (
-      `<div class="dash-section"><h4>⚖️ 소송·분쟁이 보고된 데이터셋 현황 ` +
-      `<span class="dim" style="font-size:0.8rem">(${litRows.length}건)</span></h4>` +
+      `<div class="dash-section"><h3>⚖️ 소송·분쟁이 보고된 데이터셋 현황 ` +
+      `<span class="dim" style="font-size:0.8rem">(${litRows.length}건)</span></h3>` +
       `<div class="lit-intro"><span class="lit-intro-icon" aria-hidden="true">🚨</span>` +
       `<p>AI 검토에서 <strong>소송이나 저작권 분쟁이 보고된</strong> 데이터셋입니다. 아래 데이터셋을 AI 모델 학습에 사용하면 ` +
       `같은 <strong>법적 리스크</strong>에 노출될 수 있으니 주의가 필요합니다. ` +
@@ -2248,7 +2250,7 @@
       `<div class="st-risk-label">${label} <span class="dim">${hint}</span></div></div></div>`;
 
     return (
-      `<div class="dash-section"><h4>🧭 검토 현황</h4>` +
+      `<div class="dash-section"><h3>🧭 검토 현황</h3>` +
       `<p class="st-intro">지금까지 <strong>${total}개</strong> 데이터셋의 법적 리스크를 검토했습니다. ` +
       `각 데이터셋은 <strong>사용 가능 여부</strong>에 따라 아래 4가지로 분류되며, 이 중 ‘사용 가능’으로 판정된 ` +
       `데이터셋은 <strong class="st-hl-ok">${usable}개 · ${usablePct}%</strong>입니다.</p>` +
@@ -2307,7 +2309,7 @@
     }).join("");
 
     return (
-      `<div class="dash-section"><h4>💬 AI 자동리뷰 결과 만족도</h4>` +
+      `<div class="dash-section"><h3>💬 AI 자동리뷰 결과 만족도</h3>` +
       `<div class="cf-summary">` +
       `<div class="cf-score"><div class="cf-score-num">${posRate}<span class="cf-score-unit">%</span></div>` +
       `<div class="cf-score-label">😊 High 만족 비율<br><span class="dim">(응답 ${responses}건 기준)</span></div></div>` +
@@ -2371,10 +2373,10 @@
       `</div>`;
 
     return (
-      `<div class="dash-section"><h4>📈 시각화</h4><div class="dash-charts">` +
-      `<div class="chart-box"><h5>내부 판단 분포</h5>` +
+      `<div class="dash-section"><h3>📈 시각화</h3><div class="dash-charts">` +
+      `<div class="chart-box"><h4>내부 판단 분포</h4>` +
       `<div class="donut-wrap">${donutSvg(segs, total)}<div class="donut-legend">${legend}</div></div></div>` +
-      `<div class="chart-box"><h5>검토 항목별 리스크</h5>${riskBars}${riskLegend}</div>` +
+      `<div class="chart-box"><h4>검토 항목별 리스크</h4>${riskBars}${riskLegend}</div>` +
       `</div></div>`
     );
   }
@@ -2435,9 +2437,9 @@
       `type="button" data-unit="${u.key}">${u.label}</button>`
     ).join("");
     return (
-      `<div class="dash-section"><h4>🗓️ 검토 추이 ` +
-      `<span class="dim" id="trend-range" style="font-size:0.8rem"></span></h4>` +
-      `<div class="trend-toolbar" id="trend-unit" role="tablist" aria-label="검토 추이 단위">${toggle}</div>` +
+      `<div class="dash-section"><h3>🗓️ 검토 추이 ` +
+      `<span class="dim" id="trend-range" style="font-size:0.8rem"></span></h3>` +
+      `<div class="trend-toolbar" id="trend-unit" role="group" aria-label="검토 추이 단위">${toggle}</div>` +
       `<div class="chart-box"><div class="trend" id="trend-chart"></div></div></div>`
     );
   }
@@ -2457,9 +2459,11 @@
     });
     const keys = Array.from(map.keys()).sort().slice(-meta.max);
     // 활성 토글 반영
-    document.querySelectorAll("#trend-unit .trend-unit-btn").forEach((b) =>
-      b.classList.toggle("active", b.getAttribute("data-unit") === unit)
-    );
+    document.querySelectorAll("#trend-unit .trend-unit-btn").forEach((b) => {
+      const on = b.getAttribute("data-unit") === unit;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
     const range = $("#trend-range");
     if (range) range.textContent = keys.length ? `(검토가 있던 최근 ${keys.length}${meta.note})` : "";
     if (!keys.length) { box.innerHTML = '<p class="dim">표시할 데이터가 없습니다.</p>'; return; }
@@ -2519,7 +2523,7 @@
       `<th aria-sort="none" data-sort-col="${key}"><button class="th-sort" type="button" data-sort="${key}">${label}</button></th>`;
 
     return (
-      `<div class="dash-section"><h4>🗂️ 데이터셋별 검토 결과</h4>` +
+      `<div class="dash-section"><h3>🗂️ 데이터셋별 검토 결과</h3>` +
       `<div class="dash-filter">${chips}` +
       `<input type="search" id="dash-search" class="results-search" placeholder="🔍 이름, @요청자, #번호" ` +
       `value="${escapeHtml(dashState.search)}" aria-label="데이터셋 검색" />` +
@@ -2681,8 +2685,8 @@
       const cm = confidenceMeta(r.review_confidence);
       const change = dashState.changes.get(r.issue);
       const main =
-        `<tr class="ds-row" data-idx="${idx}" tabindex="0" aria-expanded="${single}">` +
-        `<td><span class="ds-link">${escapeHtml(r.dataset || ("#" + r.issue))}</span></td>` +
+        `<tr class="ds-row" data-idx="${idx}">` +
+        `<td><button type="button" class="ds-link" aria-expanded="${single}">${escapeHtml(r.dataset || ("#" + r.issue))}</button></td>` +
         `<td><span class="vbadge ${vm.cls}">${vm.icon} ${escapeHtml(r.verdict || "미판정")}</span>` +
         `${r.previous_verdict ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(reReviewText(r))}</span></div>` : ""}` +
         `${change ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(verdictChangeText(change))}</span></div>` : ""}` +
@@ -2967,7 +2971,7 @@
 
   function lookupSection() {
     return (
-      `<div class="dash-section" id="dash-lookup"><h4>📋 여러 개 한번에 조회</h4>` +
+      `<div class="dash-section" id="dash-lookup"><h3>📋 여러 개 한번에 조회</h3>` +
       `<p class="dim">데이터셋 이름이나 Hugging Face 주소를 한 줄에 하나씩 붙여 넣으면 이미 검토된 결과를 한 번에 보여줍니다. ` +
       `입력한 목록은 이 브라우저 안에서만 비교하며 다른 곳으로 전송하지 않습니다.</p>` +
       `<label class="field"><span class="field-label">데이터셋 목록</span>` +

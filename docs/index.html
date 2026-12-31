@@ -49,6 +49,7 @@
       <p id="login-hint" class="login-hint"></p>
     </form>
   </div>
+  <button type="button" id="skip-link" class="skip-link">본문으로 건너뛰기</button>
   <header class="site-header">
     <div class="wrap">
       <!-- 언어 전환: 한국어 ↔ English (docs/i18n.js). translate="no": 번역 대상에서 제외 -->
@@ -94,22 +95,22 @@
   </header>
 
   <!-- 검토 유형(모드) 선택: 데이터셋 리뷰 / 논문 리뷰 -->
-  <div class="mode-switch wrap" role="tablist" aria-label="검토 유형 선택">
-    <button class="mode-btn" data-mode-btn="dataset" type="button" role="tab">🗂️ 데이터셋 리뷰</button>
-    <button class="mode-btn" data-mode-btn="paper" type="button" role="tab">📄 논문 리뷰<span
+  <nav class="mode-switch wrap" aria-label="검토 유형 선택">
+    <button class="mode-btn" data-mode-btn="dataset" type="button">🗂️ 데이터셋 리뷰</button>
+    <button class="mode-btn" data-mode-btn="paper" type="button">📄 논문 리뷰<span
         class="exp-badge" title="실험적(Experimental) 기능 — 아직 완성 전이며 결과가 달라질 수 있습니다"
         aria-label="실험적 기능">🧪 Experimental</span></button>
     <!-- 외부 사이트 링크(모드 전환이 아님): 데이터셋을 사용한 논문 조회 -->
     <a class="mode-btn mode-link" href="https://aigovsensing.github.io/dataset-based-company-paper/"
        target="_blank" rel="noopener noreferrer"
        title="데이터셋을 사용한 논문을 조회하는 외부 사이트로 이동합니다(새 탭)">🔎 데이터셋 사용 논문 조회</a>
-  </div>
+  </nav>
 
-  <nav class="tabs wrap mode-dataset" role="tablist">
-    <button class="tab" data-tab="request" role="tab">📝 검토 요청</button>
-    <button class="tab" data-tab="results" role="tab">📋 검토 결과</button>
-    <button class="tab active" data-tab="dashboard" role="tab">📊 대시보드</button>
-    <button class="tab" data-tab="how" role="tab">ℹ️ 이용 안내</button>
+  <nav class="tabs wrap mode-dataset" aria-label="데이터셋 검토 메뉴">
+    <button class="tab" data-tab="request">📝 검토 요청</button>
+    <button class="tab" data-tab="results">📋 검토 결과</button>
+    <button class="tab active" data-tab="dashboard">📊 대시보드</button>
+    <button class="tab" data-tab="how">ℹ️ 이용 안내</button>
     <div class="share-wrap">
       <button id="share-btn" class="btn ghost small share-btn" type="button"
               aria-label="메뉴별 공유 링크" title="메뉴별 공유 링크 복사">🔗 공유</button>
@@ -117,14 +118,14 @@
     </div>
   </nav>
 
-  <nav class="tabs wrap mode-paper" role="tablist">
-    <button class="tab" data-tab="paper-request" role="tab">📝 검토 요청</button>
-    <button class="tab" data-tab="paper-results" role="tab">📋 검토 결과</button>
-    <button class="tab" data-tab="paper-dashboard" role="tab">📊 대시보드</button>
-    <button class="tab" data-tab="paper-how" role="tab">ℹ️ 이용 안내</button>
+  <nav class="tabs wrap mode-paper" aria-label="논문 검토 메뉴">
+    <button class="tab" data-tab="paper-request">📝 검토 요청</button>
+    <button class="tab" data-tab="paper-results">📋 검토 결과</button>
+    <button class="tab" data-tab="paper-dashboard">📊 대시보드</button>
+    <button class="tab" data-tab="paper-how">ℹ️ 이용 안내</button>
   </nav>
 
-  <main class="wrap">
+  <main class="wrap" id="main" tabindex="-1">
     <!-- 검토 요청 -->
     <section id="tab-request" class="tab-panel">
       <div class="card">
@@ -207,7 +208,7 @@
       </div>
 
       <div class="card checklist">
-        <h3>자동 검토 항목</h3>
+        <h2>자동 검토 항목</h2>
         <ul>
           <li><strong>라이선스</strong> — 라이선스 종류, 상업적 이용/AI 학습 가능 여부, 재배포 제한</li>
           <li><strong>데이터 생성·수집 방식</strong> — 직접 수집 / 생성형 AI / 시뮬레이터, Upstream 데이터셋</li>
@@ -220,7 +221,7 @@
     <section id="tab-results" class="tab-panel">
       <div class="card">
         <div class="results-head">
-          <h3>검토 결과 목록</h3>
+          <h2>검토 결과 목록</h2>
           <div class="results-actions">
             <a id="csv-link" class="btn ghost small" href="data/reviews.csv" download="reviews.csv"
                title="검토 결과 전체를 CSV로 내려받기 (매일 자동 갱신)">⬇️ CSV</a>
@@ -298,7 +299,7 @@
     <section id="tab-dashboard" class="tab-panel active">
       <div class="card">
         <div class="results-head">
-          <h3>📊 검토 대시보드</h3>
+          <h2>📊 검토 대시보드</h2>
           <div class="results-actions">
             <a class="btn ghost small" href="data/reviews.csv" download="reviews.csv"
                title="집계 데이터를 CSV로 내려받기">⬇️ CSV</a>
@@ -326,7 +327,7 @@
     <!-- 이용 안내 -->
     <section id="tab-how" class="tab-panel">
       <div class="card">
-        <h3>이용 방법</h3>
+        <h2>이용 방법</h2>
         <ol class="how">
           <li><a href="#request"><strong>검토 요청</strong></a> 탭에서 데이터셋 명칭과 관련 URL을 입력합니다.</li>
           <li>맨 아래 <strong>해줘!!!</strong> 버튼을 누르면 GitHub 이슈 작성 페이지가 자동으로 채워진 채 열립니다.</li>
@@ -404,7 +405,7 @@
       </div>
 
       <div class="card checklist">
-        <h3>자동 검토 항목 (Legal Review)</h3>
+        <h2>자동 검토 항목 (Legal Review)</h2>
         <ul>
           <li><strong>Personal Information</strong> — 얼굴·음성·이름 등 식별정보(개인정보) 사용 여부</li>
           <li><strong>Copyright</strong> — 외부 저작물·데이터·코드의 출처·라이선스·사용 허가 명시 여부</li>
@@ -421,7 +422,7 @@
     <section id="tab-paper-results" class="tab-panel">
       <div class="card">
         <div class="results-head">
-          <h3>논문 검토 결과 목록</h3>
+          <h2>논문 검토 결과 목록</h2>
           <div class="results-actions">
             <button id="paper-refresh-btn" class="btn ghost small" type="button">새로고침</button>
           </div>
@@ -437,7 +438,7 @@
     <section id="tab-paper-dashboard" class="tab-panel">
       <div class="card">
         <div class="results-head">
-          <h3>📊 논문 검토 대시보드</h3>
+          <h2>📊 논문 검토 대시보드</h2>
           <div class="results-actions">
             <a class="btn ghost small" href="data/papers.csv" download="papers.csv"
                title="집계 데이터를 CSV로 내려받기">⬇️ CSV</a>
@@ -458,7 +459,7 @@
     <!-- 논문 이용 안내 -->
     <section id="tab-paper-how" class="tab-panel">
       <div class="card">
-        <h3>이용 방법 (논문 리뷰)</h3>
+        <h2>이용 방법 (논문 리뷰)</h2>
         <ol class="how">
           <li><a href="#paper-request"><strong>검토 요청</strong></a> 탭에서 논문 PDF 링크 또는 논문 웹페이지 URL 을 입력합니다.</li>
           <li>맨 아래 <strong>해줘!!!</strong> 버튼을 누르면 GitHub 이슈 작성 페이지가 자동으로 채워진 채 열립니다.</li>
