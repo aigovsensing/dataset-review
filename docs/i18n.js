@@ -59,11 +59,18 @@
     return out;
   }
 
+  // 단수·복수: "{1|result|results}" 는 1번 캡처(또는 t() 의 변수 이름)가 1이면 앞, 아니면 뒤를 쓴다.
+  function plural(s, vars) {
+    return s.replace(/\{(\w+)\|([^|{}]*)\|([^|{}]*)\}/g, function (m, k, one, many) {
+      return String(vars[k]) === "1" ? one : many;
+    });
+  }
+
   // 규칙 치환: $n = 캡처 원문, %n = 캡처를 사전으로 번역한 값(예: 데이터 유형 이름).
   function applyRule(re, repl, k) {
     return k.replace(re, function () {
       var g = arguments;
-      return repl.replace(/([$%])(\d)/g, function (m, kind, n) {
+      return plural(repl, g).replace(/([$%])(\d)/g, function (m, kind, n) {
         var v = g[+n];
         if (v === undefined) return "";
         if (kind === "%") { var tv = lookup(v); return tv !== undefined ? tv : v; }
@@ -174,7 +181,7 @@
       var hit = lookup(m[2]);
       if (hit !== undefined) out = m[1] + hit + m[3];
     }
-    if (vars) out = out.replace(/\{(\w+)\}/g, function (x, k) { return vars[k] !== undefined ? vars[k] : x; });
+    if (vars) out = plural(out, vars).replace(/\{(\w+)\}/g, function (x, k) { return vars[k] !== undefined ? vars[k] : x; });
     return out;
   }
 

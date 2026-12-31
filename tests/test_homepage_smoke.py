@@ -386,6 +386,41 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(out["hash"], "#dashboard/stats")
         self.assertEqual((out["range"], out["days"][-1]), ("(검토가 있던 최근 2일)", out["local"]))
 
+    def test_trend_dates_do_not_overlap_on_a_phone(self) -> None:
+        rows = [row(i, f"d{i}", "사용 가능", created_at=f"{2020 + i // 12}-{i % 12 + 1:02d}-15T12:00:00Z") for i in range(14)]
+        out = self.open("#how", """
+          const f = document.createElement("iframe"); f.style.cssText = "width:360px;height:1500px;border:0";
+          f.src = "plain.html#dashboard/trend"; document.body.append(f); await new Promise((r) => { f.onload = r; });
+          for (let i = 0; i < 4; i++) await wait();
+          const doc = f.contentDocument, r = {};
+          for (const unit of ["day", "month"]) {
+            doc.querySelector(`.trend-unit-btn[data-unit="${unit}"]`).click();
+            const boxes = [...doc.querySelectorAll(".trend-date")].filter((e) => f.contentWindow.getComputedStyle(e).visibility === "visible").map((e) => e.getBoundingClientRect());
+            r[unit] = [boxes.length, boxes.filter((b, i) => i && b.left < boxes[i - 1].right).length];
+          }
+          return r;""", ready=".tab", rows=rows)
+        self.assertEqual(out, {"day": [7, 0], "month": [6, 0]})
+
+    def test_english_wording_follows_the_count_and_covers_fixed_terms(self) -> None:
+        old = "https://vertexaisearch.cloud.google.com/grounding-api-redirect/x"
+        rows = [row(1, "a", "사용 가능", evidence="없음", created_at="2020-01-15T12:00:00Z", updated_at="2020-01-15T12:00:00Z", license_check="확인 불가",
+                    license_judgment="추가 검토 필요", license_basis=f"[출처 1]({old})", litigation="있음", litigation_case="A v. B", litigation_docket="확인 불가")]
+        out = self.open("#dashboard/stats", """
+          const text = (k) => document.querySelector(`[data-section-panel="${k}"]`).innerText;
+          const r = { stats: text("stats") };
+          location.hash = "dashboard/trend"; await wait(); await wait(); r.range = document.querySelector("#trend-range").innerText;
+          location.hash = "dashboard/litigation"; await wait(); await wait(); r.docket = document.querySelector(".lit-docket").innerText;
+          location.hash = "dashboard/table"; await wait(); await wait();
+          document.querySelector("#dash-tbody .cell-text[data-full]").dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+          r.tip = document.querySelector(".cell-tip").innerText;
+          document.querySelector("#dash-tbody tr.ds-row").click(); await wait(); await wait();
+          r.expired = document.querySelector(".src-link.expired").innerText;
+          return r;""", ready='[data-section-panel="stats"] .st-card', rows=rows, lang="en")
+        self.assertIn("1 was made without looking up any source", out["stats"])
+        self.assertEqual(out["range"], "(last 1 day with reviews)")
+        self.assertIn("Source 1", out["expired"])
+        self.assertNotRegex(out["docket"] + out["tip"] + out["expired"], "[가-힣]")
+
     def test_filters_return_to_the_address_bar_after_visiting_another_tab(self) -> None:
         out = self.open("#dashboard/table?gap=1", """
           location.hash = "request"; await wait(); await wait();

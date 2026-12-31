@@ -37,9 +37,9 @@ GitHub 이슈로 요청하면 **Gemini** 가 자동 검토해 결과를 이슈 �
 같은 키 값이 여러 Secret 이름에 등록되어 있어도 설정된 슬롯을 빠짐없이 점검할 수 있도록
 각 이름을 순서대로 시도합니다.
 
-> **키를 새로 추가하려면 세 곳을 함께 갱신하세요.** ① 저장소 Secret 에 `GEMINI_API_KEY_<이름>` 등록 →
-> ② `prompt-book/gemini-api-keys.json` 의 `order` 에 그 이름 추가 → ③ 두 워크플로 yml
-> (`dataset-review.yml`, `paper-review.yml`)의 `env:` 에 `<이름>: ${{ secrets.<이름> }}` 한 줄 추가.
+> **키를 새로 추가하려면 아래를 함께 갱신하세요.** ① 저장소 Secret 에 `GEMINI_API_KEY_<이름>` 등록 →
+> ② `prompt-book/gemini-api-keys.json` 의 `order` 에 그 이름 추가 → ③ 키를 쓰는 네 워크플로 yml
+> (`dataset-review.yml`, `paper-review.yml`, `review-watchdog.yml`, `gemini-probe.yml`)의 `env:` 에 `<이름>: ${{ secrets.<이름> }}` 한 줄 추가.
 > (GitHub 는 secret 값을 동적 이름으로 주입하지 못하므로 ③의 yml 매핑이 반드시 필요합니다.)
 
 > 모델은 기본값 `gemini-flash-latest`(최신 Flash)로 자동 동작합니다. 그 외 변수는 전부 **선택**입니다 →

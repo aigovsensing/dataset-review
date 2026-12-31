@@ -734,7 +734,7 @@
       msg = t("✅ 논문 전문(PDF)을 직접 읽을 수 있는 주소입니다.");
     } else if (blocked.length) {
       kind = "warn";
-      msg = t("⚠️ {host} 는 자동으로 읽을 수 없습니다. 다음 화면(GitHub 이슈 작성)의 본문에 논문 PDF 를 첨부해 주세요.",
+      msg = t("⚠️ {host} 는 자동으로 읽을 수 없습니다. 다음 화면(GitHub 이슈 작성)의 설명 칸에 논문 PDF 를 첨부해 주세요.",
         { host: blocked[0] });
     } else if (urls.length) {
       kind = "info";
@@ -1842,7 +1842,7 @@
     const hasParties = [r.litigation_plaintiff, r.litigation_defendant].some((v) => String(v || "").trim());
     const docket = r.litigation_docket && String(r.litigation_docket).trim()
       ? `<span class="lit-dot" aria-hidden="true">·</span>` +
-        `<span class="lit-docket">📁 ${escapeHtml(r.litigation_docket)}</span>`
+        `<span class="lit-docket">📁 <span>${escapeHtml(r.litigation_docket)}</span></span>`
       : "";
     return (
       `<div class="lit-card sev-${sm.cls}" data-lit="${idx}" role="button" tabindex="0" aria-expanded="false">` +
@@ -2348,6 +2348,7 @@
     if (range) range.textContent = keys.length ? `(검토가 있던 최근 ${keys.length}${meta.note})` : "";
     if (!keys.length) { box.innerHTML = '<p class="dim">표시할 데이터가 없습니다.</p>'; return; }
     const max = Math.max(...keys.map((k) => map.get(k)));
+    box.classList.toggle("many", keys.length > 8); // 좁은 화면에서 날짜가 겹치지 않게 하나 걸러 표시(CSS)
     box.innerHTML = keys.map((k) => {
       const cnt = map.get(k);
       const h = max ? Math.round((cnt / max) * 100) : 0;
@@ -2490,9 +2491,15 @@
     return String(v || "").replace(/\[([^\]]+)\]\(https?:[^)]*\)/g, "[$1]");
   }
 
+  // 좁은 표 칸에는 출처 표시를 빼고 내용만 보인다(출처는 말풍선과 펼친 행에 있다).
+  function withoutCites(v) {
+    return String(v || "").replace(/\s*\(?\[[^\]]*\]\(https?:[^)]*\)\)?/g, "").trim();
+  }
+
   function riskCell(row, key) {
     const lv = itemRisk(row, key);
-    const txt = plainLinks(row[key + "_check"] || row[key + "_judgment"]).replace(/`/g, "");
+    const raw = row[key + "_check"] || row[key + "_judgment"];
+    const txt = (withoutCites(raw) || plainLinks(raw)).replace(/`/g, "");
     const full = [row[key + "_check"], row[key + "_judgment"]].filter(Boolean).map(plainLinks).join(" · ");
     const inner = escapeHtml(txt) || "<span class='dim'>-</span>";
     const dataFull = full ? ` data-full="${escapeHtml(full)}"` : "";
@@ -2770,19 +2777,20 @@
     const place = (el) => {
       const full = el.getAttribute("data-full");
       if (!full) return;
-      const t = ensure();
-      t.textContent = full;
-      t.style.display = "block";
+      const box = ensure();
+      // 말풍선의 내용은 속성에서 오므로 자동 번역을 거치지 않는다. 정해진 표현(확인됨·확인 불가 등)만 조각별로 번역한다.
+      box.textContent = full.split(" · ").map((s) => t(s)).join(" · ");
+      box.style.display = "block";
       const r = el.getBoundingClientRect();
       const doc = document.documentElement;
-      const tw = t.offsetWidth, th = t.offsetHeight;
+      const tw = box.offsetWidth, th = box.offsetHeight;
       let left = window.scrollX + r.left;
       const maxLeft = window.scrollX + doc.clientWidth - tw - 8;
       if (left > maxLeft) left = Math.max(window.scrollX + 8, maxLeft);
       let top = window.scrollY + r.bottom + 6;
       if (r.bottom + 6 + th > doc.clientHeight) top = window.scrollY + r.top - th - 6;
-      t.style.left = left + "px";
-      t.style.top = top + "px";
+      box.style.left = left + "px";
+      box.style.top = top + "px";
     };
     document.addEventListener("mouseover", (e) => {
       const el = e.target.closest && e.target.closest(".cell-text[data-full]");

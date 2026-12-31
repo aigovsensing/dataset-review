@@ -276,6 +276,25 @@ class WatchdogTest(unittest.TestCase):
             self.assertEqual(len(W.list_open_issues("o/r", "dataset-review", "t")), 103)
 
 
+class TitleTest(unittest.TestCase):
+    """양식이 붙이는 제목 머리말(한국어·영어)은 이름에 남지 않는다."""
+
+    def test_form_prefixes_are_removed_in_both_languages(self) -> None:
+        for module, listing, field, cases in (
+            (E, "list_review_issues", "dataset", ("[데이터셋검토] X", "[검토] X", "[Dataset Review] X", "[dataset review]X")),
+            (P, "list_paper_issues", "title", ("[논문검토] X", "[Paper Review] X")),
+        ):
+            issues = [{"number": i, "title": t, "labels": []} for i, t in enumerate(cases, 1)]
+            with mock.patch.object(module, listing, return_value=issues), \
+                    mock.patch.object(module, "list_comments_by_issue", return_value={}), \
+                    mock.patch.object(module, "issue_comments", return_value=[]), \
+                    mock.patch.object(module, "write_outputs", return_value=True) as write, \
+                    mock.patch.object(sys, "argv", ["x"]), \
+                    mock.patch.dict(os.environ, {"GITHUB_TOKEN": "t", "GITHUB_REPOSITORY": "o/r"}), redirect_stdout(StringIO()):
+                self.assertEqual(module.main(), 0)
+            self.assertEqual([r[field] for r in write.call_args.args[2]], ["X"] * len(cases))
+
+
 class PaperFieldsTest(unittest.TestCase):
     """논문 대시보드의 항목 값: 뒤에 붙은 설명의 낱말이 판정을 뒤집으면 안 된다."""
 

@@ -15,8 +15,9 @@
 Request a review of an open dataset (or a research paper) through a GitHub issue and **Gemini** reviews it
 automatically and posts the result as an issue comment. With a paid key it uses Google Search grounding; with a free
 key (where grounding is unavailable) it directly fetches **primary sources** — the URLs you supply plus Hugging Face,
-GitHub LICENSE/README, arXiv, Zenodo, Crossref and Wikipedia — and cites them as `[N]`. Lawsuits and the latest
-controversies cannot be verified without search and are reported as "unverifiable". Set the repository variable
+GitHub LICENSE/README, arXiv, Zenodo, Crossref and Wikipedia — and cites them as `[N]`. Without search, lawsuits and the latest
+controversies are reported as "unverifiable", unless a CourtListener token is registered (US court records only, see
+[documents/litigation.md](documents/litigation.md)). Set the repository variable
 `GEMINI_GROUNDING=off` on free keys to skip the grounding attempts that always return 429. It runs with **no backend server** — only
 **GitHub Pages + GitHub Actions + the free Google AI Studio API**.
 
@@ -29,7 +30,7 @@ controversies cannot be verified without search and are reported as "unverifiabl
 - **Website:** click **English** at the top right of the [homepage](https://aigovsensing.github.io/dataset-review/)
   (or open it with `?lang=en`). Your choice is remembered; first-time visitors whose browser language is not Korean see
   English automatically. Everything — request form, results, dashboards, guides — is translated.
-- **Request a review in English:** with English selected, the *Request review* button opens the **English issue form**
+- **Request a review in English:** with English selected, the *Review it!!!* button opens the **English issue form**
   (`dataset-review-en.yml` / `paper-review-en.yml`). The review result is posted **in Korean by default**; read it with
   your browser's page translation. To post an English version above the Korean original, a maintainer sets the
   repository variable `REVIEW_ENGLISH_OUTPUT` to `1` (Settings → Secrets and variables → Actions → Variables).
@@ -50,8 +51,9 @@ To rotate automatically when a free quota runs out, add more keys named `GEMINI_
 [`prompt-book/gemini-api-keys.json`](prompt-book/gemini-api-keys.json). Failure comments only ever show secret **names**,
 never values.
 
-> A new key needs three places: ① the repository secret → ② the `order` list in `prompt-book/gemini-api-keys.json` →
-> ③ one `NAME: ${{ secrets.NAME }}` line in both workflow files (GitHub cannot inject secrets by dynamic name).
+> A new key needs all of these: ① the repository secret → ② the `order` list in `prompt-book/gemini-api-keys.json` →
+> ③ one `NAME: ${{ secrets.NAME }}` line in the four workflow files that use the keys
+> (`dataset-review.yml`, `paper-review.yml`, `review-watchdog.yml`, `gemini-probe.yml`; GitHub cannot inject secrets by dynamic name).
 
 ### 2. Create the labels (required ⚠️)
 Issue forms only apply labels that **already exist**; without `dataset-review` the workflow is `Skipped`.

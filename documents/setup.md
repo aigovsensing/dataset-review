@@ -21,9 +21,9 @@
      `order` 목록**입니다. 현재 기본값은 `GEMINI_API_KEY` → `GEMINI_API_KEY_LEEMGS` →
      `GEMINI_API_KEY_GEUNSIKLIM` → `GEMINI_API_KEY_AIGOVSENSING` → `GEMINI_API_KEY_AITSEC2025`.
      이 파일이 없거나 손상되면 `GEMINI_API_KEY_ORDER` 환경변수 → 변수명 영문 오름차순으로 안전하게 폴백합니다.
-   - **키를 새로 추가할 때는 세 곳을 함께 갱신해야 정상 동작합니다:**
+   - **키를 새로 추가할 때는 아래를 함께 갱신해야 정상 동작합니다:**
      ① 이 Secret 등록 → ② `prompt-book/gemini-api-keys.json` 의 `order` 에 이름 추가 →
-     ③ `.github/workflows/dataset-review.yml` 와 `paper-review.yml` 의 `env:` 에
+     ③ `.github/workflows/` 의 `dataset-review.yml`, `paper-review.yml`, `review-watchdog.yml`, `gemini-probe.yml` 의 `env:` 에
      `<이름>: ${{ secrets.<이름> }}` 한 줄 추가. GitHub 는 secret 값을 동적 이름으로 주입하지
      못하므로 ③의 yml 매핑이 없으면 그 키는 값이 없어 시도 목록에서 빠집니다.
    - 같은 키 값이 여러 Secret 이름에 등록되어 있어도, 설정된 슬롯의 점검 내역이 누락되지

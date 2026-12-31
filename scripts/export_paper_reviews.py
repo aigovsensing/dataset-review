@@ -161,7 +161,7 @@ def main() -> int:
         labels = [l["name"] for l in it.get("labels", [])]
         body = latest_result_comment(issue_comments(repo, it, token, grouped))
         parsed = parse_paper(body)
-        title = re.sub(r"^\s*\[논문검토\]\s*", "", it.get("title", "")).strip()
+        title = re.sub(r"^\s*\[(?:논문검토|Paper ?Review)\]\s*", "", it.get("title", ""), flags=re.I).strip()
         rows.append({
             "issue": num,
             "title": title,

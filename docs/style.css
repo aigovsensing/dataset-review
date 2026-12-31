@@ -761,6 +761,9 @@ input[type="text"]:focus, textarea:focus {
 .trend-bar { width: 62%; max-width: 30px; background: var(--primary); border-radius: 4px 4px 0 0; min-height: 3px; transition: height 0.3s; }
 .trend-cnt { font-size: 0.72rem; color: var(--text-dim); }
 .trend-date { font-size: 0.66rem; color: var(--text-dim); white-space: nowrap; }
+@media (max-width: 640px) {
+  .trend.many .trend-col:nth-last-child(even) .trend-date { visibility: hidden; }
+}
 
 /* 데이터셋별 상세 테이블 */
 .dash-filter { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
@@ -779,7 +782,7 @@ input[type="text"]:focus, textarea:focus {
 .dash-table-wrap { overflow-x: auto; }
 table.dash-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 table.dash-table th, table.dash-table td {
-  text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: top;
+  text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top;
 }
 table.dash-table th { color: var(--text-dim); font-weight: 600; white-space: nowrap; font-size: 0.8rem; }
 table.dash-table tbody tr.ds-row { cursor: pointer; }
@@ -1000,6 +1003,7 @@ table.detail-table .src-link.expired, .lit-detail .src-link.expired { color: var
 .lic-live span { white-space: nowrap; }
 .st-risk-num a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .result-badges .lit-caution, .suggest-row .lit-caution { margin-top: 0; }
+@media (max-width: 600px) { .result-badges { justify-content: flex-start; } }
 .name-suggest { margin: -6px 0 16px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
 .name-suggest[hidden] { display: none; }
 .name-suggest p { margin: 0 0 6px; font-size: 0.84rem; }

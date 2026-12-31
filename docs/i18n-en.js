@@ -23,7 +23,6 @@ window.I18N_EN = {
   "\"{q}\" 에 대한 검색 결과가 없습니다.": "No results for \"{q}\".",
   "(미입력 — 원문에서 확인)": "(not entered — taken from the paper)",
   "(미입력)": "(not entered)",
-  "<a><strong>검토 요청</strong></a> 버튼을 누르면 GitHub 이슈 작성 페이지가 자동으로 채워진 채 열립니다.": "Press the <a><strong>Request review</strong></a> button and the GitHub issue page opens, pre-filled.",
   "<a><strong>검토 요청</strong></a> 탭에서 논문 PDF 링크 또는 논문 웹페이지 URL 을 입력합니다.": "Enter a paper PDF link or paper web page URL on the <a><strong>Request review</strong></a> tab.",
   "<a><strong>검토 요청</strong></a> 탭에서 데이터셋 명칭과 관련 URL을 입력합니다.": "Enter the dataset name and related URLs on the <a><strong>Request review</strong></a> tab.",
   "<span>오픈 데이터셋 법적 리스크 검토 에이전트</span> <a>GitHub 저장소</a>": "<span>Open Dataset Legal Risk Review Agent</span> <a>GitHub repository</a>",
@@ -31,7 +30,7 @@ window.I18N_EN = {
   "<strong>Dataset Verification</strong> — 외부 Dataset 사용 vs 자체 생성(실험) 데이터 구분, 데이터 출처": "<strong>Dataset Verification</strong> — external dataset use vs. self-generated (experimental) data, and data sources",
   "<strong>Personal Information</strong> — 얼굴·음성·이름 등 식별정보(개인정보) 사용 여부": "<strong>Personal Information</strong> — whether identifying data such as faces, voices and names (personal information) is used",
   "<strong>개인정보 포함 여부</strong> — 얼굴·음성·이름 등 식별정보, 동의·활용 범위": "<strong>Personal information</strong> — identifying data such as faces, voices and names; consent and scope of use",
-  "<strong>검토 요청</strong> 버튼을 누르면 GitHub 이슈 작성 페이지가 자동으로 채워진 채 열립니다.": "Press the <strong>Request review</strong> button and the GitHub issue page opens, pre-filled.",
+  "맨 아래 <strong>해줘!!!</strong> 버튼을 누르면 GitHub 이슈 작성 페이지가 자동으로 채워진 채 열립니다.": "Press the <strong>Review it!!!</strong> button at the bottom and the GitHub issue page opens, pre-filled.",
   "<strong>데이터 생성·수집 방식</strong> — 직접 수집 / 생성형 AI / 시뮬레이터, Upstream 데이터셋": "<strong>Data creation / collection method</strong> — self-collected / generative AI / simulator, upstream datasets",
   "<strong>데이터셋</strong>과 <strong>연구논문</strong>을 <strong>킁킁</strong>대며 라이선스 · 데이터 생성/수집 방식 · 개인정보 · 저작권의 법적 리스크를 자동 검토하여 GitHub 이슈에 결과를 등록합니다. 🔍": "<strong>Datasets</strong> and <strong>research papers</strong> get <strong>sniffed out</strong> — we automatically review legal risks in licensing · data creation/collection methods · personal information · copyright, and post the results to a GitHub issue. 🔍",
   "<strong>라이선스</strong> — 라이선스 종류, 상업적 이용/AI 학습 가능 여부, 재배포 제한": "<strong>License</strong> — license type, commercial use / AI training allowed or not, redistribution limits",
@@ -53,9 +52,9 @@ window.I18N_EN = {
   "GitHub Actions 가 이슈를 감지하여 <a><strong>Gemini</strong></a>로 논문 원문(PDF/웹페이지)을 판독하고 <strong>개인정보 · 저작권 · 데이터셋 검증</strong>을 검토합니다.": "GitHub Actions detects the issue, reads the paper (PDF/web page) with <a><strong>Gemini</strong></a>, and reviews <strong>personal information · copyright · dataset verification</strong>.",
   "GitHub Actions가 이슈를 감지하여 <a><strong>Gemini(Google AI Studio)</strong></a> + <a><strong>Google 검색</strong></a>으로 법적 리스크를 검토합니다.": "GitHub Actions detects the issue and reviews legal risks using <a><strong>Gemini (Google AI Studio)</strong></a> + <a><strong>Google Search</strong></a>.",
   "GitHub 비인증 API 요청 한도(IP당 시간당 60회)를 초과했습니다.": "The GitHub unauthenticated API request limit (60 per hour per IP) was exceeded.",
-  "GitHub 토큰이 유효하지 않거나 만료되었습니다 (401). '🔑 인증'에서 토큰을 다시 입력하거나 삭제하세요.": "The GitHub token is invalid or expired (401). Enter the token again or delete it under '🔑 Authenticate'.",
+  "GitHub 토큰이 유효하지 않거나 만료되었습니다 (401). '🔑 인증'에서 토큰을 다시 입력하거나 삭제하세요.": "The GitHub token is invalid or expired (401). Enter the token again or delete it under '🔑 Sign in'.",
   "GitHub에서 이슈 보기 →": "View issues on GitHub →",
-  "PDF 직접 링크를 권장합니다(원문을 직접 판독). arXiv 는 abs/pdf 링크 모두 가능하며, 웹페이지 URL 은 페이지 내용을 읽어 검토합니다.<br> ⚠️ <strong>ResearchGate·ScienceDirect·IEEE 등 로그인/봇 차단 사이트</strong>는 페이지 URL 로는 읽지 못합니다. 이 경우 논문 <strong>PDF 파일을 내려받아</strong>, 다음 화면(GitHub 이슈 작성)의 본문에 <strong>드래그&amp;드롭으로 첨부</strong>하면 첨부한 PDF 를 직접 판독합니다.": "A direct PDF link is recommended (the original is read directly). For arXiv, both abs and pdf links work; for web page URLs, the page content is read and reviewed.<br> ⚠️ <strong>Sites that require login or block bots, such as ResearchGate, ScienceDirect and IEEE,</strong> cannot be read from a page URL. In that case, <strong>download the paper PDF</strong> and <strong>attach it by drag &amp; drop</strong> into the body of the next screen (GitHub issue creation); the attached PDF is read directly.",
+  "PDF 직접 링크를 권장합니다(원문을 직접 판독). arXiv 는 abs/pdf 링크 모두 가능하며, 웹페이지 URL 은 페이지 내용을 읽어 검토합니다.<br> ⚠️ <strong>ResearchGate·ScienceDirect·IEEE 등 로그인/봇 차단 사이트</strong>는 페이지 URL 로는 읽지 못합니다. 이 경우 논문 <strong>PDF 파일을 내려받아</strong>, 다음 화면(GitHub 이슈 작성)의 설명 칸에 <strong>드래그&amp;드롭으로 첨부</strong>하면 첨부한 PDF 를 직접 판독합니다.": "A direct PDF link is recommended (the original is read directly). For arXiv, both abs and pdf links work; for web page URLs, the page content is read and reviewed.<br> ⚠️ <strong>Sites that require login or block bots, such as ResearchGate, ScienceDirect and IEEE,</strong> cannot be read from a page URL. In that case, <strong>download the paper PDF</strong> and <strong>attach it by drag &amp; drop</strong> into the Description box on the next screen (GitHub issue creation); the attached PDF is read directly.",
   "[논문검토]": "[Paper Review]",
   "[데이터셋검토]": "[Dataset Review]",
   "github_pat_... 또는 ghp_...": "github_pat_... or ghp_...",
@@ -123,12 +122,12 @@ window.I18N_EN = {
   "내부 판단 분포": "Internal verdict distribution",
   "내용을 확인하고 <em>Submit new issue</em>를 누르면 이슈가 생성됩니다.": "Check the content and click <em>Submit new issue</em> to create the issue.",
   "논문": "Paper",
-  "논문 <strong>PDF 링크</strong> 또는 논문이 등재된 <strong>웹페이지 URL</strong>을 입력하고 <strong>검토 요청</strong>을 누르면 GitHub 이슈 작성 페이지가 열립니다. <em>Submit new issue</em>를 누르면 논문 원문을 판독해 <strong>개인정보 · 저작권 · 데이터셋 검증</strong> 법무 검토가 자동으로 시작됩니다. <span>(GitHub 로그인이 필요합니다.)</span>": "Enter a paper <strong>PDF link</strong> or the <strong>web page URL</strong> where the paper is published and press <strong>Request review</strong> to open the GitHub issue page. Click <em>Submit new issue</em> and the paper text is read and a <strong>personal information · copyright · dataset verification</strong> legal review starts automatically. <span>(GitHub login required.)</span>",
+  "논문 <strong>PDF 링크</strong> 또는 논문이 등재된 <strong>웹페이지 URL</strong>을 입력하고 맨 아래 <strong>해줘!!!</strong> 버튼을 누르면 GitHub 이슈 작성 페이지가 열립니다. <em>Submit new issue</em>를 누르면 논문 원문을 판독해 <strong>개인정보 · 저작권 · 데이터셋 검증</strong> 법무 검토가 자동으로 시작됩니다. <span>(GitHub 로그인이 필요합니다.)</span>": "Enter a paper <strong>PDF link</strong> or the <strong>web page URL</strong> where the paper is published and press <strong>Review it!!!</strong> at the bottom to open the GitHub issue page. Click <em>Submit new issue</em> and the paper text is read and a <strong>personal information · copyright · dataset verification</strong> legal review starts automatically. <span>(GitHub login required.)</span>",
   "논문 PDF / 웹사이트 URL": "Paper PDF / website URL",
   "논문 PDF / 웹사이트 URL <span>*</span>": "Paper PDF / website URL <span>*</span>",
   "논문 PDF 또는 웹사이트 URL 을 입력해 주세요.": "Please enter the paper PDF or website URL.",
   "논문 검토 결과 목록": "Paper review results",
-  "논문 법무 검토 결과를 집계·시각화한 현황입니다. <strong>실험 데이터셋 사용 여부</strong>, <strong>데이터 유형</strong>(외부 Dataset vs 자체 생성), <strong>개인정보 · 저작권</strong> 판정을 논문별로 열람할 수 있습니다. 누락 방지를 위해 매일 정기 갱신됩니다.": "A summary and visualization of paper legal-review results. You can browse, per paper, <strong>whether an experimental dataset is used</strong>, the <strong>data type</strong> (external dataset vs. self-generated), and the <strong>personal information · copyright</strong> verdicts. It is refreshed daily to prevent omissions. <em>Note: free-text details (rationales, lawsuit summaries) are shown in the language they were written in — mostly Korean.</em>",
+  "논문 법무 검토 결과를 집계·시각화한 현황입니다. <strong>실험 데이터셋 사용 여부</strong>, <strong>데이터 유형</strong>(외부 Dataset vs 자체 생성), <strong>개인정보 · 저작권</strong> 판정을 논문별로 열람할 수 있습니다. 누락 방지를 위해 매일 정기 갱신됩니다.": "A summary and visualization of paper legal-review results. You can browse, per paper, <strong>whether an experimental dataset is used</strong>, the <strong>data type</strong> (external dataset vs. self-generated), and the <strong>personal information · copyright</strong> verdicts. It is refreshed daily to prevent omissions. <em>Note: free-text summaries are shown in the language they were written in — mostly Korean.</em>",
   "논문 제목": "Paper title",
   "논문 주소": "Paper URL",
   "논문 주소 (URL)": "Paper URL",
@@ -137,7 +136,7 @@ window.I18N_EN = {
   "닫힘": "Closed",
   "대기": "Pending",
   "대시보드 세부 메뉴": "Dashboard sub-menu",
-  "댓글 {n}": "{n} comments",
+  "댓글 {n}": "{n} {n|comment|comments}",
   "데이터 생성·수집 방식": "Data creation / collection method",
   "데이터 유형": "Data type",
   "데이터 유형 분포": "Data type distribution",
@@ -233,7 +232,7 @@ window.I18N_EN = {
   "실험적 기능": "Experimental feature",
   "실험적(Experimental) 기능 — 아직 완성 전이며 결과가 달라질 수 있습니다": "Experimental feature — not finished yet and results may differ",
   "아니오": "No",
-  "아래 정보를 입력하고 <strong>검토 요청</strong>을 누르면 GitHub 이슈 작성 페이지가 열립니다. 내용을 확인한 뒤 <em>Submit new issue</em> 버튼을 누르면 검토가 자동으로 시작됩니다. <span>(GitHub 로그인이 필요합니다.)</span>": "Fill in the information below and press <strong>Request review</strong> to open the GitHub issue page. Check the content, then click <em>Submit new issue</em> and the review starts automatically. <span>(GitHub login required.)</span>",
+  "아래 정보를 입력하고 맨 아래 <strong>해줘!!!</strong> 버튼을 누르면 GitHub 이슈 작성 페이지가 열립니다. 내용을 확인한 뒤 <em>Submit new issue</em> 버튼을 누르면 검토가 자동으로 시작됩니다. <span>(GitHub 로그인이 필요합니다.)</span>": "Fill in the information below and press <strong>Review it!!!</strong> at the bottom to open the GitHub issue page. Check the content, then click <em>Submit new issue</em> and the review starts automatically. <span>(GitHub login required.)</span>",
   "아직 검토 요청이 없습니다. 첫 검토를 요청해 보세요.": "No review requests yet. Request your first review.",
   "아직 논문 검토 결과가 없습니다. 첫 논문을 검토 요청해 보세요.": "No paper review results yet. Request your first paper review.",
   "아직 집계된 검토 결과가 없습니다.": "No aggregated review results yet.",
@@ -258,7 +257,7 @@ window.I18N_EN = {
   "원고가 어떻게 알아냈는가 (판단 기준)": "How the plaintiff found out (basis)",
   "원본 데이터셋 리스크 상속": "Inherits risk from the source dataset",
   "월별": "Monthly",
-  "위 '🔑 인증'에서 본인의 GitHub 토큰을 입력하면 시간당 5,000회로 늘릴 수 있습니다.": "Enter your own GitHub token under '🔑 Authenticate' above to raise it to 5,000 per hour. ",
+  "위 '🔑 인증'에서 본인의 GitHub 토큰을 입력하면 시간당 5,000회로 늘릴 수 있습니다.": "Enter your own GitHub token under '🔑 Sign in' above to raise it to 5,000 per hour. ",
   "이 데이터셋은 이미 검토되어 GitHub 이슈에 등록되어 있습니다. 중복 검토(무료 쿼터 낭비)를 막기 위해 <strong>새 이슈를 생성하지 않았습니다.</strong>": "This dataset has already been reviewed and is registered as a GitHub issue. To prevent duplicate reviews (a waste of free quota), <strong>no new issue was created.</strong>",
   "이 브라우저에서 암호 확인을 지원하지 않습니다.": "This browser does not support password verification.",
   "이 페이지를 이용하려면 접근 암호를 입력하세요.": "Enter the access password to use this page.",
@@ -417,16 +416,16 @@ window.I18N_EN = {
   "자료를 조회하지 않고 AI 의 기억만으로 작성했습니다. 본문의 출처 링크도 열어 확인한 것이 아닙니다.": "Written from AI memory without looking anything up. The source links in the text were not opened either.",
   "이슈에 <code>/재검토</code> 댓글을 달면 공개 자료를 조회해 다시 작성합니다.": "Comment <code>/rerun</code> on the issue to have it rewritten using public sources.",
   "✅ 논문 전문(PDF)을 직접 읽을 수 있는 주소입니다.": "✅ The full paper (PDF) can be read directly from this address.",
-  "⚠️ {host} 는 자동으로 읽을 수 없습니다. 다음 화면(GitHub 이슈 작성)의 본문에 논문 PDF 를 첨부해 주세요.": "⚠️ {host} cannot be read automatically. Please attach the paper PDF to the issue body on the next screen (GitHub issue creation).",
+  "⚠️ {host} 는 자동으로 읽을 수 없습니다. 다음 화면(GitHub 이슈 작성)의 설명 칸에 논문 PDF 를 첨부해 주세요.": "⚠️ {host} cannot be read automatically. Please attach the paper PDF in the Description box on the next screen (GitHub issue creation).",
   "ℹ️ 페이지에 안내된 PDF 를 찾아 읽습니다. PDF 를 찾지 못하면 페이지에 보이는 내용만으로 검토합니다.": "ℹ️ We look for the PDF listed on the page and read it. If none is found, the review uses only what is visible on the page.",
   "⚠️ 원문 미확인": "⚠️ Paper not verified as read",
   "📖 논문 전문(PDF)을 읽고 작성한 결과입니다.": "📖 This result is based on the full paper (PDF).",
   "📖 논문 웹페이지에 공개된 내용(초록 등)만 읽고 작성한 결과입니다.": "📖 This result is based only on what the paper's web page shows (abstract etc.).",
   "⚠️ 논문 원문을 읽었는지 확인되지 않은 결과입니다. 이슈 본문에 논문 PDF 를 첨부한 뒤 <code>/재검토</code> 댓글을 달아 다시 검토하세요.": "⚠️ It is not confirmed that the paper itself was read for this result. Attach the paper PDF to the issue body, then comment <code>/rerun</code> to review it again.",
   "🔎 데이터셋 사용 논문 조회": "🔎 Dataset-based paper search",
-  "🔑 인증": "🔑 Authenticate",
-  "🔑 인증됨": "🔑 Authenticated",
-  "🔒 <strong>ResearchGate·ScienceDirect·IEEE Xplore</strong> 등은 로그인·봇 차단으로 페이지 URL 만으로는 원문을 읽을 수 없습니다. 이때는 논문 <strong>PDF 파일을 직접 첨부</strong>하세요 — 검토 요청 시 열리는 <strong>GitHub 이슈 작성 화면의 본문에 PDF 를 드래그&amp;드롭</strong>하면 링크가 생성되며, 그 첨부 PDF 를 우선으로 판독합니다. (URL 칸에는 논문 페이지 주소를 그대로 두어도 됩니다.)": "🔒 <strong>ResearchGate · ScienceDirect · IEEE Xplore</strong> and similar sites block login/bots, so the paper cannot be read from the page URL alone. In that case <strong>attach the paper PDF file directly</strong> — <strong>drag &amp; drop the PDF into the body of the GitHub issue screen</strong> that opens when you request a review to generate a link; the attached PDF is read first. (You can leave the paper page address in the URL field.)",
+  "🔑 인증": "🔑 Sign in",
+  "🔑 인증됨": "🔑 Signed in",
+  "🔒 <strong>ResearchGate·ScienceDirect·IEEE Xplore</strong> 등은 로그인·봇 차단으로 페이지 URL 만으로는 원문을 읽을 수 없습니다. 이때는 논문 <strong>PDF 파일을 직접 첨부</strong>하세요 — 검토 요청 시 열리는 <strong>GitHub 이슈 작성 화면의 설명 칸에 PDF 를 드래그&amp;드롭</strong>하면 링크가 생성되며, 그 첨부 PDF 를 우선으로 판독합니다. (URL 칸에는 논문 페이지 주소를 그대로 두어도 됩니다.)": "🔒 <strong>ResearchGate · ScienceDirect · IEEE Xplore</strong> and similar sites block login/bots, so the paper cannot be read from the page URL alone. In that case <strong>attach the paper PDF file directly</strong> — <strong>drag &amp; drop the PDF into the Description box of the GitHub issue screen</strong> that opens when you request a review to generate a link; the attached PDF is read first. (You can leave the paper page address in the URL field.)",
   "🔗 공유": "🔗 Share",
   "🔗 메뉴별 공유 링크": "🔗 Share links by menu",
   "🔗 출처": "🔗 Source",
@@ -445,39 +444,39 @@ window.I18N_EN = {
   ],
   [
    "^지금까지 <strong>(\\d+)개</strong> 데이터셋의 법적 리스크를 검토했습니다\\. 각 데이터셋은 <strong>사용 가능 여부</strong>에 따라 아래 4가지로 분류되며, 이 중 ‘사용 가능’으로 판정된 데이터셋은 <strong>(\\d+)개 · (\\d+)%</strong>입니다\\.$",
-   "So far the legal risks of <strong>$1</strong> datasets have been reviewed. Each dataset is classified into the 4 categories below by <strong>usability</strong>; the datasets judged “Usable” number <strong>$2 · $3%</strong>."
+   "So far the legal risks of <strong>$1</strong> {1|dataset|datasets} have been reviewed. Each dataset is classified into the 4 categories below by <strong>usability</strong>; the datasets judged “Usable” number <strong>$2 · $3%</strong>."
   ],
   [
    "^⚠️ ‘사용 가능’ 판정 (\\d+)건 중 <strong>(\\d+)건</strong>은 사용 전에 확인이 필요합니다\\. <a>급한 것부터 보기</a>$",
-   "⚠️ <strong>$2</strong> of the $1 “Usable” verdicts need a check before use. <a>View the most urgent first</a>"
+   "⚠️ <strong>$2</strong> of the $1 “Usable” verdicts {2|needs|need} a check before use. <a>View the most urgent first</a>"
   ],
   [
    "^<strong>(\\d+)건</strong>은 검토 내용에 서로 맞지 않거나 빠진 곳이 있습니다\\. <a>목록 보기</a>$",
-   "<strong>$1</strong> have parts that contradict each other or are missing. <a>View list</a>"
+   "<strong>$1</strong> {1|has|have} parts that contradict each other or are missing. <a>View list</a>"
   ],
   [
    "^<strong>(\\d+)건</strong>은 저장소에 표시된 라이선스의 제한이 검토 내용보다 많습니다\\. <a>목록 보기</a>$",
-   "<strong>$1</strong> state a license less restrictive than the one shown on the repository. <a>View list</a>"
+   "<strong>$1</strong> {1|states|state} a license less restrictive than the one shown on the repository. <a>View list</a>"
   ],
   [
    "^<strong>(\\d+)건</strong>은 열리지 않거나 다른 논문일 수 있는 출처를 근거로 들었습니다\\. <a>목록 보기</a>$",
-   "<strong>$1</strong> cite sources that cannot be opened or may be a different paper. <a>View list</a>"
+   "<strong>$1</strong> {1|cites|cite} sources that cannot be opened or may be a different paper. <a>View list</a>"
   ],
   [
    "^<strong>(\\d+)건</strong>은 일부 항목이 더 엄격하게 판단됐습니다\\. <a>목록 보기</a>$",
-   "<strong>$1</strong> have an item judged more strictly. <a>View list</a>"
+   "<strong>$1</strong> {1|has|have} an item judged more strictly. <a>View list</a>"
   ],
   [
    "^<strong>(\\d+)건</strong>은 자료를 조회하지 않은 결과입니다\\. <a>목록 보기</a>$",
-   "<strong>$1</strong> were made without looking up any source. <a>View list</a>"
+   "<strong>$1</strong> {1|was|were} made without looking up any source. <a>View list</a>"
   ],
   [
    "^⚠️ 원문을 읽었는지 확인되지 않은 결과가 <strong>(\\d+)편</strong> 있습니다\\. 아래 표의 ‘원문 미확인’ 표시를 확인하세요\\.$",
-   "⚠️ For <strong>$1</strong> result(s) it is not confirmed that the paper itself was read. Look for “Paper not verified as read” in the table below."
+   "⚠️ For <strong>$1</strong> {1|result|results} it is not confirmed that the paper itself was read. Look for “Paper not verified as read” in the table below."
   ],
   [
    "^지금까지 <strong>(\\d+)편</strong>의 논문을 법무 검토했습니다\\. 그중 <strong>(\\d+)편</strong>이 데이터셋을 이용한 실험 논문으로 판정되었습니다\\.$",
-   "So far <strong>$1</strong> paper(s) have been legally reviewed. Of these, <strong>$2</strong> were judged to be experimental papers that use a dataset."
+   "So far <strong>$1</strong> {1|paper has|papers have} been legally reviewed. Of these, <strong>$2</strong> {2|was|were} judged to be {2|an experimental paper that uses|experimental papers that use} a dataset."
   ],
   [
    "^(\\d+)<span>건</span>$",
@@ -524,36 +523,40 @@ window.I18N_EN = {
    "Caution or higher: $1"
   ],
   [
+   "^출처 (\\d+) ·$",
+   "Source $1 ·"
+  ],
+  [
    "^🔗 출처 (\\d+)$",
    "🔗 Source $1"
   ],
   [
    "^\\(검토가 있던 최근 (\\d+)일\\)$",
-   "(last $1 days with reviews)"
+   "(last $1 {1|day|days} with reviews)"
   ],
   [
    "^\\(검토가 있던 최근 (\\d+)개월\\)$",
-   "(last $1 months with reviews)"
+   "(last $1 {1|month|months} with reviews)"
   ],
   [
    "^\\(검토가 있던 최근 (\\d+)년\\)$",
-   "(last $1 years with reviews)"
+   "(last $1 {1|year|years} with reviews)"
   ],
   [
    "^🗓️ 검토 추이 <span>\\(검토가 있던 최근 (\\d+)일\\)</span>$",
-   "🗓️ Review trend <span>(last $1 days with reviews)</span>"
+   "🗓️ Review trend <span>(last $1 {1|day|days} with reviews)</span>"
   ],
   [
    "^🗓️ 검토 추이 <span>\\(검토가 있던 최근 (\\d+)개월\\)</span>$",
-   "🗓️ Review trend <span>(last $1 months with reviews)</span>"
+   "🗓️ Review trend <span>(last $1 {1|month|months} with reviews)</span>"
   ],
   [
    "^🗓️ 검토 추이 <span>\\(검토가 있던 최근 (\\d+)년\\)</span>$",
-   "🗓️ Review trend <span>(last $1 years with reviews)</span>"
+   "🗓️ Review trend <span>(last $1 {1|year|years} with reviews)</span>"
   ],
   [
    "^😊 High 만족 비율<br><span>\\(응답 (\\d+)건 기준\\)</span>$",
-   "😊 High satisfaction rate<br><span>(based on $1 responses)</span>"
+   "😊 High satisfaction rate<br><span>(based on $1 {1|response|responses})</span>"
   ],
   [
    "^응답 <strong>(\\d+)</strong>/(\\d+)건$",
