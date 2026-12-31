@@ -1,0 +1,1750 @@
+{
+ "checked_at": "2026-12-31T11:59:08Z",
+ "left": 0,
+ "rows": [
+  {
+   "issue": 384,
+   "problems": [
+    {
+     "url": "https://github.com/Open-Catalyst-Project/ocp/blob/master/DATASET.md",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 383,
+   "problems": [
+    {
+     "url": "https://huggingface.co/datasets/FAIR-Chem/OMat24",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 378,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2412.04368",
+     "kind": "논문 확인 필요",
+     "title": "Finer Behavioral Foundation Models via Auto-Regressive Features and Advantage Weighting"
+    }
+   ]
+  },
+  {
+   "issue": 377,
+   "problems": [
+    {
+     "url": "https://huggingface.co/datasets/Hritikbansal/VideoPhy",
+     "kind": "열리지 않음"
+    },
+    {
+     "url": "https://arxiv.org/abs/2406.04318",
+     "kind": "논문 확인 필요",
+     "title": "Adaptive Sampling of k-Space in Magnetic Resonance for Rapid Pathology Prediction"
+    }
+   ]
+  },
+  {
+   "issue": 376,
+   "problems": [
+    {
+     "url": "https://github.com/g-jing/phy-world-bench/blob/main/LICENSE",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 375,
+   "problems": [
+    {
+     "url": "https://github.com/RasaHQ/STAR/blob/main/LICENSE",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 372,
+   "problems": [
+    {
+     "url": "https://huggingface.co/datasets/m-bain/EgoSchema",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 371,
+   "problems": [
+    {
+     "url": "https://github.com/xuebinqin/DIS/blob/main/LICENSE",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 368,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2001.05148",
+     "kind": "논문 확인 필요",
+     "title": "Bifurcation of elastic solids with sliding interfaces"
+    }
+   ]
+  },
+  {
+   "issue": 367,
+   "problems": [
+    {
+     "url": "https://github.com/hannandarryl/ManyModalQA/blob/master/LICENSE",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 366,
+   "problems": [
+    {
+     "url": "https://huggingface.co/datasets/pyp1/OVEN",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 365,
+   "problems": [
+    {
+     "url": "https://huggingface.co/datasets/web_qa",
+     "kind": "열리지 않음"
+    },
+    {
+     "url": "https://arxiv.org/abs/2109.02714",
+     "kind": "논문 확인 필요",
+     "title": "On the Utility of Transmission Color Analysis I: Differentiating Super-Earths and Sub-Neptunes"
+    }
+   ]
+  },
+  {
+   "issue": 364,
+   "problems": [
+    {
+     "url": "https://github.com/jizhiziLi/rim/blob/main/LICENSE",
+     "kind": "열리지 않음"
+    },
+    {
+     "url": "https://arxiv.org/abs/2305.15732",
+     "kind": "논문 확인 필요",
+     "title": "CLIP3Dstyler: Language Guided 3D Arbitrary Neural Style Transfer"
+    }
+   ]
+  },
+  {
+   "issue": 363,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2010.16188",
+     "kind": "논문 확인 필요",
+     "title": "Bridging Composite and Real: Towards End-to-end Deep Image Matting"
+    }
+   ]
+  },
+  {
+   "issue": 362,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2104.14222",
+     "kind": "논문 확인 필요",
+     "title": "Privacy-Preserving Portrait Matting"
+    }
+   ]
+  },
+  {
+   "issue": 358,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2105.04165",
+     "kind": "논문 확인 필요",
+     "title": "Inter-GPS: Interpretable Geometry Problem Solving with Formal Language and Symbolic Reasoning"
+    }
+   ]
+  },
+  {
+   "issue": 357,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2411.00839",
+     "kind": "논문 확인 필요",
+     "title": "CausAdv: A Causal-based Framework for Detecting Adversarial Examples"
+    }
+   ]
+  },
+  {
+   "issue": 354,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2407.04673",
+     "kind": "논문 확인 필요",
+     "title": "Discovering Local Hidden-Variable Models for Arbitrary Multipartite Entangled States and Arbitrary Measurements"
+    }
+   ]
+  },
+  {
+   "issue": 353,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2406.11811",
+     "kind": "논문 확인 필요",
+     "title": "RepLiQA: A Question-Answering Dataset for Benchmarking LLMs on Unseen Reference Content"
+    }
+   ]
+  },
+  {
+   "issue": 346,
+   "problems": [
+    {
+     "url": "https://github.com/numenta/NAB/blob/master/LICENSE",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 342,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2003.05054",
+     "kind": "논문 확인 필요",
+     "title": "Probing chirality with inelastic electron-light scattering"
+    },
+    {
+     "url": "https://arxiv.org/abs/2108.08702",
+     "kind": "논문 확인 필요",
+     "title": "Finite-temperature linear response theory based on relativistic Hartree Bogoliubov model with point-coupling interaction"
+    }
+   ]
+  },
+  {
+   "issue": 339,
+   "problems": [
+    {
+     "url": "https://arxiv.org/pdf/1906.05474v2.pdf",
+     "kind": "논문 확인 필요",
+     "title": "Transfer Learning in Biomedical Natural Language Processing: An Evaluation of BERT and ELMo on Ten Benchmarking Datasets"
+    }
+   ]
+  },
+  {
+   "issue": 336,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/1902.10217",
+     "kind": "논문 확인 필요",
+     "title": "Compatibility of linear-response theory with the Second Law of Thermodynamics and the emergence of negative entropy production rates"
+    }
+   ]
+  },
+  {
+   "issue": 332,
+   "problems": [
+    {
+     "url": "https://neu-vi.github.io/SportsSlomo/",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 325,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2303.11485",
+     "kind": "논문 확인 필요",
+     "title": "Trirefringence and the M5-brane"
+    }
+   ]
+  },
+  {
+   "issue": 321,
+   "problems": [
+    {
+     "url": "https://lmsys.org/terms/",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 317,
+   "problems": [
+    {
+     "url": "https://dcase.community/challenge2022/task-unsupervised-anomalous-sound-detection",
+     "kind": "열리지 않음"
+    },
+    {
+     "url": "https://arxiv.org/abs/2206.04879",
+     "kind": "논문 확인 필요",
+     "title": "Unsupervised Foggy Scene Understanding via Self Spatial-Temporal Label Diffusion"
+    }
+   ]
+  },
+  {
+   "issue": 314,
+   "problems": [
+    {
+     "url": "https://huggingface.co/datasets/rail-berkeley/BridgeData_V2",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 306,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2510.21571",
+     "kind": "논문 확인 필요",
+     "title": "Scalable Vision-Language-Action Model Pretraining for Robotic Manipulation with Real-Life Human Activity Videos"
+    }
+   ]
+  },
+  {
+   "issue": 297,
+   "problems": [
+    {
+     "url": "https://ece.uwaterloo.ca/~k29ma/exploration/",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 293,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2401.01119",
+     "kind": "논문 확인 필요",
+     "title": "Utilizing Autoregressive Networks for Full Lifecycle Data Generation of Rolling Bearings for RUL Prediction"
+    }
+   ]
+  },
+  {
+   "issue": 292,
+   "problems": [
+    {
+     "url": "https://huggingface.co/datasets/zdafeng/FlareReal600",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 291,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2409.22069",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 289,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2406.09993",
+     "kind": "논문 확인 필요",
+     "title": "Modelling Wind Turbines via Actuator Lines in High-Order h/p Solvers"
+    }
+   ]
+  },
+  {
+   "issue": 286,
+   "problems": [
+    {
+     "url": "https://www.amir-zadeh.com/datasets",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 277,
+   "problems": [
+    {
+     "url": "https://github.com/cambridgeltl/xcopa/blob/master/LICENSE",
+     "kind": "열리지 않음"
+    },
+    {
+     "url": "https://people.ict.usc.edu/~gordon/copa.html",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 274,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2207.04672",
+     "kind": "논문 확인 필요",
+     "title": "No Language Left Behind: Scaling Human-Centered Machine Translation"
+    }
+   ]
+  },
+  {
+   "issue": 273,
+   "problems": [
+    {
+     "url": "https://nyu-mll.github.io/multiNLI/",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 269,
+   "problems": [
+    {
+     "url": "https://huggingface.co/datasets/djghosh13/GenEval",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 267,
+   "problems": [
+    {
+     "url": "https://github.com/jonatane/CommonsenseQA",
+     "kind": "열리지 않음"
+    },
+    {
+     "url": "https://www.tau-nlp.org/commonsenseqa",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 266,
+   "problems": [
+    {
+     "url": "https://huggingface.co/datasets/cerebras/SlimPajama-627B",
+     "kind": "열리지 않음"
+    },
+    {
+     "url": "https://www.cerebras.ai/blog/slimpajama-627b-the-largest-clean-open-source-dataset-for-llama-training",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 262,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2305.01210",
+     "kind": "논문 확인 필요",
+     "title": "Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Models for Code Generation"
+    }
+   ]
+  },
+  {
+   "issue": 249,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2203.10752",
+     "kind": "논문 확인 필요",
+     "title": "XTREME-S: Evaluating Cross-lingual Speech Representations"
+    }
+   ]
+  },
+  {
+   "issue": 246,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2406.10794",
+     "kind": "논문 확인 필요",
+     "title": "Towards Understanding Jailbreak Attacks in LLMs: A Representation Space Analysis"
+    }
+   ]
+  },
+  {
+   "issue": 245,
+   "problems": [
+    {
+     "url": "https://huggingface.co/datasets/pyp1/LibriSpeechQA",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 244,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2409.18961",
+     "kind": "논문 확인 필요",
+     "title": "ProMerge: Prompt and Merge for Unsupervised Instance Segmentation"
+    }
+   ]
+  },
+  {
+   "issue": 239,
+   "problems": [
+    {
+     "url": "https://arxiv.org/pdf/1511.02919v1",
+     "kind": "논문 확인 필요",
+     "title": "Massive Online Crowdsourced Study of Subjective and Objective Picture Quality"
+    }
+   ]
+  },
+  {
+   "issue": 234,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/1806.03962",
+     "kind": "논문 확인 필요",
+     "title": "Rotation Equivariant CNNs for Digital Pathology"
+    }
+   ]
+  },
+  {
+   "issue": 229,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2411.19103",
+     "kind": "논문 확인 필요",
+     "title": "VARCO-VISION: Expanding Frontiers in Korean Vision-Language Models"
+    }
+   ]
+  },
+  {
+   "issue": 204,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2410.15961",
+     "kind": "논문 확인 필요",
+     "title": "A Paradigm Shift in Mouza Map Vectorization: A Human-Machine Collaboration Approach"
+    }
+   ]
+  },
+  {
+   "issue": 198,
+   "problems": [
+    {
+     "url": "http://www.lrec-conf.org/proceedings/lrec2004/pdf/131.pdf",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 197,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2104.04347",
+     "kind": "논문 확인 필요",
+     "title": "A class of high-order weighted compact central schemes for solving hyperbolic conservation laws"
+    }
+   ]
+  },
+  {
+   "issue": 196,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2402.13571",
+     "kind": "논문 확인 필요",
+     "title": "Multilingual Coreference Resolution in Low-resource South Asian Languages"
+    }
+   ]
+  },
+  {
+   "issue": 194,
+   "problems": [
+    {
+     "url": "https://oakink.github.io/OakInk2/",
+     "kind": "열리지 않음"
+    },
+    {
+     "url": "https://arxiv.org/abs/2403.13455",
+     "kind": "논문 확인 필요",
+     "title": "FACT: Fast and Active Coordinate Initialization for Vision-based Drone Swarms"
+    }
+   ]
+  },
+  {
+   "issue": 190,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2303.11141",
+     "kind": "논문 확인 필요",
+     "title": "DocRED-FE: A Document-Level Fine-Grained Entity And Relation Extraction Dataset"
+    }
+   ]
+  },
+  {
+   "issue": 185,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2306.03317",
+     "kind": "논문 확인 필요",
+     "title": "Robust Statistical Inference for Large-dimensional Matrix-valued Time Series via Iterative Huber Regression"
+    }
+   ]
+  },
+  {
+   "issue": 182,
+   "problems": [
+    {
+     "url": "https://amass.is.tue.mpg.de/dataset_list.html",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 179,
+   "problems": [
+    {
+     "url": "https://github.com/causal-NLP/corr2cause/blob/main/LICENSE",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 172,
+   "problems": [
+    {
+     "url": "https://github.com/salesforce/GIFT-Eval",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 170,
+   "problems": [
+    {
+     "url": "https://link.springer.com/article/10.1007/s10163-024-02103-3",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 169,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2204.01525",
+     "kind": "논문 확인 필요",
+     "title": "Low Frequency Oscillations of Plasma Injected in Open Magnetic Trap from Independent Ultra-high Frequency Source"
+    }
+   ]
+  },
+  {
+   "issue": 167,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/2212.06817",
+     "kind": "논문 확인 필요",
+     "title": "RT-1: Robotics Transformer for Real-World Control at Scale"
+    }
+   ]
+  },
+  {
+   "issue": 165,
+   "problems": [
+    {
+     "url": "https://huggingface.co/datasets/lerobot/droid",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 160,
+   "problems": [
+    {
+     "url": "https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 158,
+   "problems": [
+    {
+     "url": "https://github.com/skan0779/korean-guardrail-dataset/blob/main/LICENSE",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 152,
+   "problems": [
+    {
+     "url": "https://tiny-imagenet.herokuapp.com/",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 137,
+   "problems": [
+    {
+     "url": "https://arxiv.org/abs/1910.12575",
+     "kind": "논문 확인 필요",
+     "title": "Correlated functional models with derivative information for modeling MFS data on rock art paintings"
+    }
+   ]
+  },
+  {
+   "issue": 124,
+   "problems": [
+    {
+     "url": "https://github.com/facebookresearch/flores/blob/main/flores101/README.md",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 123,
+   "problems": [
+    {
+     "url": "https://arxiv.org/pdf/1705.04146",
+     "kind": "논문 확인 필요",
+     "title": "Program Induction by Rationale Generation : Learning to Solve and Explain Algebraic Word Problems"
+    },
+    {
+     "url": "https://www.maa.org/about-maa/publications/copyright-information",
+     "kind": "열리지 않음"
+    },
+    {
+     "url": "https://www.gmac.com/about-us/legal/copyright-policy",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 122,
+   "problems": [
+    {
+     "url": "https://www.maa.org/math-competitions/about-amc/policies",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 119,
+   "problems": [
+    {
+     "url": "https://aclanthology.org/2016.naacl-main.181/",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 112,
+   "problems": [
+    {
+     "url": "https://localized-narratives.github.io/",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 106,
+   "problems": [
+    {
+     "url": "https://arxiv.org/pdf/2407.09919",
+     "kind": "논문 확인 필요",
+     "title": "Arbitrary-Scale Video Super-Resolution with Structural and Textural Priors"
+    }
+   ]
+  },
+  {
+   "issue": 103,
+   "problems": [
+    {
+     "url": "https://app.gazebosim.org/GoogleResearch/fuel/collections/Scanned%20Objects%20by%20Google%20Research",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 88,
+   "problems": [
+    {
+     "url": "https://arxiv.org/pdf/1912.09746",
+     "kind": "논문 확인 필요",
+     "title": "Uniform error estimates for nonequispaced fast Fourier transforms"
+    }
+   ]
+  },
+  {
+   "issue": 79,
+   "problems": [
+    {
+     "url": "https://ai4robot.github.io/etri-activity3d-en/#",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 77,
+   "problems": [
+    {
+     "url": "https://www2.eecs.berkeley.edu/Research/Projects/CS/bsds/",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 69,
+   "problems": [
+    {
+     "url": "https://optipng.sourceforge.net/pngtech/corp.html",
+     "kind": "열리지 않음"
+    },
+    {
+     "url": "https://www.kodak.com/en/us/legal/website-terms-of-use",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 65,
+   "problems": [
+    {
+     "url": "https://huggingface.co/datasets/beaverbench/beaver-sql-queries",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 63,
+   "problems": [
+    {
+     "url": "https://arxiv.org/pdf/1711.08674",
+     "kind": "논문 확인 필요",
+     "title": "Magnetic and Electronic Properties of Spin-Orbit Coupled Dirac Electrons on a $(001)$ Thin Film of Double Perovskite Sr$_2$FeMoO$_6$"
+    }
+   ]
+  },
+  {
+   "issue": 61,
+   "problems": [
+    {
+     "url": "https://www.einpresswire.com/article/679165439/lsat-administrator-sues-to-block-ai-tutor-from-using-famous-distinctive-test-prep-materials",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 54,
+   "problems": [
+    {
+     "url": "https://huggingface.co/licenses/allenai-impact-low-risk/1.0",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 53,
+   "problems": [
+    {
+     "url": "https://www.emergentmind.com/papers/visualwebarena-benchmark-for-multimodal-web-agents",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 38,
+   "problems": [
+    {
+     "url": "https://www.kaggle.com/datasets/justmalhar/agentsboard/license",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 28,
+   "problems": [
+    {
+     "url": "https://www.kaggle.com/models/lmsys/vicuna",
+     "kind": "열리지 않음"
+    },
+    {
+     "url": "https://arxiv.org/abs/2212.10560",
+     "kind": "논문 확인 필요",
+     "title": "Self-Instruct: Aligning Language Model with Self Generated Instructions"
+    },
+    {
+     "url": "https://arxiv.org/abs/2304.07327",
+     "kind": "논문 확인 필요",
+     "title": "OpenAssistant Conversations -- Democratizing Large Language Model Alignment"
+    }
+   ]
+  },
+  {
+   "issue": 22,
+   "problems": [
+    {
+     "url": "https://arxiv.org/pdf/2111.02374",
+     "kind": "논문 확인 필요",
+     "title": "Can I use this publicly available dataset to build commercial AI software? -- A Case Study on Publicly Available Image Datasets"
+    },
+    {
+     "url": "https://www.kaggle.com/datasets/crawford/cifar10",
+     "kind": "열리지 않음"
+    }
+   ]
+  },
+  {
+   "issue": 21,
+   "problems": [
+    {
+     "url": "http://yann.lecun.com/exdb/mnist/",
+     "kind": "열리지 않음"
+    }
+   ]
+  }
+ ],
+ "links": {
+  "http://activity-net.org/": {"s": "ok", "at": "2026-12-31"},
+  "http://catalog.elra.info/en-us/repository/browse/ELRA-S0143/": {"s": "unknown", "at": "2026-12-31"},
+  "http://database.mmsp-kn.de/kadid-10k-database.html": {"s": "ok", "at": "2026-12-31"},
+  "http://database.mmsp-kn.de/koniq-10k-database.html": {"s": "ok", "at": "2026-12-31"},
+  "http://dcase.community/challenge2016/task-sound-event-detection-in-synthetic-audio": {"s": "ok", "at": "2026-12-31"},
+  "http://fenix.ur.edu.pl/~mkepski/ds/uf.html": {"s": "ok", "at": "2026-12-31"},
+  "http://gigadb.org/site/about": {"s": "ok", "at": "2026-12-31"},
+  "http://gigadb.org/site/term": {"s": "ok", "at": "2026-12-31"},
+  "http://participants-area.bioasq.org/datasets/": {"s": "ok", "at": "2026-12-31"},
+  "http://paslab.phonetics.org.cn/?p=1754": {"s": "unknown", "at": "2026-12-31"},
+  "http://qwone.com/~jason/20Newsgroups/": {"s": "ok", "at": "2026-12-31"},
+  "http://r0k.us/graphics/kodak/": {"s": "ok", "at": "2026-12-31"},
+  "http://rose1.ntu.edu.sg/Datasets/actionRecognition.asp": {"s": "ok", "at": "2026-12-31"},
+  "http://urbansed.weebly.com/": {"s": "ok", "at": "2026-12-31"},
+  "http://vision.stanford.edu/aditya86/ImageNetDogs/": {"s": "ok", "at": "2026-12-31"},
+  "http://vuchallenge.org/charades.html": {"s": "ok", "at": "2026-12-31"},
+  "http://www.lrec-conf.org/proceedings/lrec2004/pdf/131.pdf": {"s": "dead", "at": "2026-12-31"},
+  "http://www.openslr.org/109/": {"s": "ok", "at": "2026-12-31"},
+  "http://www.openslr.org/12/": {"s": "ok", "at": "2026-12-31"},
+  "http://yann.lecun.com/exdb/mnist/": {"s": "dead", "at": "2026-12-31"},
+  "http://youcook2.eecs.umich.edu/": {"s": "ok", "at": "2026-12-31"},
+  "https://academic.oup.com/database/article/doi/10.1093/database/bas054/339580": {"s": "unknown", "at": "2026-12-31"},
+  "https://academictorrents.com/details/71631f83b11d3d79d8f84efe0a7e12f0ac001460": {"s": "ok", "at": "2026-12-31"},
+  "https://aclanthology.org/2016.naacl-main.181/": {"s": "dead", "at": "2026-12-31"},
+  "https://aclanthology.org/2020.nlp4convai-1.5/": {"s": "ok", "at": "2026-12-31"},
+  "https://aclanthology.org/2020.wmt-1.1.pdf": {"s": "ok", "at": "2026-12-31"},
+  "https://aclanthology.org/2021.naacl-main.168/": {"s": "ok", "at": "2026-12-31"},
+  "https://aclanthology.org/2023.wmt-1.56/": {"s": "ok", "at": "2026-12-31"},
+  "https://aclanthology.org/2024.acl-long.50/": {"s": "ok", "at": "2026-12-31"},
+  "https://aclanthology.org/2024.naacl-long.301/": {"s": "ok", "at": "2026-12-31"},
+  "https://aclanthology.org/2025.emnlp-main.1696/": {"s": "ok", "at": "2026-12-31"},
+  "https://aclanthology.org/D14-1086.pdf": {"s": "ok", "at": "2026-12-31"},
+  "https://aclanthology.org/P18-1208.pdf": {"s": "ok", "at": "2026-12-31"},
+  "https://ai.google.com/research/NaturalQuestions": {"s": "ok", "at": "2026-12-31"},
+  "https://ai.meta.com/llama/license/": {"s": "ok", "at": "2026-12-31"},
+  "https://ai4robot.github.io/etri-activity3d-en/#": {"s": "dead", "at": "2026-12-31"},
+  "https://ai4robot.github.io/etri-activity3d/#": {"s": "ok", "at": "2026-12-31"},
+  "https://aihabitat.org/datasets/hm3d/": {"s": "ok", "at": "2026-12-31"},
+  "https://allenai.github.io/multimodalqa": {"s": "ok", "at": "2026-12-31"},
+  "https://allenai.org/data/arc-da": {"s": "ok", "at": "2026-12-31"},
+  "https://allenai.org/data/qasc": {"s": "ok", "at": "2026-12-31"},
+  "https://amass.is.tue.mpg.de/dataset_list.html": {"s": "dead", "at": "2026-12-31"},
+  "https://amass.is.tue.mpg.de/license.html": {"s": "ok", "at": "2026-12-31"},
+  "https://app.gazebosim.org/GoogleResearch/fuel/collections/Scanned%20Objects%20by%20Google%20Research": {"s": "dead", "at": "2026-12-31"},
+  "https://archive.ics.uci.edu/dataset/157/dodgers+loop+sensor": {"s": "ok", "at": "2026-12-31"},
+  "https://arxiv.org/abs/1505.04870": {"s": "ok", "title": "Flickr30k Entities: Collecting Region-to-Phrase Correspondences for Richer Image-to-Sentence Models", "seen": ["Flickr30K Entities"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1604.01753": {"s": "ok", "title": "Hollywood in Homes: Crowdsourcing Data Collection for Activity Understanding", "seen": ["Charades"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1606.06031": {"s": "ok", "title": "The LAMBADA dataset: Word prediction requiring a broad discourse context", "seen": ["LAMBADA"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1609.08758": {"s": "ok", "title": "Video Summarization using Deep Semantic Features", "seen": ["SumMe"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1611.09830": {"s": "ok", "title": "NewsQA: A Machine Comprehension Dataset", "seen": ["NewsQA"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1703.09788": {"s": "ok", "title": "Towards Automatic Learning of Procedures from Web Instructional Videos", "seen": ["YouCook2"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1704.04683": {"s": "ok", "title": "RACE: Large-scale ReAding Comprehension Dataset From Examinations", "seen": ["ReAding Comprehension dataset from Examinations"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1704.05179": {"s": "ok", "title": "SearchQA: A New Q&A Dataset Augmented with Context from a Search Engine", "seen": ["SearchQA"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1705.02101": {"s": "ok", "title": "TALL: Temporal Activity Localization via Language Query", "seen": ["Charades-STA"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1705.03550": {"s": "ok", "title": "CORe50: a New Dataset and Benchmark for Continuous Object Recognition", "seen": ["CORe50"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1706.04261": {"s": "ok", "title": "The \"something something\" video database for learning and evaluating visual common sense", "seen": ["Something-Something V2 - 20BN-Something-Something Dataset V2"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1708.01641": {"s": "ok", "title": "Localizing Moments in Video with Natural Language", "seen": ["DiDeMo"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1801.00690": {"s": "ok", "title": "DeepMind Control Suite", "seen": ["DeepMind Control Suite"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1804.02748": {"s": "ok", "title": "Scaling Egocentric Vision: The EPIC-KITCHENS Dataset", "seen": ["Epic-kitchen"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1806.03962": {"s": "ok", "title": "Rotation Equivariant CNNs for Digital Pathology", "seen": ["PatchCamelyon"], "no": ["PatchCamelyon"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1808.07042": {"s": "ok", "title": "CoQA: A Conversational Question Answering Challenge", "seen": ["CoQA - Conversational Question Answering Challenge"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1809.05053": {"s": "ok", "title": "XNLI: Evaluating Cross-lingual Sentence Representations", "seen": ["XNLI - Cross-lingual Natural Language Inference"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1810.08272": {"s": "ok", "title": "BabyAI: A Platform to Study the Sample Efficiency of Grounded Language Learning", "seen": ["BabyAI"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1811.00937": {"s": "ok", "title": "CommonsenseQA: A Question Answering Challenge Targeting Commonsense Knowledge", "seen": ["CommonsenseQA"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1902.10217": {"s": "ok", "title": "Compatibility of linear-response theory with the Second Law of Thermodynamics and the emergence of negative entropy production rates", "seen": ["Fluent Speech Commands"], "no": ["Fluent Speech Commands"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1905.10044": {"s": "ok", "title": "BoolQ: Exploring the Surprising Difficulty of Natural Yes/No Questions", "seen": ["BoolQ - Boolean Questions"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1909.03329": {"s": "ok", "title": "LAMOL: LAnguage MOdeling for Lifelong Language Learning", "seen": ["LAMOL"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1909.09436": {"s": "ok", "title": "CodeSearchNet Challenge: Evaluating the State of Semantic Code Search", "seen": ["CodeSearchNet"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1910.06180": {"s": "ok", "title": "KonIQ-10k: An ecologically valid database for deep learning of blind image quality assessment", "seen": ["Konstanz Image Quality 10k Database"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1910.09753": {"s": "ok", "title": "MRQA 2019 Shared Task: Evaluating Generalization in Reading Comprehension", "seen": ["MRQA"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1910.11473": {"s": "ok", "title": "QASC: A Dataset for Question Answering via Sentence Composition", "seen": ["Question Answering via Sentence Composition"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1910.12575": {"s": "ok", "title": "Correlated functional models with derivative information for modeling MFS data on rock art paintings", "seen": ["The NIGENS General Sound Events Database"], "no": ["The NIGENS General Sound Events Database"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/1912.01734": {"s": "ok", "title": "ALFRED: A Benchmark for Interpreting Grounded Instructions for Everyday Tasks", "seen": ["ALFRED"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2001.05148": {"s": "ok", "title": "Bifurcation of elastic solids with sliding interfaces", "seen": ["LibriCSS"], "no": ["LibriCSS"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2001.06891": {"s": "ok", "title": "Where Does It Exist: Spatio-Temporal Video Grounding for Multi-Form Sentences", "seen": ["VidSTG"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2001.08034": {"s": "ok", "title": "ManyModalQA: Modality Disambiguation and QA over Diverse Inputs", "seen": ["ManyModalQA"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2001.08662": {"s": "ok", "title": "The INTERSPEECH 2020 Deep Noise Suppression Challenge: Datasets, Subjective Speech Quality and Testing Framework", "seen": ["Deep Noise Suppression (DNS) Challenge - Interspeech 2020"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2003.01920": {"s": "ok", "title": "ETRI-Activity3D: A Large-Scale RGB-D Dataset for Robots to Recognize Daily Activities of the Elderly", "seen": ["ETRI-Activity3D"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2003.05054": {"s": "ok", "title": "Probing chirality with inelastic electron-light scattering", "seen": ["Mr. TYDI"], "no": ["Mr. TYDI"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2004.01804": {"s": "ok", "title": "Google Landmarks Dataset v2 -- A Large-Scale Benchmark for Instance-Level Recognition and Retrieval", "seen": ["Google Landmarks Dataset v2"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2005.00547": {"s": "ok", "title": "GoEmotions: A Dataset of Fine-Grained Emotions", "seen": ["GoEmotions"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2005.14623": {"s": "ok", "title": "Acoustic scene classification in DCASE 2020 Challenge: generalization across devices and low complexity solutions", "seen": ["TAU Urban Acoustic Scenes 2020"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2007.03875v4": {"s": "ok", "title": "KQA Pro: A Dataset with Explicit Compositional Programs for Complex Question Answering over Knowledge Base", "seen": ["KQA Pro"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2007.12142": {"s": "ok", "title": "PIPAL: a Large-Scale Image Quality Assessment Dataset for Perceptual Image Restoration", "seen": ["Perceptual Image Processing ALgorithms IQA Dataset"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2010.03546": {"s": "ok", "title": "Low-Resource Domain Adaptation for Compositional Task-Oriented Semantic Parsing", "seen": ["Task Oriented Parsing v2"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2010.11853": {"s": "ok", "title": "STAR: A Schema-Guided Dialog Dataset for Transfer Learning", "seen": ["STAR"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2010.16188": {"s": "ok", "title": "Bridging Composite and Real: Towards End-to-end Deep Image Matting", "seen": ["AM-2k", "BG-20k - Background Dataset - 20k"], "no": ["AM-2k"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2011.00803": {"s": "ok", "title": "What's All the FUSS About Free Universal Sound Separation Data?", "seen": ["FUSS - Free Universal Sound Separation"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2011.03088": {"s": "ok", "title": "HoVer: A Dataset for Many-Hop Fact Extraction And Claim Verification", "seen": ["HoVer"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2011.05049": {"s": "ok", "title": "Human-centric Spatio-Temporal Video Grounding With Visual Transformers", "seen": ["HC-STVG2"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2011.11071": {"s": "ok", "title": "QuerYD: A video dataset with high-quality text and audio narrations", "seen": ["QuerYD"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2011.11760": {"s": "ok", "title": "Multimodal Pretraining for Dense Video Captioning", "seen": ["Video Timeline Tags"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2011.12998": {"s": "ok", "title": "VoxLingua107: a Dataset for Spoken Language Recognition", "seen": ["VoxLingua107"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2101.08779": {"s": "ok", "title": "AI Choreographer: Music Conditioned 3D Dance Generation with AIST++", "seen": ["AIST++"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2104.01378": {"s": "ok", "title": "speechocean762: An Open-Source Non-native English Speech Corpus For Pronunciation Assessment", "seen": ["speechocean762"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2104.01497": {"s": "ok", "title": "Hi-Fi Multi-Speaker English TTS Dataset", "seen": ["Hi-Fi TTS"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2104.04347": {"s": "ok", "title": "A class of high-order weighted compact central schemes for solving hyperbolic conservation laws", "seen": ["Dataset - HParl"], "no": ["Dataset - HParl"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2104.04631": {"s": "ok", "title": "DexYCB: A Benchmark for Capturing Hand Grasping of Objects", "seen": ["DexYCB"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2104.06039v1": {"s": "ok", "title": "MultiModalQA: Complex Question Answering over Text, Tables and Images", "seen": ["MultiModalQA"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2104.08663": {"s": "ok", "title": "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models", "seen": ["Benchmarking IR"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2104.10781": {"s": "ok", "title": "NTIRE 2021 Challenge on Quality Enhancement of Compressed Video: Methods and Results", "seen": ["Large-scale Diverse Video (LDV)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2104.14222": {"s": "ok", "title": "Privacy-Preserving Portrait Matting", "seen": ["AIM-500"], "no": ["AIM-500"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2105.04165": {"s": "ok", "title": "Inter-GPS: Interpretable Geometry Problem Solving with Formal Language and Symbolic Reasoning", "seen": ["Geo3K"], "no": ["Geo3K"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2105.13239": {"s": "ok", "title": "CoSQA: 20,000+ Web Queries for Code Search and Question Answering", "seen": ["Code Search and Question Answering"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2106.03193": {"s": "ok", "title": "The FLORES-101 Evaluation Benchmark for Low-Resource and Multilingual Machine Translation", "seen": ["FLORES-101"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2106.15772": {"s": "ok", "title": "A Diverse Corpus for Evaluating and Developing English Math Word Problem Solvers", "seen": ["Academia Sinica Diverse MWP Dataset"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2107.09609": {"s": "ok", "title": "QVHighlights: Detecting Moments and Highlights in Videos via Natural Language Queries", "seen": ["Query-based Video Highlights"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2108.00573": {"s": "ok", "title": "MuSiQue: Multihop Questions via Single-hop Question Composition", "seen": ["MuSiQue"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2108.07732": {"s": "ok", "title": "Program Synthesis with Large Language Models", "seen": ["MBPP (Mostly Basic Python Programming)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2108.08702": {"s": "ok", "title": "Finite-temperature linear response theory based on relativistic Hartree Bogoliubov model with point-coupling interaction", "seen": ["Mr. TYDI"], "no": ["Mr. TYDI"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2109.02714": {"s": "ok", "title": "On the Utility of Transmission Color Analysis I: Differentiating Super-Earths and Sub-Neptunes", "seen": ["WebQA"], "no": ["WebQA"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2109.08238": {"s": "ok", "title": "Habitat-Matterport 3D Dataset (HM3D): 1000 Large-scale 3D Environments for Embodied AI", "seen": ["HM3D - Habitat-Matterport 3D"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2110.09958": {"s": "ok", "title": "The Cocktail Fork Problem: Three-Stem Audio Separation for Real-World Soundtracks", "seen": ["DnR (Divide and Remaster)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2112.03227": {"s": "ok", "title": "CALVIN: A Benchmark for Language-Conditioned Policy Learning for Long-Horizon Robot Manipulation Tasks", "seen": ["Composing Actions from Language and Vision"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2201.03713": {"s": "ok", "title": "CVSS Corpus and Massively Multilingual Speech-to-Speech Translation", "seen": ["CVSS"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2203.03182": {"s": "ok", "title": "CROON: Automatic Multi-LiDAR Calibration and Refinement Method in Road Scene", "seen": ["DCASE 2022 (task-low-complexity-acoustic-scene-classification)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2203.10752": {"s": "ok", "title": "XTREME-S: Evaluating Cross-lingual Speech Representations", "seen": ["MInDS-14"], "no": ["MInDS-14"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2203.16828": {"s": "ok", "title": "Rethinking Portrait Matting with Privacy Preserving", "seen": ["P3M-10k - Privacy-Preserving Portrait Matting Dataset"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2204.01525": {"s": "ok", "title": "Low Frequency Oscillations of Plasma Injected in Open Magnetic Trap from Independent Ultra-high Frequency Source", "seen": ["SOMOS - The Samsung Open MOS Dataset for the Evaluation of Neural Text-to-Speech Synthesis"], "no": ["SOMOS - The Samsung Open MOS Dataset for the Evaluation of Neural Text-to-Speech Synthesis"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2204.03040": {"s": "ok", "title": "SOMOS: The Samsung Open MOS Dataset for the Evaluation of Neural Text-to-Speech Synthesis", "seen": ["SOMOS (The Samsung Open MOS Dataset)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2204.11918": {"s": "ok", "title": "Google Scanned Objects: A High-Quality Dataset of 3D Scanned Household Items", "seen": ["GSO (Google Scanned Objects)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2205.12446": {"s": "ok", "title": "FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech", "seen": ["Fleurs"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2206.04879": {"s": "ok", "title": "Unsupervised Foggy Scene Understanding via Self Spatial-Temporal Label Diffusion", "seen": ["DCASE 2022 Challenge Task 2 Dataset"], "no": ["DCASE 2022 Challenge Task 2 Dataset"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2206.08367": {"s": "ok", "title": "SHIFT: A Synthetic Driving Dataset for Continuous Multi-Task Domain Adaptation", "seen": ["Shift"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2206.10789": {"s": "ok", "title": "Scaling Autoregressive Models for Content-Rich Text-to-Image Generation", "seen": ["P2 (PartiPrompts)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2207.04672": {"s": "ok", "title": "No Language Left Behind: Scaling Human-Centered Machine Translation", "seen": ["FLORES-200", "SIB-200"], "no": ["SIB-200"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2210.03057": {"s": "ok", "title": "Language Models are Multilingual Chain-of-Thought Reasoners", "seen": ["MGSM (Multilingual Grade School Math)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2210.07316": {"s": "ok", "title": "MTEB: Massive Text Embedding Benchmark", "seen": ["MTEB - Massive Text Embedding Benchmark"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2210.08402": {"s": "ok", "title": "LAION-5B: An open large-scale dataset for training next generation image-text models", "seen": ["LAION-5B"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2210.09984": {"s": "ok", "title": "Making a MIRACL: Multilingual Information Retrieval Across a Continuum of Languages", "seen": ["MIRACL"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2211.02733": {"s": "ok", "title": "GLOBEM Dataset: Multi-Year Datasets for Longitudinal Human Behavior Modeling Generalization", "seen": ["GLOBEM"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2212.06817": {"s": "ok", "title": "RT-1: Robotics Transformer for Real-World Control at Scale", "seen": ["FractalData"], "no": ["FractalData"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2212.10560": {"s": "ok", "title": "Self-Instruct: Aligning Language Model with Self Generated Instructions", "seen": ["AlpacaEval"], "no": ["AlpacaEval"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2302.14030": {"s": "ok", "title": "Multimodal Speech Recognition for Language-Guided Embodied Agents", "seen": ["OVEN (Open-domain Visual Entity Recognition)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2303.11141": {"s": "ok", "title": "DocRED-FE: A Document-Level Fine-Grained Entity And Relation Extraction Dataset", "seen": ["UnAV-100"], "no": ["UnAV-100"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2303.11485": {"s": "ok", "title": "Trirefringence and the M5-brane", "seen": ["Deep Noise Suppression (DNS) Challenge 5 - ICASSP 2023"], "no": ["Deep Noise Suppression (DNS) Challenge 5 - ICASSP 2023"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2304.05538": {"s": "ok", "title": "Zoom is what you need: An empirical study of the power of zoom and spatial biases in image classification", "seen": ["ImageNet-Hard"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2304.07327": {"s": "ok", "title": "OpenAssistant Conversations -- Democratizing Large Language Model Alignment", "seen": ["AlpacaEval"], "no": ["AlpacaEval"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2304.08244": {"s": "ok", "title": "API-Bank: A Comprehensive Benchmark for Tool-Augmented LLMs", "seen": ["Api-bank"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2305.01210": {"s": "ok", "title": "Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Models for Code Generation", "seen": ["humanevalplus"], "no": ["humanevalplus"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2305.11355": {"s": "ok", "title": "MD3: The Multi-Dialect Dataset of Dialogues", "seen": ["english_dialects"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2305.15732": {"s": "ok", "title": "CLIP3Dstyler: Language Guided 3D Arbitrary Neural Style Transfer", "seen": ["RefMatte"], "no": ["RefMatte"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2306.03310": {"s": "ok", "title": "LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning", "seen": ["LIBERO-plus"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2306.03317": {"s": "ok", "title": "Robust Statistical Inference for Large-dimensional Matrix-valued Time Series via Iterative Huber Regression", "seen": ["LIBERO"], "no": ["LIBERO"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2306.05301": {"s": "ok", "title": "ToolAlpaca: Generalized Tool Learning for Language Models with 3000 Simulated Cases", "seen": ["ToolAlpaca"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2306.05685": {"s": "ok", "title": "Judging LLM-as-a-judge with MT-Bench and Chatbot Arena", "seen": ["MT-Bench", "Multi-Turn Benchmark"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2306.05836": {"s": "ok", "title": "Can Large Language Models Infer Causation from Correlation?", "seen": ["Corr2Cause"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2307.09705": {"s": "ok", "title": "CValues: Measuring the Values of Chinese Large Language Models from Safety to Responsibility", "seen": ["CValues"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2308.09126": {"s": "ok", "title": "EgoSchema: A Diagnostic Benchmark for Very Long-form Video Language Understanding", "seen": ["EgoSchema"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2308.12952": {"s": "ok", "title": "BridgeData V2: A Dataset for Robot Learning at Scale", "seen": ["Bridge", "BridgeDataV2"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2308.16884": {"s": "ok", "title": "The Belebele Benchmark: a Parallel Reading Comprehension Dataset in 122 Language Variants", "seen": ["Belebele"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2309.07445": {"s": "ok", "title": "SIB-200: A Simple, Inclusive, and Big Evaluation Dataset for Topic Classification in 200+ Languages and Dialects", "seen": ["SIB-200"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2310.11513": {"s": "ok", "title": "GenEval: An Object-Focused Framework for Evaluating Text-to-Image Alignment", "seen": ["GenEval"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2311.07919": {"s": "ok", "title": "Qwen-Audio: Advancing Universal Audio Understanding via Unified Large-Scale Audio-Language Models", "seen": ["LibriSpeechQA"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2311.16518": {"s": "ok", "title": "SeeSR: Towards Semantics-Aware Real-World Image Super-Resolution", "seen": ["FlareReal600"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2311.17982": {"s": "ok", "title": "VBench: Comprehensive Benchmark Suite for Video Generative Models", "seen": ["VBench"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2312.04350": {"s": "ok", "title": "CLadder: Assessing Causal Reasoning in Language Models", "seen": ["CLadder"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2401.01119": {"s": "ok", "title": "Utilizing Autoregressive Networks for Full Lifecycle Data Generation of Rolling Bearings for RUL Prediction", "seen": ["Spec-Bench: A Comprehensive Benchmark and Unified Evaluation Platform for Speculative Decoding"], "no": ["Spec-Bench: A Comprehensive Benchmark and Unified Evaluation Platform for Speculative Decoding"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2401.03065v1": {"s": "ok", "title": "CRUXEval: A Benchmark for Code Reasoning, Understanding and Execution", "seen": ["CRUXEval"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2401.06121": {"s": "ok", "title": "TOFU: A Task of Fictitious Unlearning for LLMs", "seen": ["TOFU (Task of Fictitious Unlearning)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2402.04249": {"s": "ok", "title": "HarmBench: A Standardized Evaluation Framework for Automated Red Teaming and Robust Refusal", "seen": ["HarmBench"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2402.07116": {"s": "ok", "title": "A Benchmark for Multi-modal Foundation Models on Low-level Vision: from Single Images to Pairs", "seen": ["Q-Bench+"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2402.13571": {"s": "ok", "title": "Multilingual Coreference Resolution in Low-resource South Asian Languages", "seen": ["YODAS (subset #1)"], "no": ["YODAS (subset #1)"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2403.13455": {"s": "ok", "title": "FACT: Fast and Active Coordinate Initialization for Vision-based Drone Swarms", "seen": ["OakInk2"], "no": ["OakInk2"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2404.04475": {"s": "ok", "title": "Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators", "seen": ["AlpacaEval"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2405.01470": {"s": "ok", "title": "WildChat: 1M ChatGPT Interaction Logs in the Wild", "seen": ["WildChat"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2405.11985": {"s": "ok", "title": "MTVQA: Benchmarking Multilingual Text-Centric Visual Question Answering", "seen": ["mtvqa"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2406.04318": {"s": "ok", "title": "Adaptive Sampling of k-Space in Magnetic Resonance for Rapid Pathology Prediction", "seen": ["VideoPhy"], "no": ["VideoPhy"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2406.04485": {"s": "ok", "title": "GenAI Arena: An Open Evaluation Platform for Generative Models", "seen": ["GenAI-Bench (GenAI-Arena)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2406.09993": {"s": "ok", "title": "Modelling Wind Turbines via Actuator Lines in High-Order h/p Solvers", "seen": ["Real-Text"], "no": ["Real-Text"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2406.10794": {"s": "ok", "title": "Towards Understanding Jailbreak Attacks in LLMs: A Representation Space Analysis", "seen": ["starbench"], "no": ["starbench"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2406.11811": {"s": "ok", "title": "RepLiQA: A Question-Answering Dataset for Benchmarking LLMs on Unseen Reference Content", "seen": ["We-Math"], "no": ["We-Math"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2407.04673": {"s": "ok", "title": "Discovering Local Hidden-Variable Models for Arbitrary Multipartite Entangled States and Arbitrary Measurements", "seen": ["LogicVista"], "no": ["LogicVista"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2407.05282v2": {"s": "ok", "title": "UltraEdit: Instruction-based Fine-Grained Image Editing at Scale", "seen": ["UltraEdit"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2407.13690": {"s": "ok", "title": "DART-Math: Difficulty-Aware Rejection Tuning for Mathematical Problem-Solving", "seen": ["DART-Math-Hard"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2407.15711": {"s": "ok", "title": "AssistantBench: Can Web Agents Solve Realistic and Time-Consuming Tasks?", "seen": ["AssistantBench"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2407.15754": {"s": "ok", "title": "LongVideoBench: A Benchmark for Long-context Interleaved Video-Language Understanding", "seen": ["LongVideoBench"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2409.02038": {"s": "ok", "title": "BEAVER: An Enterprise Benchmark for Text-to-SQL", "seen": ["BEAVER"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2409.18961": {"s": "ok", "title": "ProMerge: Prompt and Merge for Unsupervised Instance Segmentation", "seen": ["mmsu"], "no": ["mmsu"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2409.22069": {"s": "dead", "at": "2026-12-31"},
+  "https://arxiv.org/abs/2410.01560": {"s": "ok", "title": "OpenMathInstruct-2: Accelerating AI for Math with Massive Open-Source Instruction Data", "seen": ["OpenMathInstruct-2"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2410.07095": {"s": "ok", "title": "MLE-bench: Evaluating Machine Learning Agents on Machine Learning Engineering", "seen": ["MLE-bench"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2410.10813": {"s": "ok", "title": "LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory", "seen": ["Longmemeval"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2410.15961": {"s": "ok", "title": "A Paradigm Shift in Mouza Map Vectorization: A Human-Machine Collaboration Approach", "seen": ["BOOM"], "no": ["BOOM"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2410.19168": {"s": "ok", "title": "MMAU: A Massive Multi-Task Audio Understanding and Reasoning Benchmark", "seen": ["mmau"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2411.00839": {"s": "ok", "title": "CausAdv: A Causal-based Framework for Detecting Adversarial Examples", "seen": ["DynaMath"], "no": ["DynaMath"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2411.03628": {"s": "ok", "title": "StreamingBench: Assessing the Gap for MLLMs to Achieve Streaming Video Understanding", "seen": ["StreamingBench"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2411.10161": {"s": "ok", "title": "SEAGULL: No-reference Image Quality Assessment for Regions of Interest via Vision-Language Instruction Tuning", "seen": ["SEAGULL-100w"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2411.13503": {"s": "ok", "title": "VBench++: Comprehensive and Versatile Benchmark Suite for Video Generative Models", "seen": ["VBench"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2411.15114": {"s": "ok", "title": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts", "seen": ["RE-Bench"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2411.19103": {"s": "ok", "title": "VARCO-VISION: Expanding Frontiers in Korean Vision-Language Models", "seen": ["k-seed"], "no": ["k-seed"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2412.02210": {"s": "ok", "title": "CC-OCR: A Comprehensive and Challenging OCR Benchmark for Evaluating Large Multimodal Models in Literacy", "seen": ["CC-OCR"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2412.04368": {"s": "ok", "title": "Finer Behavioral Foundation Models via Auto-Regressive Features and Advantage Weighting", "seen": ["PhyGround"], "no": ["PhyGround"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2412.05467": {"s": "ok", "title": "The BrowserGym Ecosystem for Web Agent Research", "seen": ["BrowserGym"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2412.13877": {"s": "ok", "title": "RoboMIND: Benchmark on Multi-embodiment Intelligence Normative Data for Robot Manipulation", "seen": ["RoboMIND"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2501.00321": {"s": "ok", "title": "OCRBench v2: An Improved Benchmark for Evaluating Large Multimodal Models on Visual Text Localization and Reasoning", "seen": ["OCRBench-v2"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2501.01028": {"s": "ok", "title": "KaLM-Embedding: Superior Training Data Brings A Stronger Embedding Model", "seen": ["KaLM-embedding-pretrain-data"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2503.07499": {"s": "ok", "title": "AthletePose3D: A Benchmark Dataset for 3D Human Pose Estimation and Kinematic Validation in Athletic Movements", "seen": ["AthletePose3D"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2503.21755": {"s": "ok", "title": "VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness", "seen": ["VBench"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2503.23730": {"s": "ok", "title": "KOFFVQA: An Objectively Evaluated Free-form VQA Benchmark for Large Vision-Language Models in the Korean Language", "seen": ["KOFFVQA"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2504.02605": {"s": "ok", "title": "Multi-SWE-bench: A Multilingual Benchmark for Issue Resolving", "seen": ["Multi-SWE-bench"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2506.00956": {"s": "ok", "title": "Continual-MEGA: A Large-scale Benchmark for Generalizable Continual Anomaly Detection", "seen": ["Standard & Extensive Continual Learning Benchmark"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2506.10286": {"s": "ok", "title": "HalLoc: Token-level Localization of Hallucinations for Vision Language Models", "seen": ["HalLoc"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2506.13465": {"s": "ok", "title": "SA-LUT: Spatial Adaptive 4D Look-Up Table for Photorealistic Style Transfer", "seen": ["PST50"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2506.18088": {"s": "ok", "title": "RoboTwin 2.0: A Scalable Data Generator and Benchmark with Strong Domain Randomization for Robust Bimanual Robotic Manipulation", "seen": ["RoboTwin 2.0"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2510.13626": {"s": "ok", "title": "LIBERO-Plus: In-depth Robustness Analysis of Vision-Language-Action Models", "seen": ["LIBERO-plus"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2510.21571": {"s": "ok", "title": "Scalable Vision-Language-Action Model Pretraining for Robotic Manipulation with Real-Life Human Activity Videos", "seen": ["VITRA-1M"], "no": ["VITRA-1M"], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2511.16651": {"s": "ok", "title": "InternData-A1: Pioneering High-Fidelity Synthetic Data for Pre-training Generalist Policy", "seen": ["InternData-A1"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2601.03782": {"s": "ok", "title": "PointWorld: Scaling 3D World Models for In-The-Wild Robotic Manipulation", "seen": ["PointWorld-DROID"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2601.11044": {"s": "ok", "title": "AgencyBench: Benchmarking the Frontiers of Autonomous Agents in 1M-Token Real-World Contexts", "seen": ["AgencyBench"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2602.10093v1": {"s": "ok", "title": "UniVTAC: A Unified Simulation Platform for Visuo-Tactile Manipulation Data Generation, Learning, and Benchmarking", "seen": ["UniVtac"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/abs/2604.04911v2": {"s": "ok", "title": "SpatialEdit: Benchmarking Fine-Grained Image Spatial Editing", "seen": ["SpatialEdit"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/html/2004.10447v1": {"s": "ok", "title": "Learning an Adaptive Model for Extreme Low-light Raw Image Processing", "seen": ["Campus Image Dataset"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/html/2308.16876v2": {"s": "ok", "title": "SportsSloMo: A New Benchmark and Baselines for Human-centric Video Frame Interpolation", "seen": ["SportsSloMo"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/html/2310.00835v3": {"s": "ok", "title": "TRAM: Benchmarking Temporal Reasoning for Large Language Models", "seen": ["TRAM"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/html/2410.07864v2": {"s": "ok", "title": "RDT-1B: a Diffusion Foundation Model for Bimanual Manipulation", "seen": ["RDT-ft-data"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/html/2505.17862v1": {"s": "ok", "title": "Daily-Omni: Towards Audio-Visual Reasoning with Temporal Alignment across Modalities", "seen": ["Daily-Omni"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/html/2506.01937v2": {"s": "ok", "title": "RewardBench 2: Advancing Reward Model Evaluation", "seen": ["RewardBench 2"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/1511.02919v1": {"s": "ok", "title": "Massive Online Crowdsourced Study of Subjective and Objective Picture Quality", "seen": ["CLIVE"], "no": ["CLIVE"], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/1611.09268.pdf": {"s": "ok", "title": "MS MARCO: A Human Generated MAchine Reading COmprehension Dataset", "seen": ["MS MARCO (Microsoft Machine Reading Comprehension Dataset)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/1705.04146": {"s": "ok", "title": "Program Induction by Rationale Generation : Learning to Solve and Explain Algebraic Word Problems", "seen": ["AQUA-RAT"], "no": ["AQUA-RAT"], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/1711.08674": {"s": "ok", "title": "Magnetic and Electronic Properties of Spin-Orbit Coupled Dirac Electrons on a $(001)$ Thin Film of Double Perovskite Sr$_2$FeMoO$_6$", "seen": ["AVA (Aesthetic Visual Analysis)"], "no": ["AVA (Aesthetic Visual Analysis)"], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/1905.04757v2.pdf": {"s": "ok", "title": "NTU RGB+D 120: A Large-Scale Benchmark for 3D Human Activity Understanding", "seen": ["NTU RGB+D 120"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/1906.05474v2.pdf": {"s": "ok", "title": "Transfer Learning in Biomedical Natural Language Processing: An Evaluation of BERT and ELMo on Ten Benchmarking Datasets", "seen": ["ChemProt"], "no": ["ChemProt"], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/1911.06878.pdf": {"s": "ok", "title": "Adaptive Multi-scale Detection of Acoustic Events", "seen": ["DCASE 2016"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/1912.03098": {"s": "ok", "title": "Connecting Vision and Language with Localized Narratives", "seen": ["Localized Narratives"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/1912.09746": {"s": "ok", "title": "Uniform error estimates for nonequispaced fast Fourier transforms", "seen": ["ImageNet-R - ImageNet-Rendition"], "no": ["ImageNet-R - ImageNet-Rendition"], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/2103.03874.pdf": {"s": "ok", "title": "Measuring Mathematical Problem Solving With the MATH Dataset", "seen": ["MATH"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/2105.09680": {"s": "ok", "title": "KLUE: Korean Language Understanding Evaluation", "seen": ["KLUE"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/2111.02374": {"s": "ok", "title": "Can I use this publicly available dataset to build commercial AI software? -- A Case Study on Publicly Available Image Datasets", "seen": ["CIFAR-10"], "no": ["CIFAR-10"], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/2304.06364.pdf": {"s": "ok", "title": "AGIEval: A Human-Centric Benchmark for Evaluating Foundation Models", "seen": ["AGI-Eval"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/2311.10775": {"s": "ok", "title": "ToolTalk: Evaluating Tool-Usage in a Conversational Setting", "seen": ["ToolTalk"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/2401.13178": {"s": "ok", "title": "AgentBoard: An Analytical Evaluation Board of Multi-turn LLM Agents", "seen": ["AgentBoard"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/2405.05941": {"s": "ok", "title": "Evaluating Real-World Robot Manipulation Policies in Simulation", "seen": ["SimplerEnv-Google Robot (Evaluating Real-World Robot Manipulation Policies"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/2407.09919": {"s": "ok", "title": "Arbitrary-Scale Video Super-Resolution with Structural and Textural Priors", "seen": ["WildChat"], "no": ["WildChat"], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/2407.15711": {"s": "ok", "title": "AssistantBench: Can Web Agents Solve Realistic and Time-Consuming Tasks?", "seen": ["AssistantBench"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/2409.16215": {"s": "ok", "title": "Tiny Robotics Dataset and Benchmark for Continual Object Detection", "seen": ["TiROD (Tiny Robotics Object Detection)"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/2502.02737": {"s": "ok", "title": "SmolLM2: When Smol Goes Big -- Data-Centric Training of a Small Language Model", "seen": ["smollm-corpus"], "no": [], "at": "2026-12-31"},
+  "https://arxiv.org/pdf/2512.13998": {"s": "ok", "title": "Memo2496: Expert-Annotated Dataset and Dual-view Adaptive Framework for Music Emotion Recognition", "seen": ["Memo2496"], "no": [], "at": "2026-12-31"},
+  "https://babel.is.tue.mpg.de/": {"s": "ok", "at": "2026-12-31"},
+  "https://babel.is.tue.mpg.de/license.html": {"s": "ok", "at": "2026-12-31"},
+  "https://biocreative.bioinformatics.udel.edu/news/corpora/chemprot-corpus-biocreative-vi/": {"s": "unknown", "at": "2026-12-31"},
+  "https://bryanplummer.com/Flickr30kEntities/": {"s": "ok", "at": "2026-12-31"},
+  "https://camelyon16.grand-challenge.org/": {"s": "ok", "at": "2026-12-31"},
+  "https://cdla.dev/sharing-1-0/": {"s": "ok", "at": "2026-12-31"},
+  "https://cocodataset.org/#termsofuse": {"s": "ok", "at": "2026-12-31"},
+  "https://commoncrawl.org/about": {"s": "ok", "at": "2026-12-31"},
+  "https://commoncrawl.org/privacy-policy": {"s": "ok", "at": "2026-12-31"},
+  "https://commoncrawl.org/terms-of-use": {"s": "ok", "at": "2026-12-31"},
+  "https://commonvoice.mozilla.org/en/about": {"s": "ok", "at": "2026-12-31"},
+  "https://creativecommons.org/licenses/by-sa/3.0/": {"s": "ok", "at": "2026-12-31"},
+  "https://creativecommons.org/licenses/by/4.0/legalcode": {"s": "ok", "at": "2026-12-31"},
+  "https://crfm.stanford.edu/2023/03/13/alpaca.html": {"s": "ok", "at": "2026-12-31"},
+  "https://cs.stanford.edu/people/dorarad/gqa/": {"s": "ok", "at": "2026-12-31"},
+  "https://cs.stanford.edu/people/jcjohns/clevr/": {"s": "ok", "at": "2026-12-31"},
+  "https://cvg.cit.tum.de/data/datasets/rgbd-dataset": {"s": "ok", "at": "2026-12-31"},
+  "https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/darus-2204": {"s": "ok", "at": "2026-12-31"},
+  "https://data.vision.ee.ethz.ch/cvl/DIV2K/": {"s": "ok", "at": "2026-12-31"},
+  "https://datashare.ed.ac.uk/handle/10283/3443": {"s": "ok", "at": "2026-12-31"},
+  "https://dcase.community/challenge2020/task-acoustic-scene-classification": {"s": "ok", "at": "2026-12-31"},
+  "https://dcase.community/challenge2022/task-low-complexity-acoustic-scene-classification": {"s": "ok", "at": "2026-12-31"},
+  "https://dcase.community/challenge2022/task-unsupervised-anomalous-sound-detection": {"s": "dead", "at": "2026-12-31"},
+  "https://dcase.community/challenge2024/index": {"s": "ok", "at": "2026-12-31"},
+  "https://dcase.community/challenge2024/task-acoustic-based-traffic-monitoring": {"s": "ok", "at": "2026-12-31"},
+  "https://developer.qualcomm.com/software/ai-datasets/something-something": {"s": "ok", "at": "2026-12-31"},
+  "https://dex-ycb.github.io/": {"s": "ok", "at": "2026-12-31"},
+  "https://diagneuro.pl/": {"s": "unknown", "at": "2026-12-31"},
+  "https://doi.org/10.5281/zenodo.10700792": {"s": "ok", "at": "2026-12-31"},
+  "https://dpel.aswf.io/asc-stem2/": {"s": "ok", "at": "2026-12-31"},
+  "https://droid-dataset.github.io/": {"s": "ok", "at": "2026-12-31"},
+  "https://ece.uwaterloo.ca/~k29ma/exploration/": {"s": "dead", "at": "2026-12-31"},
+  "https://egoschema.github.io/": {"s": "ok", "at": "2026-12-31"},
+  "https://emergentmind.com/papers/2307.03980": {"s": "ok", "at": "2026-12-31"},
+  "https://en.wikipedia.org/wiki/ImageNet": {"s": "ok", "at": "2026-12-31"},
+  "https://en.wikipedia.org/wiki/List_of_datasets_in_computer_vision_and_image_processing": {"s": "ok", "at": "2026-12-31"},
+  "https://epic-kitchens.github.io/2020-100": {"s": "ok", "at": "2026-12-31"},
+  "https://facebookresearch.github.io/fairchem/omat24/": {"s": "ok", "at": "2026-12-31"},
+  "https://figshare.com/articles/dataset/Memo2496/25827034": {"s": "ok", "at": "2026-12-31"},
+  "https://flagopen.github.io/RoboCOIN/": {"s": "ok", "at": "2026-12-31"},
+  "https://fpv-iplab.github.io/ENIGMA-51/": {"s": "ok", "at": "2026-12-31"},
+  "https://fpv.ifi.uzh.ch/": {"s": "unknown", "at": "2026-12-31"},
+  "https://fpv.ifi.uzh.ch/datasets/": {"s": "unknown", "at": "2026-12-31"},
+  "https://github.com/505030475/ExtremeLowLight": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/AlibabaResearch/DAMO-ConvAI/blob/main/api-bank/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/EricGuo5513/HumanML3D": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/EternityYW/TRAM-Benchmark/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Farama-Foundation/Gymnasium/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Farama-Foundation/Minigrid": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Farama-Foundation/Minigrid/blob/master/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/FudanSELab/ClassEval/blob/master/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/GAIR-NLP/AgencyBench": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Guaranteer/VidSTG-Dataset": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/HITsz-TMG/KaLM-Embedding": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/HamedBabaei/LLMs4OL/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/HamedBabaei/LLMs4OL/blob/main/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/JizhiziLi/AIM": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/JizhiziLi/GFM": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/JizhiziLi/P3M": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/JizhiziLi/animal-matting": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/LAION-AI/Open-Assistant/blob/main/data/datasets/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Leukas/EXECUTE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Leukas/EXECUTE/blob/main/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Lifelong-Robot-Learning/LIBERO": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/METR/RE-Bench": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/MMMU-Benchmark/MMMU": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/NU-World-Model-Embodied-AI/PhyGround/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/NVIDIA/RULER": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/NVIDIA/RULER/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/NVlabs/sionna/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Open-Catalyst-Project/ocp/blob/master/DATASET.md": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/PolyAI-LDN/task-specific-datasets/blob/master/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/RasaHQ/STAR/blob/main/LICENSE": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/RenYang-home/LDV_dataset?tab=readme-ov-file": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/SWE-Gym/SWE-Gym/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Sakshi113/MMAU/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/ServiceNow/BrowserGym": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/ServiceNow/BrowserGym#ecosystem": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/ServiceNow/BrowserGym/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/ServiceNow/WorkArena": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/StonyBrookNLP/musique": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/THUDM/AgentBench/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/TIGER-AI-Lab/GenAI-Bench": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/TheAgentCompany/TheAgentCompany/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/UKGovernmentBEIS/inspect_evals/issues/193": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/UKPLab/beir/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Vchitect/VBench": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Vchitect/VBench/blob/master/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/X-PLUG/CValues": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Yijia-Xiao/LogicVista": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/Yijia-Xiao/LogicVista/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/YunseokJANG/tgif-qa": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/allenai/WildBench/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/allenai/multimodalqa": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/allenai/qasc": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/alumae/torch-xvectors-wav": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/arkilpatel/SVAMP": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/askforalfred/alfred": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/askforalfred/alfred/blob/master/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/basveeling/pcam": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/calvinyeungck/AthletePose3D": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/cambridgeltl/xcopa": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/cambridgeltl/xcopa/blob/master/LICENSE": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/castorini/mr.tydi": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/castorini/mr.tydi/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/causal-NLP/corr2cause/blob/main/LICENSE": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/causalNLP/cladder/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/centerforaisafety/HarmBench/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/chaochun/nlu-asdiv-dataset": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/chenzhuo1011/libri_css": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/chenzhuo1011/libri_css/blob/master/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/chho33/LAMOL/blob/master/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/chunsanHong/MemBench_code": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/chunsanHong/MemBench_code/blob/main/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/citiususc/blinkg/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/citiususc/blinkg/blob/main/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/cszn/DnCNN/tree/master/testsets/classic5": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/cvdfoundation/google-landmark": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/cvdfoundation/google-landmark/blob/master/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/deepmind/AQuA/blob/master/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/deepmind/dm_control": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/deepmind/dm_control/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/djghosh13/geneval": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/doc-doc/NExT-QA": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/embeddings-benchmark/mteb/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/embeddings-benchmark/mteb/discussions/459": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/evalplus/evalplus": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/evalplus/evalplus/blob/master/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/facebookresearch/EasyComDataset": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/facebookresearch/EasyComDataset/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/facebookresearch/MLQA": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/facebookresearch/XNLI": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/facebookresearch/belebele": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/facebookresearch/flores/blob/main/flores101/README.md": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/facebookresearch/flores/tree/main/flores200": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/g-jing/phy-world-bench": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/g-jing/phy-world-bench/blob/main/LICENSE": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/github/CodeSearchNet": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/github/CodeSearchNet/blob/master/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/giuspillo/M3L_10M_20M/blob/main/LICENSE.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/giuspillo/M3L_10M_20M/blob/main/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/google-deepmind/AQuA": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/google-research-datasets/Video-Timeline-Tags-ViTT": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/google-research-datasets/Video-Timeline-Tags-ViTT/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/google-research-datasets/boolean-questions": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/google-research-datasets/cvss": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/google-research-datasets/cvss/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/google-research/google-research/tree/master/goemotions": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/google-research/google-research/tree/master/mbpp": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/google-research/parti/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/google-research/sound-separation/blob/master/datasets/fuss/FUSS_license_doc/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/google-research/url-nlp/blob/main/mgsm/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/google-research/url-nlp/tree/main/mgsm": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/h4nwei/SPAQ": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/hannandarryl/ManyModalQA/blob/master/LICENSE": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/harbor-framework/terminal-bench-1": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/hemingkx/Spec-Bench": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/hendrycks/imagenet-r#imagenet-r": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/hendrycks/imagenet-r/blob/master/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/hendrycks/math": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/hendrycks/math/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/hkust-nlp/AgentBoard#data-overview": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/hkust-nlp/AgentBoard#license": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/hlt-mt/Speech-MASSIVE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/iVishalr/cifar10-pytorch": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/informagi/conversational-entity-linking-2022/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/informagi/conversational-entity-linking-2022/tree/main": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/jasongief/ov-avel": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/jayleicn/moment_detr/tree/main/data": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/jizhiziLi/rim": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/jizhiziLi/rim/blob/main/LICENSE": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/jonatane/CommonsenseQA": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/liu00222/Open-Prompt-Injection/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/liu00222/Open-Prompt-Injection/blob/main/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/locuslab/tofu/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/lupantech/InterGPS": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/m-bain/webvid": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/materialyzeai/megnet/blob/master/LICENSE.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/materialyzeai/megnet/blob/master/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/mees/calvin/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/microsoft/CodeXGLUE/tree/main/Text-Code/NL-code-search-WebQuery": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/microsoft/DNS-Challenge": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/microsoft/DNS-Challenge/blob/master/README-DNS3.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/microsoft/DNS-Challenge/tree/interspeech2020/master": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/microsoft/ToolTalk#details": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/microsoft/ToolTalk/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/mpschrader/gym-sokoban": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/mpschrader/gym-sokoban/blob/master/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/multi-swe-bench/multi-swe-bench": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/numenta/NAB": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/numenta/NAB/blob/master/LICENSE": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/numenta/NAB/blob/master/LICENSE.txt": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/numenta/NAB/blob/master/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/numenta/NAB/blob/master/data/realKnownCause/nyc_taxi.csv": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/nyu-dl/dl4ir-searchQA": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/oakink/OakInk2": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/oeg-upm/cq4oe-benchmark/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/oeg-upm/cq4oe-benchmark/blob/main/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/openai/mle-bench": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/openai/mle-bench/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/paul-rottger/xstest/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/peterbaile/beaver-may-2025": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/princeton-nlp/HELMET/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/princeton-nlp/HELMET/blob/main/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/project-miracl/miracl": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/renjie3/MemAttn/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/renjie3/MemAttn/blob/main/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/robotwin-platform/RoboTwin": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/ruixiangcui/AGIEval#introduction": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/ruixiangcui/AGIEval#tasks-and-data": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/safety-research/believe-it-or-not": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/safety-research/believe-it-or-not/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/salesforce/GIFT-Eval": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/simpler-env/SimplerEnv/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/skan0779/korean-guardrail-dataset": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/skan0779/korean-guardrail-dataset/blob/main/LICENSE": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/skan0779/korean-guardrail-dataset/blob/main/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/tangqiaoyu/ToolAlpaca": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/taolei87/askubuntu": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/tatsu-lab/alpaca_eval": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/tatsu-lab/stanford_alpaca": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/togethercomputer/RedPajama-Data": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/tzhhhh123/HC-STVG": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/usail-hkust/HRBench/#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/usail-hkust/HRBench/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/web-arena-x/visualwebarena/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/xingchenzhang/MEFB": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/xlang-ai/OSWorld/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/xuebinqin/DIS/blob/main/LICENSE": {"s": "dead", "at": "2026-12-31"},
+  "https://github.com/yizhongw/self-instruct": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/ykdai/Flare7K": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/zalandoresearch/fashion-mnist#fashion-mnist": {"s": "ok", "at": "2026-12-31"},
+  "https://github.com/zalandoresearch/fashion-mnist/blob/master/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://gitlab.com/ontologylearning/axiomidentification": {"s": "ok", "at": "2026-12-31"},
+  "https://google.github.io/aistplusplus_dataset/": {"s": "ok", "at": "2026-12-31"},
+  "https://google.github.io/localized-narratives/": {"s": "ok", "at": "2026-12-31"},
+  "https://gradient.ai/article/from-imagenet-to-image-classification": {"s": "unknown", "at": "2026-12-31"},
+  "https://groups.csail.mit.edu/vision/datasets/ADE20K/": {"s": "ok", "at": "2026-12-31"},
+  "https://groups.google.com/a/fluent.ai/g/fluent-speech-commands": {"s": "ok", "at": "2026-12-31"},
+  "https://gymnasium.farama.org/environments/toy_text/frozen_lake/": {"s": "ok", "at": "2026-12-31"},
+  "https://hover-nlp.github.io/": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/blog/smollm": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Ahren09/ToolAlpaca": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/AssistantBench/AssistantBench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/BTX24/turkish-privacy-pii-ner": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/BTX24/turkish-privacy-pii-ner#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Bayanat-Labs/arabic-pii-eval": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Bayanat-Labs/arabic-pii-eval#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/BleachNick/UltraEdit": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/BleachNick/UltraEdit#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/BoJack/MMAR": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/ByteDance-Seed/Multi-SWE-bench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/ByteDance/MTVQA": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/DKYoon/SlimPajama-6B": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Datadog/BOOM": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Davlan/sib200": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/DreamMr/HR-Bench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/DuckerMaster/Thai-PII-Synthetic": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/DuckerMaster/Thai-PII-Synthetic#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/DynaMath/DynaMath_Sample": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/EasonXiao-888/SpatialEdit-500K": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/EasonXiao-888/SpatialEdit-500K#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/EleutherAI/hendrycks_math/blob/main/README.md": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/EmbodiedBench/EB-ALFRED": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/EmbodiedBench/EB-Nav_trajectory_dataset": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/FAIR-Chem/OMat24": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/FanqingM/MMK12": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/GAIR/AgencyBench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/HIT-TMG/KaLM-embedding-pretrain-data": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Hritikbansal/VideoPhy": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/HuggingFaceH4/hh-rlhf": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/HuggingFaceM4/LocalizedNarratives": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/HuggingFaceTB/smollm-corpus": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/InternRobotics/InternData-A1": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/KaLM-Embedding/KaLM-embedding-finetuning-data": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/MMMU/MMMU_Pro": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/MathArena/aime_2026": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/NCSOFT/K-SEED": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/NJU-LINK/OmniVideoBench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Navyandsu/Verilog_VL#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Nellyw888/RTL-Coder_small": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Nellyw888/RTL-Coder_small#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/OpenAssistant/oasst1": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/PolyAI/banking77": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/PolyAI/minds14": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Powpowpow23/ru-pii-ner-data": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Powpowpow23/ru-pii-ner-data#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Pranshurs/ylemis-india-pii-benchmark": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/SWE-bench/SWE-bench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Salesforce/GiftEval": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/ServiceNow/ui-vision": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Sylvest/LIBERO-plus": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Sylvest/LIBERO-plus/discussions/3": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Sylvest/libero_plus_rlds/blob/main/LICENSE": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/TIGER-Lab/GenAI-Bench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/TIGER-Lab/ViRL39K": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/TIGER-Lab/ViRL39K#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/TalTechNLP/voxlingua107": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/TianxingChen/RoboTwin2.0": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/VITRA-VLA/VITRA-1M": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Vchitect/VBench_sampled_video": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/VedantPadwal/clean-visual-webarena-classifieds": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/We-Math/We-Math": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/WillHeld/top_v2": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/XiaoZhang98/OntoURL#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/Zevin2023/SEAGULL-100w": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/agentica-org/DeepScaleR-Preview-Dataset#data": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/ai4ce/SeeDo": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/ai4privacy/pii-masking-openpii-1.5m": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/allenai/Dolci-Think-SFT-32B": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/allenai/Dolci-Think-SFT-32B#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/allenai/WildChat": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/allenai/c4": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/allenai/qasc": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/allenai/reward-bench-2": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/autogluon/fev_datasets": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/beaverbench/beaver-sql-queries": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/byml/UniVTAC": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/causal-nlp/corr2cause": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/cerebras/SlimPajama-627B": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/cruxeval-org/cruxeval": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/cruxeval-org/cruxeval#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/ddwang2000/MMSU": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/djghosh13/GenEval": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/drt/kqa_pro#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/eriktks/conll2003": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/espnet/yodas": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/eugenesiow/BSD100": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/eugenesiow/Div2k": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/evalplus/humanevalplus": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/facebook/belebele": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/facebook/flores": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/fraisdufour/templates-verbs": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/google/xtreme_s": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/gorkem371/pii-intent-detection-multilingual": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/gretelai/gretel-pii-masking-en-v1": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/gretelai/gretel-pii-masking-en-v1#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/gretelai/synthetic_pii_finance_multilingual": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/gretelai/synthetic_pii_finance_multilingual#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/gsarti/clean_mc4_it": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/hivetrace/pii-bench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/hivetrace/pii-bench#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/hkust-nlp/LeetCode-O": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/hkust-nlp/LeetCode-O#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/hkust-nlp/dart-math-hard": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/inclusionAI/AudioMCQ": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/internlm/STAR-Bench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/klue/klue": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/lerobot/droid": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/liarliar/Daily-Omni": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/likaixin/ScreenSpot-Pro": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/lmms-lab/OCRBench-v2": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/longvideobench/LongVideoBench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/m-bain/EgoSchema": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/mabahboh/sitr-arabic-pii": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/mabahboh/sitr-arabic-pii#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/madrylab/gsm8k-platinum": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/madrylab/gsm8k-platinum#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/maum-ai/KOFFVQA_Data": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/miracl/miracl": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/mixed-modality-search/MixBench2026": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/mixed-modality-search/MixBench2026#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/mjuicem/StreamingBench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/multimodalart/vintage-ads": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/multimodalart/vintage-ads/tree/main": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nateraw/parti-prompts": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/neondijital/neonredact-tr": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/neondijital/neonredact-tr#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nlile/mbpp": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-PII": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-PII#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-Personas-Brazil": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-Personas-Brazil#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-Personas-India": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-Personas-India#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-Personas-Japan#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-Personas-Singapore": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-Personas-Singapore#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-Personas-USA": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/Nemotron-Personas-USA#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/OCR-Synthetic-Multilingual-v1": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/OpenMathInstruct-2": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/PhysicalAI-Robotics-GR00T-X-Embodiment-Sim": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/PhysicalAI-SimReady-Warehouse-01": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nvidia/PointWorld-DROID": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/nyu-visionx/CV-Bench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/openai/gsm8k": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/openslr/librispeech_asr": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/philschmid/mt-bench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/pyp1/LibriSpeechQA": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/pyp1/OVEN": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/rail-berkeley/BridgeData_V2": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/robotics-diffusion-transformer/rdt-ft-data": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/roneneldan/TinyStories": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/roneneldan/TinyStories#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/stanford-oval/ccnews": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/tabtoyou/KRETA": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/taesiri/imagenet-hard": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/tatsu-lab/alpaca": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/tatsu-lab/alpaca_eval": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/tau/commonsense_qa": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/theforecastingcompany/GiftEvalPretrain": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/ulab-ai/Time-Bench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/uoft-cs/cifar10": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/uunicee/HalLoc": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/vkenbeek/verilog-wavedrom#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/web_qa": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/wolframko/russian-pii-66k": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/wolframko/russian-pii-66k/viewer": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/wulipc/CC-OCR": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/x-humanoid-robomind/RoboMIND": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/yiqun/referit": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/ylacombe/english_dialects": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/yusuf-said/turkish-privacy-filter-dataset": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/yusuf-said/turkish-privacy-filter-dataset#readme": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/zdafeng/FlareReal600": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/zrgong/PST50": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/datasets/zwhe99/commonsense_170k": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/licenses/allenai-impact-low-risk/1.0": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/lmsys/vicuna-7b-v1.5": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/meta-llama/Llama-3.1-405B-Instruct": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb": {"s": "dead", "at": "2026-12-31"},
+  "https://huggingface.co/spaces/lmsys/mt-bench": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/stanford-oval/llama-7b-wikiwebquestions-qald7": {"s": "ok", "at": "2026-12-31"},
+  "https://huggingface.co/tencent/KaLM-Embedding-Gemma3-12B-2511/blob/main/LICENSE.txt": {"s": "ok", "at": "2026-12-31"},
+  "https://hyper.ai/datasets/14088007621184": {"s": "ok", "at": "2026-12-31"},
+  "https://hyper.ai/datasets/2918200": {"s": "ok", "at": "2026-12-31"},
+  "https://ieee-dataport.org/open-access/crawdad-rutgersnoise": {"s": "ok", "at": "2026-12-31"},
+  "https://ieee-dataport.org/open-access/mobile-communication-system-measurements-and-satellite-images": {"s": "ok", "at": "2026-12-31"},
+  "https://ieeexplore.ieee.org/document/10681073": {"s": "unknown", "at": "2026-12-31"},
+  "https://ieeexplore.ieee.org/document/6247954": {"s": "unknown", "at": "2026-12-31"},
+  "https://ieeexplore.ieee.org/document/6247954/": {"s": "unknown", "at": "2026-12-31"},
+  "https://ieeexplore.ieee.org/document/7178964": {"s": "unknown", "at": "2026-12-31"},
+  "https://ieeexplore.ieee.org/document/7532345": {"s": "unknown", "at": "2026-12-31"},
+  "https://ieeexplore.ieee.org/document/7953152": {"s": "unknown", "at": "2026-12-31"},
+  "https://ieeexplore.ieee.org/document/8237796": {"s": "unknown", "at": "2026-12-31"},
+  "https://ieeexplore.ieee.org/document/8707111": {"s": "unknown", "at": "2026-12-31"},
+  "https://ieeexplore.ieee.org/document/8743252/": {"s": "unknown", "at": "2026-12-31"},
+  "https://ieeexplore.ieee.org/document/9120205": {"s": "unknown", "at": "2026-12-31"},
+  "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=6385773": {"s": "unknown", "at": "2026-12-31"},
+  "https://innoetics.github.io/publications/somos-dataset/index.html": {"s": "ok", "at": "2026-12-31"},
+  "https://inventory.clarin.gr/corpus/1602": {"s": "ok", "at": "2026-12-31"},
+  "https://ivc.uwaterloo.ca/database/MEF.html": {"s": "ok", "at": "2026-12-31"},
+  "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0173392": {"s": "ok", "at": "2026-12-31"},
+  "https://laion.ai/blog/laion-5b/": {"s": "ok", "at": "2026-12-31"},
+  "https://laion.ai/blog/relaion-5b/": {"s": "ok", "at": "2026-12-31"},
+  "https://lifelong-robot-learning.github.io/LIBERO/": {"s": "ok", "at": "2026-12-31"},
+  "https://link.springer.com/article/10.1007/s10163-024-02103-3": {"s": "dead", "at": "2026-12-31"},
+  "https://link.springer.com/chapter/10.1007/978-3-031-41679-8_33": {"s": "ok", "at": "2026-12-31"},
+  "https://live.ece.utexas.edu/research/ChallengeDB/": {"s": "ok", "at": "2026-12-31"},
+  "https://live.ece.utexas.edu/research/quality/subjective.htm": {"s": "ok", "at": "2026-12-31"},
+  "https://lmsys.org/blog/2023-03-30-vicuna/": {"s": "ok", "at": "2026-12-31"},
+  "https://lmsys.org/terms/": {"s": "dead", "at": "2026-12-31"},
+  "https://localized-narratives.github.io/": {"s": "dead", "at": "2026-12-31"},
+  "https://locuslab.github.io/tofu/": {"s": "ok", "at": "2026-12-31"},
+  "https://longvideobench.github.io/": {"s": "ok", "at": "2026-12-31"},
+  "https://mafw-database.github.io/MAFW/": {"s": "ok", "at": "2026-12-31"},
+  "https://mafw-database.github.io/MAFW/academics/mafw-academics-final.pdf": {"s": "ok", "at": "2026-12-31"},
+  "https://microsoft.github.io/msmarco/": {"s": "ok", "at": "2026-12-31"},
+  "https://movienet.github.io/": {"s": "ok", "at": "2026-12-31"},
+  "https://mrqa.github.io/2019/shared.html": {"s": "ok", "at": "2026-12-31"},
+  "https://neu-vi.github.io/SportsSlomo/": {"s": "dead", "at": "2026-12-31"},
+  "https://ngp.is.tue.mpg.de/license": {"s": "unknown", "at": "2026-12-31"},
+  "https://nvlabs.github.io/sionna/": {"s": "ok", "at": "2026-12-31"},
+  "https://nyu-mll.github.io/multiNLI/": {"s": "dead", "at": "2026-12-31"},
+  "https://oakink.github.io/OakInk2/": {"s": "dead", "at": "2026-12-31"},
+  "https://objectnet.dev/": {"s": "ok", "at": "2026-12-31"},
+  "https://objectnet.dev/download.html": {"s": "ok", "at": "2026-12-31"},
+  "https://objectnet.dev/downloads/objectnet-1.0.zip": {"s": "ok", "at": "2026-12-31"},
+  "https://open-vision-language.github.io/oven/": {"s": "ok", "at": "2026-12-31"},
+  "https://openaccess.thecvf.com/content/CVPR2021/papers/Xiao_NExT-QA_Next_Phase_of_Video_Question_Answering_CVPR_2021_paper.pdf": {"s": "unknown", "at": "2026-12-31"},
+  "https://openaccess.thecvf.com/content_CVPR_2020/html/Fang_Perceptual_Quality_Assessment_of_Smartphone_Photography_CVPR_2020_paper.html": {"s": "unknown", "at": "2026-12-31"},
+  "https://openaccess.thecvf.com/content_cvpr_2015/papers/Heilbron_ActivityNet_A_Large-Scale_2015_CVPR_paper.pdf": {"s": "unknown", "at": "2026-12-31"},
+  "https://openai.com/policies/terms-of-use": {"s": "ok", "at": "2026-12-31"},
+  "https://openai.com/policies/terms-of-use/": {"s": "ok", "at": "2026-12-31"},
+  "https://opendatacommons.org/licenses/by/1.0/": {"s": "ok", "at": "2026-12-31"},
+  "https://opendatalab.com/7-Scenes": {"s": "ok", "at": "2026-12-31"},
+  "https://opendatalab.com/OpenDataLab/VoiceBank-SLR": {"s": "ok", "at": "2026-12-31"},
+  "https://opendatalab.com/datasets/2918200": {"s": "ok", "at": "2026-12-31"},
+  "https://opendatalab.org.cn/dataset/API-Bank": {"s": "ok", "at": "2026-12-31"},
+  "https://openslr.org/136/": {"s": "ok", "at": "2026-12-31"},
+  "https://optipng.sourceforge.net/pngtech/corp.html": {"s": "dead", "at": "2026-12-31"},
+  "https://parti.research.google/": {"s": "ok", "at": "2026-12-31"},
+  "https://pastifra.github.io/TiROD/": {"s": "ok", "at": "2026-12-31"},
+  "https://people.ict.usc.edu/~gordon/copa.html": {"s": "dead", "at": "2026-12-31"},
+  "https://phygenbench123.github.io/": {"s": "ok", "at": "2026-12-31"},
+  "https://physics-iq.github.io/": {"s": "ok", "at": "2026-12-31"},
+  "https://physionet.org/content/bidsleep-dataset/1.0.0/": {"s": "ok", "at": "2026-12-31"},
+  "https://physionet.org/content/globem": {"s": "ok", "at": "2026-12-31"},
+  "https://physionet.org/content/mc-med/1.0.0/": {"s": "ok", "at": "2026-12-31"},
+  "https://physionet.org/content/sleep-accel/1.0.0/": {"s": "ok", "at": "2026-12-31"},
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC6930135/": {"s": "ok", "at": "2026-12-31"},
+  "https://projects.asl.ethz.ch/datasets/doku.php?id=kmavvisualinertialdatasets": {"s": "ok", "at": "2026-12-31"},
+  "https://pubmed.ncbi.nlm.nih.gov/40971274/": {"s": "unknown", "at": "2026-12-31"},
+  "https://rail-berkeley.github.io/bridgedata/": {"s": "ok", "at": "2026-12-31"},
+  "https://rajpurkar.github.io/SQuAD-explorer/": {"s": "ok", "at": "2026-12-31"},
+  "https://recsys.westlake.edu.cn/": {"s": "ok", "at": "2026-12-31"},
+  "https://rose1.ntu.edu.sg/dataset/actionRecognition/": {"s": "ok", "at": "2026-12-31"},
+  "https://rpg.ifi.uzh.ch/docs/RAL19_Delmerico.pdf": {"s": "unknown", "at": "2026-12-31"},
+  "https://signal.stackexchange.com/questions/1000/where-to-get-the-kodak-photocd-raw-image-dataset": {"s": "unknown", "at": "2026-12-31"},
+  "https://sigsep.github.io/datasets/musdb.html#musdb18-compressed-stems": {"s": "ok", "at": "2026-12-31"},
+  "https://sites.google.com/view/bridgedata": {"s": "ok", "at": "2026-12-31"},
+  "https://sleepdata.org/datasets/mesa": {"s": "ok", "at": "2026-12-31"},
+  "https://sound.media.mit.edu/resources/KEMAR.html": {"s": "ok", "at": "2026-12-31"},
+  "https://stackexchange.com/legal/terms-of-service": {"s": "ok", "at": "2026-12-31"},
+  "https://stanfordnlp.github.io/coqa/": {"s": "ok", "at": "2026-12-31"},
+  "https://tiny-imagenet.herokuapp.com/": {"s": "dead", "at": "2026-12-31"},
+  "https://unav100.github.io/": {"s": "ok", "at": "2026-12-31"},
+  "https://universalrag.github.io": {"s": "ok", "at": "2026-12-31"},
+  "https://uol.de/en/mediphysics-acoustics/mediphysics/projects/for-1732/project-f-ear-canal-presentation/publications/paper-sandowsky-rothe-et-al-2015": {"s": "ok", "at": "2026-12-31"},
+  "https://vertexaisearch.cloud.google.google.com/grounding-api-redirect/AUZIYQESTT3kNiNIggjIufb2wuoeXfnHURPEMim76yPZFh6ExN6lmLbMJkIL7WZY3CV0AiD9Aw_AND-3HamEKHwU7bWf0n6o6l2Szc0FoLWtLsGJhn-InpFJ1nvcDYLnOnD0r-j4N_bIbOMZdgXvrGN-": {"s": "unknown", "at": "2026-12-31"},
+  "https://vertexaisearch.google.com/grounding-api-redirect/AUZIYQHrYZ8bqagQTZ_46clI6KOQzwuGhq70-k3VqwsrvKnOa5FE4QjMMGyPGCb6bO4x6klncx65_du6CS_i9H1_SXZfQhQU2Zlpk4mJWnP39arIoJ9t7Dv5f902ZfMysKH7WtkKK_DqxLQ=": {"s": "unknown", "at": "2026-12-31"},
+  "https://visualqa.org/download.html": {"s": "ok", "at": "2026-12-31"},
+  "https://vitaldb.net/dataset/#introduction": {"s": "ok", "at": "2026-12-31"},
+  "https://vlomonaco.github.io/core50/": {"s": "ok", "at": "2026-12-31"},
+  "https://w3id.org/t-rex": {"s": "ok", "at": "2026-12-31"},
+  "https://wandb.ai/ruler_eval/ruler_eval/reports/How-to-evaluate-the-true-context-length-of-your-LLM-using-RULER--VmlldzoxMDY5MDUw": {"s": "ok", "at": "2026-12-31"},
+  "https://we-math.github.io/": {"s": "ok", "at": "2026-12-31"},
+  "https://webqna.github.io/": {"s": "ok", "at": "2026-12-31"},
+  "https://wireless-intelligence.com/": {"s": "ok", "at": "2026-12-31"},
+  "https://wmt-qe-task.github.io/wmt-qe-2023/": {"s": "ok", "at": "2026-12-31"},
+  "https://www.aihub.or.kr/aihubdata/data/view.do?currMenu=115&topMenu=100&dataSetSn=465": {"s": "ok", "at": "2026-12-31"},
+  "https://www.aihub.or.kr/aihubdata/data/view.do?currMenu=115&topMenu=100&dataSetSn=473": {"s": "ok", "at": "2026-12-31"},
+  "https://www.amir-zadeh.com/datasets": {"s": "dead", "at": "2026-12-31"},
+  "https://www.cerebras.ai/blog/slimpajama-627b-the-largest-clean-open-source-dataset-for-llama-training": {"s": "dead", "at": "2026-12-31"},
+  "https://www.computer.org/csdl/magazine/pc/2025/04/11264834/2bUqQwevxU4": {"s": "ok", "at": "2026-12-31"},
+  "https://www.courtlistener.com/docket/66732129/andersen-v-stability-ai-ltd/": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.courtlistener.com/docket/67547048/tremblay-v-openai-inc/": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.courtlistener.com/docket/67564244/kadrey-v-meta-platforms-inc/": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.cs.cmu.edu/~glai1/data/race/": {"s": "ok", "at": "2026-12-31"},
+  "https://www.cs.toronto.edu/~kriz/cifar.html": {"s": "ok", "at": "2026-12-31"},
+  "https://www.cv-foundation.org/openaccess/content_cvpr_2016/papers/Shahroudy_NTU_RGBD_A_CVPR_2016_paper.pdf": {"s": "ok", "at": "2026-12-31"},
+  "https://www.einpresswire.com/article/679165439/lsat-administrator-sues-to-block-ai-tutor-from-using-famous-distinctive-test-prep-materials": {"s": "dead", "at": "2026-12-31"},
+  "https://www.elderlab.yorku.ca/resources/york-urban-line-segment-database-information/": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.emergentmind.com/papers/visualwebarena-benchmark-for-multimodal-web-agents": {"s": "dead", "at": "2026-12-31"},
+  "https://www.gmac.com/about-us/legal/copyright-policy": {"s": "dead", "at": "2026-12-31"},
+  "https://www.image-net.org/download-images": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.image-net.org/download.php": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.jasongt.com/projectpages/pipal.html": {"s": "ok", "at": "2026-12-31"},
+  "https://www.kaggle.com/competitions/diabetic-retinopathy-detection/data": {"s": "ok", "at": "2026-12-31"},
+  "https://www.kaggle.com/competitions/diabetic-retinopathy-detection/overview": {"s": "ok", "at": "2026-12-31"},
+  "https://www.kaggle.com/competitions/diabetic-retinopathy-detection/rules": {"s": "ok", "at": "2026-12-31"},
+  "https://www.kaggle.com/datasets/Cornell-University/arxiv": {"s": "ok", "at": "2026-12-31"},
+  "https://www.kaggle.com/datasets/brothers30sad/summe-dataset": {"s": "ok", "at": "2026-12-31"},
+  "https://www.kaggle.com/datasets/crawford/cifar10": {"s": "dead", "at": "2026-12-31"},
+  "https://www.kaggle.com/datasets/imsparsh/deam-mediaeval-dataset-emotional-analysis-in-music": {"s": "ok", "at": "2026-12-31"},
+  "https://www.kaggle.com/datasets/justmalhar/agentsboard/license": {"s": "dead", "at": "2026-12-31"},
+  "https://www.kaggle.com/datasets/qinglongyang/fingertip-20k/data": {"s": "ok", "at": "2026-12-31"},
+  "https://www.kaggle.com/models/lmsys/vicuna": {"s": "dead", "at": "2026-12-31"},
+  "https://www.knowingmachines.org/blog/2023/12/13/models-all-the-way-down": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.kodak.com/en/us/legal/website-terms-of-use": {"s": "dead", "at": "2026-12-31"},
+  "https://www.lab-msp.com/MSP/MSP-Podcast.html": {"s": "ok", "at": "2026-12-31"},
+  "https://www.maa.org/about-maa/publications/copyright-information": {"s": "dead", "at": "2026-12-31"},
+  "https://www.maa.org/math-competitions/about-amc/policies": {"s": "dead", "at": "2026-12-31"},
+  "https://www.mapillary.com/dataset/vistas": {"s": "ok", "at": "2026-12-31"},
+  "https://www.microsoft.com/en-us/research/project/newsqa-dataset/": {"s": "ok", "at": "2026-12-31"},
+  "https://www.microsoft.com/en-us/research/project/rgb-d-dataset-7-scenes/": {"s": "ok", "at": "2026-12-31"},
+  "https://www.nlm.nih.gov/bsd/disted/pubmedtutorial/010_010.html": {"s": "ok", "at": "2026-12-31"},
+  "https://www.nlm.nih.gov/databases/download/pubmed_medline.html": {"s": "ok", "at": "2026-12-31"},
+  "https://www.nltk.org/_modules/nltk/corpus/reader/udhr.html": {"s": "ok", "at": "2026-12-31"},
+  "https://www.ohchr.org/en/human-rights/universal-declaration/translations": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.openslr.org/101/": {"s": "ok", "at": "2026-12-31"},
+  "https://www.openslr.org/12": {"s": "ok", "at": "2026-12-31"},
+  "https://www.openslr.org/26/": {"s": "ok", "at": "2026-12-31"},
+  "https://www.openslr.org/28/": {"s": "ok", "at": "2026-12-31"},
+  "https://www.researchgate.net/figure/The-24-color-images-from-the-Kodak-PhotoCD-Dataset-http-r0kusgraphicskodak_fig1_333066989": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.researchgate.net/publication/369556746_BioASQ-QA_A_manually_curated_corpus_for_Biomedical_Question_Answering": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.robots.ox.ac.uk/~vgg/data/queryd/": {"s": "ok", "at": "2026-12-31"},
+  "https://www.sciencedirect.com/science/article/abs/pii/S1566253521000233": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.scribd.com/document/395516644/GARDNER-MARTIN-HRTF-Measurements-of-a-Kemar-Dummy-Head-Microphone": {"s": "ok", "at": "2026-12-31"},
+  "https://www.semanticscholar.org/paper/Learning-Multiple-Layers-of-Features-from-Tiny-Krizhevsky/232491176007e153164923f66710476481710408": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.semanticscholar.org/paper/Novel-Dataset-for-Fine-Grained-Image-Categorization-Khosla-Jayadevaprakash/b5e3beb791cc17cdaf131d5cca6ceb796226d832": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.semanticscholar.org/paper/Tiny-ImageNet-Visual-Recognition-Challenge-Le-Yang/384ce792cf2b2afbe001f2168bfe7d5e7804c736": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.statmt.org/wmt20/translation-task.html": {"s": "ok", "at": "2026-12-31"},
+  "https://www.tau-nlp.org/commonsenseqa": {"s": "dead", "at": "2026-12-31"},
+  "https://www.techpolicy.press/laion-5b-stable-diffusion-1-5-and-the-original-sin-of-generative-ai/": {"s": "ok", "at": "2026-12-31"},
+  "https://www.tensorflow.org/datasets/catalog/fractal20220817_data": {"s": "ok", "at": "2026-12-31"},
+  "https://www.tensorflow.org/datasets/catalog/goemotions": {"s": "ok", "at": "2026-12-31"},
+  "https://www.un.org/en/about-us/universal-declaration-of-human-rights": {"s": "ok", "at": "2026-12-31"},
+  "https://www.vis.xyz/shift/": {"s": "unknown", "at": "2026-12-31"},
+  "https://www.youtube.com/t/terms": {"s": "ok", "at": "2026-12-31"},
+  "https://www2.eecs.berkeley.edu/Research/Projects/CS/bsds/": {"s": "dead", "at": "2026-12-31"},
+  "https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/bsds/": {"s": "ok", "at": "2026-12-31"},
+  "https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/bsds/BSDS300/html/dataset/images.html": {"s": "ok", "at": "2026-12-31"},
+  "https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/resources.html": {"s": "ok", "at": "2026-12-31"},
+  "https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/segbench/": {"s": "ok", "at": "2026-12-31"},
+  "https://www4.comp.polyu.edu.hk/~cslzhang/CDM_Dataset.htm": {"s": "ok", "at": "2026-12-31"},
+  "https://www4.comp.polyu.edu.hk/~cslzhang/paper/LMMSEdemosaicing.pdf": {"s": "ok", "at": "2026-12-31"},
+  "https://xuebinqin.github.io/dis/index.html": {"s": "ok", "at": "2026-12-31"},
+  "https://zdafeng.github.io/projects/FlareReal600": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/record/4060432": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/record/7119399": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/12658755": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/1324104": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/16759166": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/2535878": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/2546921": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/2630551": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/3670167": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/3733191": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/4005154": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/6337439": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/6355121": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/7229547": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/7916716": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/8428035": {"s": "ok", "at": "2026-12-31"},
+  "https://zenodo.org/records/926660": {"s": "ok", "at": "2026-12-31"}
+ }
+}
