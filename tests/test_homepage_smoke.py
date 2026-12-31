@@ -196,6 +196,68 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual((out["empty"][1], out["opened"]), ("", [["GSM8K"], 1]))
         self.assertNotRegex(" ".join(x[1] for x in self.open("#dashboard", scenario, rows=rows, lang="en").values() if isinstance(x[1], str)), "[가-힣]")
 
+    def test_quick_find_never_opens_a_different_dataset(self) -> None:
+        rows = [row(9, "GSM8K", "사용 가능"), row(8, "MNIST", "사용 가능")]
+        out = self.open("#dashboard/stats", """
+          const box = document.querySelector("#quick-input"), r = {};
+          const enter = async (v) => { box.value = v; box.dispatchEvent(new Event("input"));
+            box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" })); await wait(); await wait(); return location.hash; };
+          r.similar = await enter("GSM8K-Hard"); r.text = document.querySelector("#quick-result").innerText;
+          r.stale = await enter("CelebA"); r.exact = decodeURIComponent(await enter("mnist"));
+          return r;""", rows=rows)
+        self.assertEqual((out["similar"], out["stale"]), ("#dashboard/stats",) * 2)
+        self.assertIn("검토한 적이 없습니다", out["text"])
+        self.assertTrue(out["exact"].endswith("q=#8"), out["exact"])
+
+    def test_the_table_finds_names_written_differently(self) -> None:
+        rows = [row(9, "LAION-5B", "사용 비권고"), row(8, "GSM8K", "사용 가능", hf_repo="openai/gsm8k"), row(7, "Tiny ImageNet", "사용 가능")]
+        out = self.open("#dashboard/table", """
+          const find = async (v) => { pick("#dash-search", v, "input"); await wait(); await wait(); return names(); };
+          return [await find("LAION 5B"), await find("tiny-imagenet"), await find("https://huggingface.co/datasets/openai/gsm8k"), await find("a/b")];""", rows=rows)
+        self.assertEqual(out, [["LAION-5B"], ["Tiny ImageNet"], ["GSM8K"], []])
+
+    def test_paging_and_section_links_show_the_top_of_the_list(self) -> None:
+        rows = [row(n, f"set{n}", "사용 가능", "있음", litigation_case="A v. B") for n in range(1, 29)]
+        out = self.open("#dashboard/litigation", """
+          const top = (s) => document.querySelector(s).getBoundingClientRect().top, r = {};
+          await wait(); r.first = top(".dash-panels") < innerHeight * 0.6;
+          document.querySelector('.dash-navbtn[data-section="table"]').click(); await wait(); await new Promise((d) => setTimeout(d, 700));
+          pick("#dash-page-size", "15", "change"); document.querySelector("#dash-next").scrollIntoView(); window.scrollBy(0, 500); await wait();
+          const before = top("#dash-tbody"); document.querySelector("#dash-next").click(); await wait();
+          r.paged = [before < 0, top("#dash-tbody") >= 0, names()[0]];
+          return r;""", rows=rows)
+        self.assertEqual(out, {"first": True, "paged": [True, True, "set16"]})
+
+    def test_loading_failures_are_not_reported_as_no_results(self) -> None:
+        for lang, (failed, unchecked) in {"ko": ("불러오지 못했습니다", "확인하지 못했습니다"), "en": ("Could not load", "Could not check")}.items():
+            out = self.open("#request", """
+              let down = true; const urls = []; window.open = (u) => urls.push(u);
+              window.fetch = (u, o) => down && /api\\.github|reviews\\.json|papers\\.json/.test(u) ? Promise.reject(new Error("x")) : realFetch(u, o);
+              const r = {}; pick("#dataset-name", "alpha", "input"); await wait();
+              document.querySelector("#review-form").requestSubmit(); await wait(); await wait(); await wait();
+              r.notice = document.querySelector("#request-notice").innerText; r.opened = urls.length;
+              location.hash = "paper-dashboard"; await wait(); await wait(); r.paper = document.querySelector("#paper-dash-body").innerText;
+              location.hash = "dashboard"; await wait(); await wait(); r.dash = document.querySelector("#dash-body").innerText;
+              down = false; document.querySelector("#dash-body button").click(); await wait(); await wait(); r.again = $$("#dash-tbody .ds-link").length;
+              return r;""", ready="#dataset-name", lang=lang)
+            for text, want in ((out["notice"], unchecked), (out["paper"], failed), (out["dash"], failed)):
+                self.assertIn(want, text)
+            self.assertEqual((out["opened"], out["again"]), (1, 5))
+
+    def test_typed_text_and_the_open_page_survive_a_language_switch(self) -> None:
+        out = self.open("#dashboard/table", """
+          if (!sessionStorage.getItem("step")) {
+            sessionStorage.setItem("step", "1");
+            pick("#extra-notes", "설명", "input"); pick("#quick-input", "beta", "input");
+            document.querySelector("#dash-next").click(); await wait(); document.querySelector("#dash-tbody .ds-row").click();
+            document.querySelector('[data-set-lang="en"]').click(); await new Promise(() => {});
+          }
+          await wait(); await wait();
+          return { page: document.querySelector("#dash-page-info, #dash-info").textContent, open: $$("#dash-tbody .detail-row:not([hidden])").length,
+                   notes: document.querySelector("#extra-notes").value, quick: $$("#quick-result .suggest-name").length };""")
+        self.assertTrue(out["page"].startswith("2 / 2"), out["page"])
+        self.assertEqual((out["open"], out["notes"], out["quick"] > 0), (1, "설명", True))
+
     def test_citations_leave_no_marks_in_the_table(self) -> None:
         a, b = "[1](https://e.org/a)", "[출처 2](https://e.org/b)"
         cells = [f"수집 {a}, {b}", f"적용 {a}, {b}, 단 일부 {b}.", f"명시됨 ({a}, {b}).", f"높음. ({b}, [출처 6], [출처 9])", f"(예시 {a})", "범위 [0, 1] 값"]
@@ -246,13 +308,13 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertNotRegex(" ".join(en["badge"] + en["chip"]) + en["detail"] + en["text"], "[가-힣]")
 
     def test_reviews_to_check_before_use_are_listed_most_urgent_first(self) -> None:
-        rows = [row(9, "strict-item", "추가 검토 필요", verdict_gap="라이선스: 사용 비권고"), row(8, "fine", "사용 가능", evidence="공개 자료"),
+        rows = [row(9, "strict-item", "추가 검토 필요", verdict_gap="라이선스: 사용 비권고"), row(8, "fine", "사용 가능", "확인 불가", evidence="공개 자료"),
                 row(7, "memory", "사용 가능", evidence="없음"), row(6, "memory-gap", "사용 가능", evidence="없음", verdict_gap="개인정보: 추가 검토 필요"),
                 row(5, "bad-link", "사용 가능"), row(4, "nc", "사용 가능")]
         checks = [{"issue": 4, "repo": "o/nc", "result": "더 엄격", "license": "cc-by-nc-4.0"}]
         sources = [{"issue": 5, "problems": [{"url": "https://e.org/x", "kind": "열리지 않음", "title": ""}]}]
         scenario = """
-          const warn = document.querySelector(".read-warn"), r = { text: warn.innerText.replace(/\\s+/g, " ") };
+          const warn = document.querySelector(".read-warn"), lit = warn.nextElementSibling.innerText, r = { lit, text: warn.innerText.replace(/\\s+/g, " ") };
           warn.querySelector("a").click(); await wait(); await wait();
           r.usable = names(); r.hash = decodeURIComponent(location.hash); r.chips = $$(".chip.active").map((e) => e.innerText);
           document.querySelector('.chip[data-verdict=""]').click(); r.all = names(); r.count = document.querySelector("#dash-count").innerText;
@@ -262,6 +324,7 @@ class HomepageSmokeTest(unittest.TestCase):
           return r;"""
         out = self.open("#dashboard/stats", scenario, rows=rows, licenses=checks, sources=sources)
         self.assertIn("5건 중 4건은 사용 전에 확인이 필요합니다", out["text"])
+        self.assertIn("1건은 관련 소송이 있는지 조사하지 못했습니다", out["lit"])
         self.assertEqual(out["usable"], ["nc", "bad-link", "memory-gap", "memory"])
         self.assertEqual(out["chips"], ["✅ 사용 가능", "🚩 사용 전 확인 필요"])
         self.assertIn("verdict=사용+가능&check=1", out["hash"])
@@ -271,6 +334,7 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual((out["off"], out["offHash"]), (5, "#dashboard/table"))
         en = self.open("#dashboard/stats", scenario, rows=rows, licenses=checks, sources=sources, lang="en")
         self.assertIn("4 of the 5", en["text"])
+        self.assertNotRegex(en["lit"], "[가-힣]")
         self.assertNotRegex(en["text"] + " ".join(en["chips"]), "[가-힣]")
 
     def test_doubtful_content_is_explained_and_can_be_listed(self) -> None:
@@ -432,6 +496,29 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(out["filled"], "https://huggingface.co/datasets/openai/gsm8k")
         en = self.open("#request", scenario, ready="#dataset-name", rows=[], lang="en")
         self.assertNotRegex("".join(str(en[k]) for k in ("nc", "none", "typo", "model", "text")), "[가-힣]")
+
+    def test_requests_do_not_mix_datasets_or_drop_later_edits(self) -> None:
+        rows = [row(5, "GSM8K", "사용 가능", hf_repo="openai/gsm8k")]
+        out = self.open("#request", """
+          const urls = [], r = {}; window.open = (u) => urls.push(new URL(u).searchParams);
+          const send = async () => { document.querySelector("#review-form").requestSubmit(); await wait(); await wait(); await wait(); };
+          const notice = document.querySelector("#request-notice"); r.dup = [];
+          for (const name of ["openai/gsm8k", "https://huggingface.co/datasets/openai/gsm8k", "other/gsm8k"]) {
+            pick("#dataset-name", name, "input"); await send(); r.dup.push(!!notice.querySelector("#dup-force")); }
+          pick("#dataset-name", "gsm8k", "input"); await send();
+          pick("#extra-notes", "나중에 쓴 설명", "input"); notice.querySelector("#dup-force").click(); r.notes = urls.at(-1).get("extra-notes");
+          r.link = !notice.hidden; pick("#extra-notes", "또 고침", "input");
+          document.querySelector("#extra-notes").dispatchEvent(new Event("input", { bubbles: true })); r.linkGone = notice.hidden;
+          document.querySelector("#preview-btn").click(); const seen = document.querySelector("#preview-body");
+          pick("#paper-urls", "https://arxiv.org/abs/1", "input"); document.querySelector("#paper-urls").dispatchEvent(new Event("input", { bubbles: true }));
+          r.preview = seen.textContent.includes("arxiv.org/abs/1");
+          location.hash = "#request?name=BetaSet"; await wait(); await send();
+          r.beta = Object.fromEntries([...urls.at(-1)]);
+          return r;""", ready="#dataset-name", rows=rows)
+        self.assertEqual(out["dup"], [True, True, False])
+        self.assertEqual((out["notes"], out["link"], out["linkGone"], out["preview"]), ("나중에 쓴 설명", True, True, True))
+        self.assertEqual(out["beta"].get("dataset-name"), "BetaSet")
+        self.assertFalse({"paper-urls", "extra-notes", "dataset-repo-url"} & set(out["beta"]))
 
     def test_existing_issue_without_a_result_is_not_called_reviewed(self) -> None:
         rows = [row(9, "failed one", "", status="review-failed"), row(8, "waiting one", "", status="pending"), row(7, "running one", "", status="reviewing"),
@@ -751,13 +838,17 @@ class HomepageSmokeTest(unittest.TestCase):
           r.kinds = [check("https://arxiv.org/abs/1512.03385"), check("https://www.sciencedirect.com/journal/water-research"),
                      check("https://openreview.net/forum?id=x"), check("https://www.researchgate.net/x.pdf"),
                      check("https://www.researchgate.net/x\\nhttps://example.org/a.pdf"), check("")];
+          r.typo = ["10.1109/CVPR.2016.90", "arxiv.org/abs/1", "Deep Residual Learning", "file:///C:/a.pdf"].map((v) => [check(v), note.textContent]);
           return r;"""
         out = self.open("#how", scenario.replace("BADGE", '"원문 미확인"'), ready=".tab")
         self.assertEqual(out["badges"], [False, True, False])
         self.assertIn("1편", out["intro"])
         self.assertIn("PDF 를 첨부", out["detail"])
         self.assertEqual(out["kinds"], ["url-check ok", "url-check warn", "url-check info", "url-check warn", "url-check ok", ""])
+        self.assertEqual({k for k, _ in out["typo"]}, {"url-check warn"})
+        self.assertEqual([m.split("예: ")[-1] for _, m in out["typo"][:2]], ["https://doi.org/10.1109/CVPR.2016.90", "https://arxiv.org/abs/1"])
         en = self.open("#how", scenario.replace("BADGE", '"not verified"'), ready=".tab", lang="en")
+        self.assertNotRegex(str(en["typo"]), "[가-힣]")
         self.assertEqual(en["badges"], [False, True, False])
         self.assertNotRegex(en["intro"] + en["detail"].replace("요약", ""), "[가-힣]")
 

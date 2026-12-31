@@ -1120,7 +1120,7 @@ table.detail-table .src-link.expired, .lit-detail .src-link.expired { color: var
   #print-sheet h2 { font-size: 13pt; margin: 0; padding: 0 16px; break-after: avoid; }
   #print-sheet section { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 12px; }
   #print-sheet .print-summary { margin: 12px 0; }
-  #print-sheet .print-summary :is(th, td) { width: auto; }
+  #print-sheet .print-summary :is(th, td):nth-child(n) { width: auto; } /* 화면용 열 너비보다 우선한다 */
   #print-sheet .detail-table th { white-space: normal; }
   #print-sheet .detail-table :is(th, td):nth-child(1) { width: 17%; }
   #print-sheet .detail-table :is(th, td):nth-child(4) { width: 53%; }

@@ -185,12 +185,12 @@
     return out;
   }
 
-  // ── 입력값 보존: 언어 전환은 새로고침으로 처리하므로 작성 중인 폼 값을 잠시 저장했다가 복원 ──
+  // ── 입력값 보존: 언어 전환이나 새로고침(F5) 때 작성 중인 폼 값을 잠시 저장했다가 복원. 이 탭 안에만 남는다 ──
   function saveForms() {
     try {
       var data = {};
-      document.querySelectorAll("form input[id], form textarea[id], form select[id]").forEach(function (f) {
-        if (f.type === "password" || f.type === "hidden") return;
+      document.querySelectorAll("form input[id], form textarea[id], form select[id], #quick-input").forEach(function (f) {
+        if (f.type === "password" || f.type === "hidden" || f.closest("#login-form")) return;
         data[f.id] = f.type === "checkbox" ? f.checked : f.value;
       });
       sessionStorage.setItem("i18n_forms", JSON.stringify(data));
@@ -213,11 +213,16 @@
   function setLang(next) {
     if (SUPPORTED.indexOf(next) < 0 || next === lang) return;
     safeSet("lang", next);
-    saveForms();
+    window.dispatchEvent(new Event("i18n:leave"));
     // ?lang= 가 주소에 있으면 제거(공유 링크에 남지 않게, 저장값이 우선하도록)한 뒤 새로고침한다.
     // location.replace(같은 주소) 는 해시 이동으로 처리되어 새로고침이 되지 않으므로 reload() 를 쓴다.
     try {
       var url = new URL(location.href);
+      if (safeGet("lang") !== next) { // 저장이 막힌 브라우저에서는 주소로 언어를 정한다
+        url.searchParams.set("lang", next);
+        location.replace(url.toString());
+        return;
+      }
       if (url.searchParams.has("lang")) {
         url.searchParams.delete("lang");
         history.replaceState(null, "", url.toString());
@@ -239,6 +244,7 @@
   function init() {
     bindSwitch();
     restoreForms();
+    window.addEventListener("pagehide", saveForms);
     if (lang !== "en") return;
     document.title = lookup(document.title) || document.title;
     var meta = document.head.querySelector('meta[name="description"]');

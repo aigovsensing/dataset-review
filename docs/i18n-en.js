@@ -17,6 +17,10 @@ window.I18N_EN = {
   "이 데이터셋, 써도 될까?": "Can I use this dataset?",
   "🔍 데이터셋 이름이나 Hugging Face 주소": "🔍 Dataset name or Hugging Face URL",
   "집계 데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.": "Could not load the results. Please try again shortly.",
+  "다시 시도": "Try again",
+  "⚠️ 이미 검토된 데이터셋인지 확인하지 못했습니다. 등록하기 전에 '검토 결과' 메뉴에서 이름을 검색해 보세요.": "⚠️ Could not check whether this dataset has already been reviewed. Before submitting, search for its name in the 'Results' menu.",
+  "⚠️ https:// 로 시작하는 주소를 적어 주세요. 예: {url}": "⚠️ Enter an address that starts with https://. For example: {url}",
+  "⚠️ 논문 주소가 아닙니다. https:// 로 시작하는 주소를 적거나, 다음 화면(GitHub 이슈 작성)의 설명 칸에 논문 PDF 를 첨부해 주세요.": "⚠️ This is not a paper address. Enter one that starts with https://, or attach the PDF in the description field on the next screen (the GitHub issue form).",
   "검토한 적이 없습니다.": "Not reviewed yet.",
   "검토 요청 →": "Request a review →",
   "이름이 비슷한 검토입니다. 같은 데이터셋인지 확인하세요.": "These reviews have a similar name. Check whether they are the same dataset.",
@@ -265,7 +269,6 @@ window.I18N_EN = {
   "아직 논문 검토 결과가 없습니다. 첫 논문을 검토 요청해 보세요.": "No paper review results yet. Request your first paper review.",
   "아직 집계된 검토 결과가 없습니다.": "No aggregated review results yet.",
   "아직 집계된 논문 검토 결과가 없습니다.": "No aggregated paper review results yet.",
-  "아직 집계된 논문 검토 결과가 없습니다. 논문을 검토 요청하면 일일 집계(export) 후 이곳에 표시됩니다.": "No aggregated paper review results yet. Once you request a paper review, it will appear here after the daily aggregation (export).",
   "암호가 올바르지 않습니다.": "Incorrect password.",
   "약 {time}에 초기화됩니다.": " It resets at about {time}.",
   "약 · 정황 근거": "Weak · circumstantial",
@@ -324,7 +327,6 @@ window.I18N_EN = {
   "중 · 간접 자인": "Medium · indirect admission",
   "집계 데이터를 CSV로 내려받기": "Download aggregated data as CSV",
   "집계 데이터를 JSON으로 내려받기": "Download aggregated data as JSON",
-  "집계 데이터를 아직 불러올 수 없습니다. 검토가 1건 이상 완료되고 일일 집계(export)가 실행된 뒤 표시됩니다.": "Aggregated data cannot be loaded yet. It will appear after at least one review is completed and the daily aggregation (export) has run.",
   "총 {all}건": "{all} total",
   "최근 검토 요청 이슈입니다. 항목을 클릭하면 GitHub 이슈에서 상세 결과를 볼 수 있습니다. <strong>⬇️ CSV</strong> 로 데이터셋·판정·라이선스·개인정보·소송 여부 등을 집계용으로 내려받을 수 있습니다(매일 자동 갱신).": "Recent review-request issues. Click an item to see the detailed result on the GitHub issue. Use <strong>⬇️ CSV</strong> to download datasets, verdicts, licenses, personal-information and lawsuit status for aggregation (auto-updated daily).",
   "최근 논문 법무 검토 이슈입니다. 항목을 클릭하면 GitHub 이슈에서 상세 결과(개인정보·저작권·데이터셋 검증)를 볼 수 있습니다.": "Recent paper legal-review issues. Click an item to see the detailed result (personal information · copyright · dataset verification) on the GitHub issue.",
@@ -503,6 +505,10 @@ window.I18N_EN = {
   [
    "^지금까지 <strong>(\\d+)개</strong> 데이터셋의 법적 리스크를 검토했습니다\\. 각 데이터셋은 <strong>사용 가능 여부</strong>에 따라 아래 4가지로 분류되며, 이 중 ‘사용 가능’으로 판정된 데이터셋은 <strong>(\\d+)개 · (\\d+)%</strong>입니다\\.$",
    "So far the legal risks of <strong>$1</strong> {1|dataset|datasets} have been reviewed. Each dataset is classified into the 4 categories below by <strong>usability</strong>; the datasets judged “Usable” number <strong>$2 · $3%</strong>."
+  ],
+  [
+   "^⚖️ 이와 별도로 ‘사용 가능’ 판정 중 <strong>(\\d+)건</strong>은 관련 소송이 있는지 조사하지 못했습니다\\. <a>목록 보기</a>$",
+   "⚖️ Separately, related lawsuits could not be checked for <strong>$1</strong> of the “Usable” verdicts. <a>View list</a>"
   ],
   [
    "^⚠️ ‘사용 가능’ 판정 (\\d+)건 중 <strong>(\\d+)건</strong>은 사용 전에 확인이 필요합니다\\. <a>급한 것부터 보기</a>$",

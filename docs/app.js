@@ -193,6 +193,8 @@
     }
     if (target === "paper-results") loadPaperResults();
     if (target === "paper-dashboard") loadPaperDashboard();
+    const linked = followedLink;
+    followedLink = false;
     if (target === "dashboard") {
       const wantSub = sub && DASH_SECTIONS.includes(sub) ? sub : null;
       if (wantSub) dashState.section = wantSub; // 첫 렌더 시 이 섹션이 열리도록
@@ -207,8 +209,12 @@
       // 주소의 조건을 표에 반영하고, 조건을 둔 채 돌아왔으면 주소창에 다시 적는다.
       if (wasLoaded && dashState.section === "table") { syncTableControls(); renderDashTbody(); }
       if (wasLoaded && dashState.section === "lookup") runLookup(dashState.lookup);
+      if (wantSub && linked) { if (wasLoaded) showDashSection(); else dashState.reveal = true; }
     }
   }
+  // 링크를 눌렀거나 주소로 바로 들어왔을 때만 해당 메뉴가 보이게 옮긴다. 뒤로가기로 돌아온 자리는 건드리지 않는다.
+  let followedLink = true;
+  document.addEventListener("click", (e) => { if (e.target.closest('a[href^="#"]')) followedLink = true; });
 
   // 검토 유형(모드) 전환 버튼: 해당 모드의 기본 탭으로 이동.
   document.querySelectorAll("[data-mode-btn]").forEach((btn) => {
@@ -350,12 +356,15 @@
   }
 
   // 이슈 작성 화면을 새 창으로 연다. 팝업이 막히면 아무 일도 없는 것처럼 보이므로 직접 여는 링크를 함께 남긴다.
-  function openIssueForm({ url, cut }, noticeId) {
+  function openIssueForm({ url, cut }, noticeId, unchecked) {
     window.open(url, "_blank", "noopener");
     const el = $(noticeId);
     if (!el) return;
+    el.dataset.stale = "1"; // 입력을 고치면 이 안내의 주소는 옛 내용이 되므로 지운다
     el.innerHTML =
-      `<div class="dup-card"><p>GitHub 이슈 작성 화면을 새 창으로 열었습니다. 내용을 확인하고 등록하면 검토가 시작됩니다.</p>` +
+      `<div class="dup-card">` +
+      (unchecked ? `<p class="read-warn">⚠️ 이미 검토된 데이터셋인지 확인하지 못했습니다. 등록하기 전에 '검토 결과' 메뉴에서 이름을 검색해 보세요.</p>` : "") +
+      `<p>GitHub 이슈 작성 화면을 새 창으로 열었습니다. 내용을 확인하고 등록하면 검토가 시작됩니다.</p>` +
       (cut.length ? `<p class="read-warn">⚠️ 입력한 내용이 길어 작성 화면에는 앞부분만 들어갔습니다. 아래 전체 내용을 복사해 해당 칸에 붙여 넣어 주세요.</p>` +
         cut.map((v) => `<textarea class="full-text" rows="4" readonly aria-label="${escapeHtml(t("전체 내용"))}">${escapeHtml(v)}</textarea>` +
           `<button type="button" class="btn ghost small copy-full">복사</button>`).join("") : "") +
@@ -421,20 +430,32 @@
     return rows;
   }
 
-  // 집계 JSON 의 행. 여러 화면이 함께 쓰므로 한 번만 받고, 실패하면 다음 호출 때 다시 시도한다.
-  let reviewRowsPromise = null;
-  function loadReviewRows(force) {
-    if (!reviewRowsPromise || force) {
+  // 집계 JSON({ rows, exportedAt }). 여러 화면이 함께 쓰므로 한 번만 받고, 실패하면 다음 호출 때 다시 시도한다.
+  let reviewDataPromise = null;
+  function loadReviewData(force) {
+    if (!reviewDataPromise || force) {
       const checks = fetchChecks();
-      reviewRowsPromise = fetch("data/reviews.json", { cache: "no-cache" })
+      reviewDataPromise = fetch("data/reviews.json", { cache: "no-cache" })
         .then((res) => {
           if (!res.ok) throw new Error("reviews.json " + res.status);
           return res.json();
         })
-        .then((data) => checks.then((c) => attachChecks(Array.isArray(data) ? data : (data && data.rows) || [], c)))
-        .catch((e) => { reviewRowsPromise = null; throw e; });
+        // 구버전(JSON 배열)과 신버전({ exported_at, rows })을 모두 지원한다.
+        .then((data) => checks.then((c) => ({
+          rows: attachChecks(Array.isArray(data) ? data : (data && Array.isArray(data.rows) ? data.rows : []), c),
+          exportedAt: (data && data.exported_at) || "",
+        })))
+        .catch((e) => { reviewDataPromise = null; throw e; });
     }
-    return reviewRowsPromise;
+    return reviewDataPromise;
+  }
+  const loadReviewRows = (force) => loadReviewData(force).then((d) => d.rows);
+
+  // 불러오지 못한 것을 '결과가 없음'으로 오해하지 않게, 실패했다고 알리고 다시 시도하게 한다.
+  function loadFailed(box, retry, links) {
+    box.innerHTML = `<p class="dim">집계 데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.</p>` +
+      `<p><button type="button" class="btn ghost small">다시 시도</button></p>${links}`;
+    box.querySelector("button").addEventListener("click", retry);
   }
 
   function verdictBadge(verdict) {
@@ -473,12 +494,15 @@
 
   // 같은 데이터셋이 이미 검토되어 GitHub 이슈로 등록되어 있으면 그 이슈 정보를 반환.
   // 우선순위: (1) 라이브 이슈 API(가장 최신) → (2) data/reviews.json(동일 출처·한도 무관 폴백).
-  // 어느 소스도 조회하지 못하면 null 을 반환해 신규 이슈 생성을 그대로 진행한다(조회 실패로
+  // 집계를 조회하지 못하면 "unknown" 을 반환해 신규 이슈 생성을 그대로 진행한다(조회 실패로
   // 사용자를 막지 않기 위함).
   // 이름이 달라도 같은 Hugging Face 저장소면 같은 데이터셋으로 본다(sameRepo).
   async function findExistingIssue(name, repoText) {
+    // 명칭 칸에 "openai/gsm8k" 나 주소를 적은 경우에도 저장소와 이름을 알아본다.
+    const [entry] = lookupEntries(name);
     const target = compactName(name);
-    if (!target) return null;
+    if (!target || !entry) return null;
+    const isSame = (dataset) => compactName(dataset) === target || (!entry.repo && compactName(dataset) === compactName(entry.name));
 
     // (1) 라이브 이슈 목록 (state=all: 열림/닫힘 모두 포함)
     try {
@@ -489,7 +513,7 @@
       if (res.ok) {
         const issues = await res.json();
         const hits = (issues || [])
-          .filter((i) => !i.pull_request && compactName(datasetFromTitle(i.title)) === target);
+          .filter((i) => !i.pull_request && isSame(datasetFromTitle(i.title)));
         const hit = hits.find((i) => issueStatus(i.labels) === "reviewed") || hits[0]; // 결과가 있는 이슈를 먼저 안내
         if (hit) return { number: hit.number, title: hit.title, url: hit.html_url, status: issueStatus(hit.labels) };
       }
@@ -500,8 +524,8 @@
     // (2) 자동 집계 JSON 폴백 (라이브 API 실패·한도 초과·100건 초과 대비)
     try {
       const rows = await loadReviewRows();
-      const repos = hfRepos(repoText);
-      const sameName = rows.filter((r) => compactName(r.dataset) === target);
+      const repos = [...hfRepos(repoText), entry.repo].filter(Boolean);
+      const sameName = rows.filter((r) => isSame(r.dataset) || (entry.repo && !r.hf_repo && compactName(r.dataset) === compactName(entry.name)));
       const byName = sameName.find((r) => r.verdict) || sameName[0];
       const hit = byName || rows.find((r) => r.verdict && r.hf_repo && repos.includes(r.hf_repo.toLowerCase()));
       if (hit) {
@@ -514,7 +538,7 @@
         };
       }
     } catch (e) {
-      /* 조회 불가 시 신규 생성 진행 */
+      return "unknown"; // 확인하지 못했다. 신규 생성은 막지 않되 그 사실을 알린다
     }
 
     return null;
@@ -525,6 +549,7 @@
     if (el) {
       el.hidden = true;
       el.innerHTML = "";
+      el.dataset.stale = "";
     }
   }
 
@@ -553,9 +578,10 @@
 
   // 이미 검토된 데이터셋일 때: 신규 이슈를 만들지 않고, 기존 이슈 주소와
   // 재검토 방법을 보여준다.
-  function showDuplicateNotice(existing, values) {
+  function showDuplicateNotice(existing) {
     const el = $("#request-notice");
     if (!el) return;
+    el.dataset.stale = "";
     const url = escapeHtml(existing.url || "#");
     const title = escapeHtml(existing.title || `#${existing.number}`);
     const say = EXISTING[existing.status] || EXISTING.reviewed;
@@ -583,7 +609,7 @@
     }).catch(() => {});
     const force = $("#dup-force");
     if (force) {
-      force.addEventListener("click", () => openIssueForm(buildIssueUrl(values), "#request-notice"));
+      force.addEventListener("click", () => openIssueForm(buildIssueUrl(collectValues()), "#request-notice")); // 안내를 본 뒤 고친 내용도 넣는다
     }
     if (typeof el.scrollIntoView === "function") {
       el.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -621,11 +647,13 @@
   const requestLink = (name, url) => "#request?" + new URLSearchParams({ name, repo: url });
   const quickInput = $("#quick-input");
   let quickTimer = 0;
-  function runQuickFind() {
+  function runQuickFind(open) {
+    clearTimeout(quickTimer);
     const box = $("#quick-result");
     const [entry] = lookupEntries(quickInput.value);
     if (!entry || compactName(entry.input).length < 2) { box.innerHTML = ""; return; }
     const term = quickInput.value;
+    if (!box.innerHTML) box.innerHTML = '<p class="dim">불러오는 중…</p>';
     loadReviewRows().then((rows) => {
       if (quickInput.value !== term) return; // 그사이 더 입력했으면 다음 호출이 그린다
       const { hit, waiting } = lookupOne(rows, entry);
@@ -634,25 +662,27 @@
         ? `<p><span>🕒 요청했지만 아직 결과가 없습니다.</span> <a href="${escapeHtml(waiting.url || `${repoUrl}/issues/${waiting.issue}`)}" target="_blank" rel="noopener">#${waiting.issue}</a></p>`
         : `<p><span>검토한 적이 없습니다.</span> <a href="${escapeHtml(requestLink(entry.name === entry.url ? "" : entry.name, entry.url))}">검토 요청 →</a></p>`) +
         (more.length ? `<p class="dim">이름이 비슷한 검토입니다. 같은 데이터셋인지 확인하세요.</p>${more.slice(0, 5).map(suggestionHtml).join("")}` : "");
+      if (open && hit) box.querySelector(".suggest-row").click(); // 비슷한 이름은 다른 데이터셋이므로 바로 열지 않는다
     }).catch(() => { box.innerHTML = '<p class="dim">집계 데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.</p>'; });
   }
   if (quickInput) {
-    quickInput.addEventListener("input", () => { clearTimeout(quickTimer); quickTimer = setTimeout(runQuickFind, 150); });
+    quickInput.addEventListener("input", () => { clearTimeout(quickTimer); quickTimer = setTimeout(() => runQuickFind(), 150); });
     quickInput.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" || !quickInput.value.trim()) return;
-      const first = $("#quick-result .suggest-row");
-      if (first) first.click(); else runQuickFind();
+      if (e.key === "Enter" && !e.isComposing && quickInput.value.trim()) runQuickFind(true);
     });
   }
 
   // #request?name=…&repo=… 로 열면 명칭·저장소 칸을 채운다(여러 개 조회의 '검토 요청' 링크, 사내 위키 링크 등).
   function prefillRequest(p) {
     if (!p.get("name") && !p.get("repo")) return;
-    // 링크에 없는 칸은 비운다. 앞서 열었던 다른 데이터셋의 주소가 남으면 이름과 주소가 서로 다른 요청이 된다.
-    [["dataset-name", "name"], ["dataset-repo-url", "repo"]].forEach(([id, key]) => {
+    // 링크에 없는 칸은 비운다. 앞서 쓰던 다른 데이터셋의 주소·논문·설명이 남으면 서로 다른 데이터셋이 섞인 요청이 된다.
+    const want = { "dataset-name": p.get("name") || "", "dataset-repo-url": p.get("repo") || "" };
+    const now = collectValues();
+    if (Object.keys(want).every((id) => now[id] === want[id].trim())) { history.replaceState(null, "", "#request"); return; }
+    fieldIds.forEach((id) => {
       const el = document.getElementById(id);
-      if (!el) return;
-      el.value = p.get(key) || "";
+      if (!el || el.tagName === "SELECT") return;
+      el.value = want[id] || "";
       el.dispatchEvent(new Event("input", { bubbles: true }));
     });
     history.replaceState(null, "", "#request"); // 새로고침할 때 고쳐 쓴 내용을 다시 덮지 않게 한다
@@ -779,7 +809,7 @@
       let existing = null;
       try {
         // 확인이 늦어지면 브라우저가 새 창을 막으므로(클릭 후 약 5초) 그 전에 그냥 진행한다.
-        const late = new Promise((done) => setTimeout(() => done(null), 4000));
+        const late = new Promise((done) => setTimeout(() => done("unknown"), 4000));
         existing = await Promise.race([findExistingIssue(name, values["dataset-repo-url"]), late]);
       } finally {
         if (submitBtn) {
@@ -787,12 +817,16 @@
           submitBtn.textContent = prevLabel;
         }
       }
-      if (existing) {
+      if (existing && existing !== "unknown") {
         // 이미 검토된 데이터셋 → 신규 이슈 생성 없이 재검토 안내
-        showDuplicateNotice(existing, values);
+        showDuplicateNotice(existing);
         return;
       }
-      openIssueForm(buildIssueUrl(values), "#request-notice");
+      openIssueForm(buildIssueUrl(collectValues()), "#request-notice", existing === "unknown");
+    });
+    // 저장소를 바꾸면 다른 데이터셋일 수 있으므로 중복 안내를 지운다(명칭은 아래에서 처리한다).
+    form.addEventListener("input", (e) => {
+      if (e.target.id === "dataset-repo-url" || $("#request-notice").dataset.stale) clearRequestNotice();
     });
   }
 
@@ -807,11 +841,17 @@
   }
 
   // ---- 미리보기 ----
-  const previewBtn = $("#preview-btn");
-  if (previewBtn) {
-    previewBtn.addEventListener("click", () => {
+  // 펼쳐 둔 미리보기는 입력을 고치는 대로 따라 바뀐다.
+  function bindPreview(button, box, form, lines) {
+    if (!button || !box || !form) return;
+    const draw = () => { if (box.open) box.querySelector("pre").textContent = lines().join("\n"); };
+    button.addEventListener("click", () => { box.open = true; draw(); });
+    box.addEventListener("toggle", draw);
+    form.addEventListener("input", draw);
+  }
+  bindPreview($("#preview-btn"), $("#preview"), form, () => {
       const values = collectValues();
-      const lines = [
+      return [
         `${t("제목")}: ${t("[데이터셋검토]")} ${values["dataset-name"] || ""}`,
         "",
         `${t("데이터셋 명칭")}: ${values["dataset-name"] || t("(미입력)")}`,
@@ -822,10 +862,7 @@
         `${t("소스코드 저장소")}: ${values["code-repo-url"] || "-"}`,
         `${t("관련 소송 (CourtListener)")}: ${values["litigation-url"] || "-"}`,
       ];
-      $("#preview-body").textContent = lines.join("\n");
-      $("#preview").open = true;
-    });
-  }
+  });
 
   // ---- Reset: 입력 내용을 비우고 해당 검토 요청 페이지(#request / #paper-request)로 새로 접속 ----
   document.querySelectorAll("[data-reset-tab]").forEach((btn) => {
@@ -876,6 +913,10 @@
       }
       openIssueForm(buildPaperIssueUrl(v), "#paper-notice");
     });
+    paperForm.addEventListener("input", () => {
+      const el = $("#paper-notice");
+      if (el.dataset.stale) { el.hidden = true; el.innerHTML = el.dataset.stale = ""; }
+    });
   }
   // 입력한 주소로 논문 전문을 읽을 수 있는지 제출 전에 알려준다(검토 스크립트 paper_source.py 의 규칙과 같다).
   const PAPER_BLOCKED = /(^|\.)(researchgate\.net|academia\.edu|sciencedirect\.com|ieeexplore\.ieee\.org)$/i;
@@ -897,6 +938,12 @@
     } else if (urls.length) {
       kind = "info";
       msg = t("ℹ️ 페이지에 안내된 PDF 를 찾아 읽습니다. PDF 를 찾지 못하면 페이지에 보이는 내용만으로 검토합니다.");
+    } else if (paperUrlBox.value.trim()) {
+      const text = paperUrlBox.value.trim(), doi = /^(?:doi:\s*)?(10\.\d{4,9}\/\S+)$/i.exec(text);
+      const guess = doi ? `https://doi.org/${doi[1]}` : /^(?:www\.)?[a-z\d-]+(?:\.[a-z\d-]+)*\.[a-z]{2,}\/\S+$/i.test(text) ? `https://${text}` : "";
+      kind = "warn";
+      msg = guess ? t("⚠️ https:// 로 시작하는 주소를 적어 주세요. 예: {url}", { url: guess })
+        : t("⚠️ 논문 주소가 아닙니다. https:// 로 시작하는 주소를 적거나, 다음 화면(GitHub 이슈 작성)의 설명 칸에 논문 PDF 를 첨부해 주세요.");
     }
     paperUrlCheck.className = "url-check " + kind;
     paperUrlCheck.textContent = msg;
@@ -904,21 +951,16 @@
   }
   if (paperUrlBox && paperUrlCheck) paperUrlBox.addEventListener("input", checkPaperUrls);
 
-  const paperPreviewBtn = $("#paper-preview-btn");
-  if (paperPreviewBtn) {
-    paperPreviewBtn.addEventListener("click", () => {
+  bindPreview($("#paper-preview-btn"), $("#paper-preview"), paperForm, () => {
       const v = paperValues();
-      const lines = [
+      return [
         `${t("제목")}: ${t("[논문검토]")} ${v.title || ""}`,
         "",
         `${t("논문 제목")}: ${v.title || t("(미입력 — 원문에서 확인)")}`,
         `${t("논문 PDF / 웹사이트 URL")}: ${v.url || t("(미입력)")}`,
         `${t("설명 (Description)")}: ${v.notes || "-"}`,
       ];
-      $("#paper-preview-body").textContent = lines.join("\n");
-      $("#paper-preview").open = true;
-    });
-  }
+  });
 
   // 논문 검토 결과 목록
   const paperIssuesUrl = `${repoUrl}/issues?q=is%3Aissue+label%3A${encodeURIComponent(paperLabel)}`;
@@ -1026,9 +1068,7 @@
       })
       .catch(() => {
         paperDash.loaded = false;
-        body.innerHTML =
-          '<p class="dim">아직 집계된 논문 검토 결과가 없습니다. 논문을 검토 요청하면 ' +
-          '일일 집계(export) 후 이곳에 표시됩니다.</p>' + paperGhLink;
+        loadFailed(body, () => loadPaperDashboard(true), paperGhLink);
       });
   }
 
@@ -1184,8 +1224,9 @@
     if (size) size.addEventListener("change", () => { paperDash.pageSize = parseInt(size.value, 10) || 10; paperDash.page = 1; renderPaperTbody(); });
     const prev = $("#paper-dash-prev");
     const next = $("#paper-dash-next");
-    if (prev) prev.addEventListener("click", () => { paperDash.page -= 1; renderPaperTbody(); });
-    if (next) next.addEventListener("click", () => { paperDash.page += 1; renderPaperTbody(); });
+    const turn = (d) => { paperDash.page += d; renderPaperTbody(); backToListTop($("#paper-dash-tbody")); };
+    if (prev) prev.addEventListener("click", () => turn(-1));
+    if (next) next.addEventListener("click", () => turn(1));
     const tbody = $("#paper-dash-tbody");
     if (tbody) bindRowToggle(tbody);
   }
@@ -1466,21 +1507,29 @@
   let searchTerm = "";
   let statusFilter = "";
 
+  let keptView = null; // 언어를 바꾸기 전에 보던 자리
   function setIssues(issues) {
     allIssues = (issues || []).filter((i) => !i.pull_request);
-    currentPage = 1;
+    currentPage = (keptView && keptView.results && keptView.results.page) || 1;
+    if (keptView) keptView.results = null;
     const controls = $("#results-controls");
     if (controls) controls.hidden = allIssues.length === 0;
     applyView();
   }
 
   // 검색어: 이름 일부, "@요청자", "#번호". 이름으로 찾다가 요청자 계정을 그대로 적어도 찾는다.
-  function matchesSearch(term, { name, author, number }) {
+  function matchesSearch(term, { name, author, number, repo }) {
     const q = term.trim().toLowerCase();
     const by = String(author || "").toLowerCase();
     if (/^#\d+$/.test(q)) return q === "#" + number;
     if (/^@./.test(q)) return by.startsWith(q.slice(1));
-    return !q || String(name || "").toLowerCase().includes(q) || by === q;
+    if (!q || by === q || String(name || "").toLowerCase().includes(q)) return true;
+    // 띄어쓰기·하이픈이 다르거나("LAION 5B") 저장소 주소를 붙여 넣어도 찾는다.
+    const key = compactName(name), short = compactName(q);
+    if (short.length >= 2 && key.includes(short)) return true;
+    if (!q.includes("/")) return false;
+    const [entry] = lookupEntries(q);
+    return !!entry && (key === compactName(entry.name) || (!!entry.repo && entry.repo === String(repo || "").toLowerCase()));
   }
 
   // 검색어·상태를 주소에 남긴다. "#results?q=@계정" 을 즐겨찾기하면 내가 요청한 검토만 바로 열 수 있다.
@@ -1575,9 +1624,10 @@
     });
   }
   const pagePrev = $("#page-prev");
-  if (pagePrev) pagePrev.addEventListener("click", () => { currentPage -= 1; applyView(); });
+  const turnResults = (d) => { currentPage += d; applyView(); backToListTop($("#results-list")); };
+  if (pagePrev) pagePrev.addEventListener("click", () => turnResults(-1));
   const pageNext = $("#page-next");
-  if (pageNext) pageNext.addEventListener("click", () => { currentPage += 1; applyView(); });
+  if (pageNext) pageNext.addEventListener("click", () => turnResults(1));
 
   const refreshBtn = $("#refresh-btn");
   if (refreshBtn) refreshBtn.addEventListener("click", () => loadResults(true));
@@ -1850,7 +1900,7 @@
     };
     return lines.map((line) => line.map(cell).join(",")).join("\r\n") + "\r\n";
   }
-  const csvField = (r, f) => (f === "check_reasons" ? checkReasons(r).join(" | ") : r[f]);
+  const csvField = (r, f) => (f === "check_reasons" ? checkReasons(r).concat(litigationCaution(r) ? "소송 미확인" : []).join(" | ") : r[f]);
   function rowsToCsv(rows) {
     return csvText([TABLE_CSV_FIELDS].concat(rows.map((r) => TABLE_CSV_FIELDS.map((f) => csvField(r, f)))));
   }
@@ -1895,28 +1945,16 @@
     if (dashState.loaded && !force) return;
     dashState.loaded = true;
     body.innerHTML = '<p class="dim">불러오는 중…</p>';
-    const checks = fetchChecks();
-    fetch("data/reviews.json", { cache: "no-cache" })
-      .then((res) => {
-        if (!res.ok) throw new Error("reviews.json " + res.status);
-        return res.json();
-      })
-      .then((data) => {
-        // 구버전(JSON 배열)과 신버전({ exported_at, rows })을 모두 지원한다.
-        const rows = Array.isArray(data) ? data : (Array.isArray(data.rows) ? data.rows : []);
-        return checks.then((c) => { attachChecks(rows, c); return data; });
-      })
-      .then((data) => {
-        dashState.rows = Array.isArray(data) ? data : (Array.isArray(data.rows) ? data.rows : []);
-        dashState.changes = verdictChanges(dashState.rows);
-        dashState.exportedAt = Array.isArray(data) ? "" : (data.exported_at || "");
+    loadReviewData(force)
+      .then(({ rows, exportedAt }) => {
+        dashState.rows = rows;
+        dashState.changes = verdictChanges(rows);
+        dashState.exportedAt = exportedAt;
         renderDashboard();
       })
       .catch(() => {
         dashState.loaded = false; // 다시 들어오면 새로 받아 본다
-        body.innerHTML =
-          '<p class="dim">집계 데이터를 아직 불러올 수 없습니다. 검토가 1건 이상 완료되고 ' +
-          '일일 집계(export)가 실행된 뒤 표시됩니다.</p>' + ghLinkHtml;
+        loadFailed(body, () => loadDashboard(true), ghLinkHtml);
       });
   }
 
@@ -1971,10 +2009,28 @@
 
     bindDashSubnav();
     revealDashMenu();
+    const jump = dashState.jump;
     bindDashTable();
     bindLitTable();
+    if (dashState.reveal && !(jump && /^\s*#\d+\s*$/.test(dashState.search))) showDashSection(); // 검토 하나의 주소는 그 행으로 옮긴다
+    dashState.reveal = false;
     bindTrend();
     bindLookup();
+  }
+
+  // 열린 메뉴의 첫머리가 화면 밖(또는 한참 아래)이면 보이게 옮긴다.
+  function showDashSection() {
+    const body = $("#dash-body"), panel = body && body.querySelector(".dash-panels");
+    if (!panel) return;
+    const top = panel.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight * 0.6) body.scrollIntoView({ block: "start" });
+  }
+  // 다음 쪽으로 넘겼을 때 새 목록의 첫 줄이 화면 위로 지나가 있으면 그 자리로 되돌린다.
+  function backToListTop(list) {
+    if (!list) return;
+    const nav = list.closest("#dash-body") && $(".dash-subnav");
+    const top = list.getBoundingClientRect().top - (nav ? nav.offsetHeight : 0) - 8;
+    if (top < 0) window.scrollBy(0, top);
   }
 
   // 좁은 화면에서 한 줄로 밀어 보는 세부 메뉴를, 지금 열린 메뉴가 보이는 자리까지 옮긴다.
@@ -2346,6 +2402,7 @@
     const badSourceUsable = badSource.filter((r) => r.verdict === "사용 가능").length;
 
     // '사용 가능' 판정이라도 사용 전에 확인할 것이 있는 검토: 한 줄 요약 + 이유별 목록
+    const litigUsable = rows.filter(litigationCaution).length;
     const usableCheck = rows.filter((r) => r.verdict === "사용 가능" && checkReasons(r).length).length;
     const warnItem = (n, text, where) => (n ? `<li><strong>${n}건</strong>은 ${text} ` +
       `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", ...where })}">목록 보기</a></li>` : "");
@@ -2370,6 +2427,8 @@
         warnItem(unsourcedUsable, "자료를 조회하지 않은 결과입니다.", { evidence: "없음" }) +
         warnItem(gapUsable, "일부 항목이 더 엄격하게 판단됐습니다.", { gap: true }) +
         `</ul></div>` : "") +
+      (litigUsable ? `<p class="dim">⚖️ 이와 별도로 ‘사용 가능’ 판정 중 <strong>${litigUsable}건</strong>은 관련 소송이 있는지 조사하지 못했습니다. ` +
+        `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", litigation: "확인 불가" })}">목록 보기</a></p>` : "") +
       `<div class="st-bar" role="img" aria-label="판정 분포: 사용 가능 ${counts["사용 가능"]}건, 추가 검토 필요 ${counts["추가 검토 필요"]}건, 사용 비권고 ${counts["사용 비권고"]}건, 미판정 ${counts["미판정"]}건">${segs}</div>` +
       `<div class="st-cards">${cards}</div>` +
       `<div class="st-risks">` +
@@ -2674,7 +2733,7 @@
       if (dashState.check === true ? !checkReasons(r).length : dashState.check && !checkReasons(r).includes(dashState.check)) return false;
       if (dashState.filter && verdictMeta(r.verdict).key !== dashState.filter) return false;
       if (dashState.confidence && confidenceMeta(r.review_confidence).key !== dashState.confidence) return false;
-      return matchesSearch(dashState.search, { name: r.dataset, author: r.author, number: r.issue });
+      return matchesSearch(dashState.search, { name: r.dataset, author: r.author, number: r.issue, repo: r.hf_repo });
     });
     return dashState.check && !dashState.sort ? byUrgency(rows) : sortRows(rows, dashState.sort);
   }
@@ -2780,6 +2839,7 @@
     const rows = all.slice(start, start + dashState.pageSize);
     updateDashPager(total, pages);
     const single = total === 1 && /^\s*#\d+\s*$/.test(dashState.search); // 검토 하나의 주소(reviewLink)로 열었으면 바로 펼친다
+    const isOpen = (r) => single || (keptView && keptView.open === String(r.issue));
 
     tbody.innerHTML = rows.map((r, idx) => {
       const vm = verdictMeta(r.verdict);
@@ -2794,8 +2854,8 @@
       const cm = confidenceMeta(r.review_confidence);
       const change = dashState.changes.get(r.issue);
       const main =
-        `<tr class="ds-row" data-idx="${idx}">` +
-        `<td><button type="button" class="ds-link" aria-expanded="${single}">${escapeHtml(r.dataset || ("#" + r.issue))}</button></td>` +
+        `<tr class="ds-row${isOpen(r) ? " open" : ""}" data-idx="${idx}" data-issue="${Number(r.issue)}">` +
+        `<td><button type="button" class="ds-link" aria-expanded="${!!isOpen(r)}">${escapeHtml(r.dataset || ("#" + r.issue))}</button></td>` +
         `<td><span class="vbadge ${vm.cls}">${vm.icon} ${escapeHtml(r.verdict || "미판정")}</span>` +
         `${r.previous_verdict ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(reReviewText(r))}</span></div>` : ""}` +
         `${change ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(verdictChangeText(change))}</span></div>` : ""}` +
@@ -2812,7 +2872,7 @@
         `<td class="dim" style="white-space:nowrap">${escapeHtml(r.model || "-")}</td>` +
         `<td class="dim" style="white-space:nowrap">${date}</td></tr>`;
       const detail =
-        `<tr class="detail-row" data-detail="${idx}"${single ? "" : " hidden"}><td colspan="9">${detailHtml(r)}</td></tr>`;
+        `<tr class="detail-row" data-detail="${idx}"${isOpen(r) ? "" : " hidden"}><td colspan="9">${detailHtml(r)}</td></tr>`;
       return main + detail;
     }).join("");
     labelCells(tbody);
@@ -2823,6 +2883,7 @@
       if (row) window.scrollBy(0, row.getBoundingClientRect().top - (nav ? nav.offsetHeight : 0) - 8);
     });
     dashState.jump = false;
+    if (keptView) keptView.open = null;
   }
 
   // 판단 근거의 `[출처 N](url)` 마크다운 링크를 짧은 클릭형 링크로 변환한다.
@@ -2986,9 +3047,10 @@
       });
     }
     const prev = $("#dash-prev");
-    if (prev) prev.addEventListener("click", () => { dashState.page -= 1; renderDashTbody(); });
+    const turn = (d) => { dashState.page += d; renderDashTbody(); backToListTop($("#dash-tbody")); };
+    if (prev) prev.addEventListener("click", () => turn(-1));
     const next = $("#dash-next");
-    if (next) next.addEventListener("click", () => { dashState.page += 1; renderDashTbody(); });
+    if (next) next.addEventListener("click", () => turn(1));
     const tbody = $("#dash-tbody");
     if (tbody) bindRowToggle(tbody);
     const evidenceSel = $("#dash-evidence");
@@ -3201,9 +3263,35 @@
   }
   initCellTooltip();
 
+  // 언어를 바꾸면 새로고침되므로 보던 쪽·펼친 검토·소송 검색어를 이어 간다(i18n.js 의 setLang 이 알려 준다).
+  window.addEventListener("i18n:leave", () => {
+    const open = document.querySelector("#dash-tbody .ds-row.open");
+    const { page, pageSize: size, litSearch, litKind, litPage, litPageSize } = dashState;
+    try {
+      sessionStorage.setItem("i18n_view", JSON.stringify({
+        dash: { page, pageSize: size, litSearch, litKind, litPage, litPageSize }, open: open && open.dataset.issue,
+        results: { page: currentPage, size: pageSize },
+      }));
+    } catch (e) { /* 저장하지 못하면 첫 쪽부터 보여준다 */ }
+  });
+  try {
+    keptView = JSON.parse(sessionStorage.getItem("i18n_view") || "null");
+    sessionStorage.removeItem("i18n_view");
+  } catch (e) { /* 무시 */ }
+
   // 최초 진입 시 해시가 가리키는 탭을 활성화(공유 링크로 바로 진입 지원).
   // 모든 상태 변수(dashState 등) 초기화 이후에 호출해야 TDZ 오류가 없다.
   applyTabFromHash();
+  if (keptView) {
+    Object.assign(dashState, keptView.dash);
+    pageSize = keptView.results.size;
+    if (pageSizeEl) pageSizeEl.value = String(pageSize);
+  }
+  // 새로고침·언어 전환으로 되살아난 입력에 맞춰 주소 확인·비슷한 검토 안내도 다시 보여준다.
+  ["dataset-name", "dataset-repo-url", "paper-url", "quick-input"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && el.value.trim()) el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
 
   // ---- 접근 암호 게이트 (약한 클라이언트 측 차단) ----
   async function sha256Hex(text) {
