@@ -830,8 +830,25 @@ def zenodo_record(rec_id: str) -> list[Evidence]:
              clean(f"{facts} | 설명: {desc}"))]
 
 
+def datacite_doi(doi: str) -> list[Evidence]:
+    """데이터 저장소가 DOI 를 등록하며 공개한 정보(DataCite). 이용 조건이 함께 적혀 있다."""
+    status, _, body = get(f"https://api.datacite.org/dois/{urllib.parse.quote(doi)}")
+    if status != 200:
+        return []
+    a = (json.loads(body).get("data") or {}).get("attributes") or {}
+    title = clean(" ".join(t.get("title") or "" for t in (a.get("titles") or [])[:1]) or doi, 200)
+    rights = "; ".join(dict.fromkeys(" ".join(filter(None, (r.get("rights"), r.get("rightsUri")))) for r in (a.get("rightsList") or [])[:4]))
+    facts = (f"license={rights or '미명시'}; publisher={a.get('publisher')}; type={(a.get('types') or {}).get('resourceTypeGeneral')}; "
+             f"year={a.get('publicationYear')}; creators={', '.join(c.get('name') or '' for c in (a.get('creators') or [])[:5])}")
+    about = " ".join(strip_tags(d.get("description") or "") for d in (a.get("descriptions") or [])[:3])
+    text = clean(about, 700) + (f" … {kw}" if (kw := keyword_windows(about, limit=1200, start=700)) else "")
+    return [(f"DataCite DOI 메타데이터 · {title}", f"https://doi.org/{doi}", clean(facts + (f" | 설명: {text}" if text else "")))]
+
+
 def crossref_doi(doi: str) -> list[Evidence]:
     status, _, body = get(f"https://api.crossref.org/works/{urllib.parse.quote(doi)}")
+    if status == 404:  # 논문이 아니라 데이터셋의 DOI
+        return datacite_doi(doi)
     if status != 200:
         return []
     m = json.loads(body).get("message") or {}
@@ -848,10 +865,30 @@ _SENTENCE_RE = re.compile(r"(?:[\w’'\-,()\"“”]{1,40} ){7}[\w’'\-,()\"“
 _CLOSED_SITES = ("paperswithcode.com",)
 
 
-def generic_page(url: str) -> list[Evidence]:
+_REFRESH_RE = re.compile(r"""<meta[^>]{0,80}http-equiv\s*=\s*["']?refresh[^>]{0,80}?url\s*=\s*['"]?([^"'>\s]{1,500})""", re.I)
+_FRAME_RE = re.compile(r"""<frame\s[^>]{0,200}?src\s*=\s*["']?([^"'>\s]{1,500})""", re.I)
+
+
+def moved_page(url: str, body: str) -> list[Evidence]:
+    """내용 없이 새 주소로 안내하거나(refresh) 틀만 있는(frame) 페이지: 안내한 곳을 읽는다. 근거의 주소는 요청한 것으로 둔다."""
+    targets = [m.group(1) for m in (_REFRESH_RE.search(body[:20_000]),) if m] or _FRAME_RE.findall(body[:20_000])[:3]
+    best: list[Evidence] = []
+    for target in targets:
+        target = urllib.parse.urljoin(url, htmllib.unescape(target))
+        if not target.startswith(("http://", "https://")) or target.split("#")[0] == url.split("#")[0]:
+            continue
+        kind, args = classify_url(target)
+        found = _fetch(kind, args) if kind != "generic" else generic_page(target, follow=False)
+        if found and (not best or len(found[0][2]) > len(best[0][2])):
+            best = found
+    return [(best[0][0], url, best[0][2]), *best[1:]] if best else []
+
+
+def generic_page(url: str, follow: bool = True) -> list[Evidence]:
     if (urllib.parse.urlparse(url).hostname or "").lower().removeprefix("www.") in _CLOSED_SITES:
         return []
-    status, ctype, body = get(url)
+    # ACL Anthology 의 PDF 주소는 초록이 적힌 같은 논문의 소개 페이지로 읽는다
+    status, ctype, body = get(re.sub(r"^(https?://aclanthology\.org/[\w.-]+?)(?:v\d+)?\.pdf$", r"\1/", url))
     if status != 200 or not body:
         return []
     if "html" not in ctype.lower() and "<html" not in body[:2000].lower():
@@ -864,7 +901,7 @@ def generic_page(url: str) -> list[Evidence]:
     if ld:
         parts.append(f"구조화 메타데이터(JSON-LD): {ld}")
     if not parts and not _SENTENCE_RE.search(pg["text"][:200_000]) and not _TERMS_RE.search(pg["text"]):
-        return []  # 내용을 스크립트로 그리는 화면. 읽은 것으로 치면 다른 자료를 더 찾지 않게 된다
+        return moved_page(url, body) if follow else []  # 내용을 스크립트로 그리는 화면. 읽은 것으로 치면 다른 자료를 더 찾지 않게 된다
     room = SNIPPET_MAX - sum(map(len, parts)) - min(len(pg["text"]), 500) - 60  # 뒤에 붙는 핵심 문장이 잘리지 않게
     kw = keyword_windows(pg["text"], limit=min(room, 2000), start=500)
     parts.append(f"본문 발췌: {clean(pg['text'], 500)}" + (f" … 핵심 문장: {kw}" if kw else ""))
@@ -918,6 +955,7 @@ def classify_url(url: str) -> tuple[str, tuple]:
 
 def find_urls(text: str) -> list[str]:
     """글에 적힌 주소들(중복 제거). 문장 부호는 떼고 한글 경로는 조회할 수 있는 꼴로 바꾼다."""
+    text = re.sub(r"(?<=\.pdf)(?=https?://)", " ", text or "")  # 구분 없이 이어 붙인 두 주소
     urls = (_NOTE_RE.sub(r"\1", u).rstrip(".,;:]'\"") for u in URL_RE.findall(text or ""))
     return list(dict.fromkeys(urllib.parse.quote(u, safe="%/:?#[]@!$&'()*+,;=~") for u in urls))
 
@@ -962,8 +1000,8 @@ MAX_SUGGESTED = 5
 
 def has_dataset_source(evidence: list[Evidence]) -> bool:
     """데이터셋 자체를 설명하는 자료(저장소·카드·홈페이지)가 있는가. 이름만 같은 후보·논문·백과 요약은 치지 않는다."""
-    return any(title.startswith(("Hugging Face", "GitHub", "Zenodo", "웹 문서")) and "후보" not in title
-               for title, _, _ in evidence)
+    return any(title.startswith(("Hugging Face", "GitHub", "Zenodo", "DataCite", "웹 문서")) and "후보" not in title
+               and "//aclanthology.org/" not in url for title, url, _ in evidence)
 
 
 def fetch_suggested(urls: list[str], known: list[Evidence], max_items: int = 6) -> list[Evidence]:

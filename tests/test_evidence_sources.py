@@ -585,6 +585,41 @@ class CompletenessTest(unittest.TestCase):
         with mock.patch.object(ES, "http_get", side_effect=AssertionError("다른 데이터셋으로 넘어가는 주소")):
             self.assertEqual(ES.generic_page("https://paperswithcode.com/dataset/coco"), [])
 
+    def test_pages_that_only_point_elsewhere_are_followed_once(self) -> None:
+        text = "<html><title>Dogs</title><p>This dataset has been built using images and annotation from another collection.</p></html>"
+        web = FakeWeb({"a.org/main.html": (200, "text/html", text),
+                       "a.org/frames": (200, "text/html", '<html><title>x</title><frameset><frame src="main.html"></frameset></html>'),
+                       "a.org/moved": (200, "text/html", '<meta http-equiv="refresh" content="0; URL=https://a.org/main.html" />'),
+                       "a.org/loop": (200, "text/html", '<meta http-equiv="refresh" content="0; url=https://a.org/loop2">'),
+                       "a.org/inside": (200, "text/html", '<meta http-equiv="refresh" content="0; url=http://127.0.0.1/admin">')})
+        with mock.patch.object(ES, "http_get", web):
+            for page in ("frames", "moved"):
+                url = f"https://a.org/{page}"
+                found = ES.generic_page(url)
+                self.assertIn("built using images", found[0][2])
+                self.assertTrue(ES.was_read(url, found))
+            self.assertEqual(ES.generic_page("https://a.org/loop"), [])
+        started = time.monotonic()
+        for page in ("<meta " * 5_000, "<frame " * 5_000, '<meta http-equiv="refresh"' * 3_000):
+            ES.moved_page("https://a.org/", page)
+        self.assertLess(time.monotonic() - started, 5)
+        with self.assertRaises(ValueError):  # 안내한 곳이 내부 주소면 열지 않는다
+            ES.moved_page("https://a.org/inside", '<meta http-equiv="refresh" content="0; url=http://127.0.0.1/admin">')
+
+    def test_a_dataset_doi_is_looked_up_where_datasets_are_registered(self) -> None:
+        record = {"data": {"attributes": {"titles": [{"title": "Walks"}], "publisher": "Some Archive", "types": {"resourceTypeGeneral": "Dataset"},
+                                          "rightsList": [{"rights": "CC BY 4.0", "rightsUri": "https://creativecommons.org/licenses/by/4.0/"}],
+                                          "creators": [{"name": "Kim"}], "descriptions": [{"description": "<p>Recorded with consent.</p>"}], "publicationYear": 2020}}}
+        with mock.patch.object(ES, "http_get", FakeWeb({"api.datacite.org/dois/10.1/data": (200, "application/json", json.dumps(record))})):
+            found = ES.crossref_doi("10.1/data")
+        self.assertIn("license=CC BY 4.0 https://creativecommons.org/licenses/by/4.0/", found[0][2])
+        self.assertIn("Recorded with consent.", found[0][2])
+        self.assertTrue(ES.was_read("https://doi.org/10.1/data", found) and ES.has_dataset_source(found))
+
+    def test_two_addresses_written_without_a_space(self) -> None:
+        self.assertEqual(ES.find_urls("https://a.org/x.pdfhttps://a.org/y.pdf"), ["https://a.org/x.pdf", "https://a.org/y.pdf"])
+        self.assertEqual(ES.find_urls("https://web.archive.org/web/2020/https://a.org/x"), ["https://web.archive.org/web/2020/https://a.org/x"])
+
     def test_empty_parts_of_a_card_do_not_use_up_the_excerpt(self) -> None:
         card = ("# Card\n\n## Table of Contents\n- [License](#license)\n  - [Uses](#uses)\n\n<!-- fill in the license here -->\nA set of questions.\n"
                 "### Curation\n\n### Uses\n[More Information Needed]\n" + "Filler text about models. " * 80 +
