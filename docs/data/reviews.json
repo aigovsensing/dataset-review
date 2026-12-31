@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-31T11:27:40.318174Z",
+  "exported_at": "2026-12-31T11:35:05.892950Z",
   "rows": [
     {
       "issue": 444,
@@ -41,7 +41,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "FudanSELab/ClassEval"
     },
     {
       "issue": 443,
@@ -83,7 +84,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "madrylab/gsm8k-platinum"
     },
     {
       "issue": 442,
@@ -125,7 +127,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "cruxeval-org/cruxeval"
     },
     {
       "issue": 441,
@@ -167,7 +170,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "hkust-nlp/LeetCode-O"
     },
     {
       "issue": 440,
@@ -209,7 +213,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 439,
@@ -251,7 +256,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 438,
@@ -293,7 +299,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "fraisdufour/templates-verbs"
     },
     {
       "issue": 437,
@@ -335,7 +342,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "laitifranz/MemBench"
     },
     {
       "issue": 436,
@@ -377,7 +385,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 435,
@@ -419,7 +428,8 @@
       "state": "open",
       "comments": 3,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "drt/kqa_pro"
     },
     {
       "issue": 434,
@@ -461,7 +471,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "nvidia/PhysicalAI-SimReady-Warehouse-01"
     },
     {
       "issue": 433,
@@ -503,7 +514,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 432,
@@ -545,7 +557,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "byml/UniVTAC"
     },
     {
       "issue": 431,
@@ -587,7 +600,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 430,
@@ -629,7 +643,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 429,
@@ -671,7 +686,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 428,
@@ -713,7 +729,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 427,
@@ -755,7 +772,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "nvidia/Nemotron-Personas-USA"
     },
     {
       "issue": 426,
@@ -797,7 +815,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "nvidia/Nemotron-Personas-Singapore"
     },
     {
       "issue": 425,
@@ -839,7 +858,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "nvidia/Nemotron-Personas-Brazil"
     },
     {
       "issue": 424,
@@ -881,7 +901,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "nvidia/Nemotron-Personas-India"
     },
     {
       "issue": 423,
@@ -923,7 +944,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "nvidia/Nemotron-Personas-Japan"
     },
     {
       "issue": 422,
@@ -965,7 +987,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "nvidia/Nemotron-PII"
     },
     {
       "issue": 421,
@@ -1007,7 +1030,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "nvidia/Nemotron-Personas-Korea"
     },
     {
       "issue": 420,
@@ -1049,7 +1073,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 419,
@@ -1091,7 +1116,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "BTX24/turkish-privacy-pii-ner"
     },
     {
       "issue": 418,
@@ -1133,7 +1159,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "hivetrace/pii-bench"
     },
     {
       "issue": 417,
@@ -1175,7 +1202,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "Powpowpow23/ru-pii-ner-data"
     },
     {
       "issue": 416,
@@ -1217,7 +1245,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "Bayanat-Labs/arabic-pii-eval"
     },
     {
       "issue": 415,
@@ -1259,7 +1288,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "mabahboh/sitr-arabic-pii"
     },
     {
       "issue": 414,
@@ -1301,7 +1331,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "Bayanat-Labs/arabic-pii-eval"
     },
     {
       "issue": 413,
@@ -1343,7 +1374,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "mabahboh/sitr-arabic-pii"
     },
     {
       "issue": 412,
@@ -1385,7 +1417,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "yusuf-said/turkish-privacy-filter-dataset"
     },
     {
       "issue": 411,
@@ -1427,7 +1460,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "neondijital/neonredact-tr"
     },
     {
       "issue": 410,
@@ -1469,7 +1503,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "gretelai/gretel-pii-masking-en-v1"
     },
     {
       "issue": 409,
@@ -1511,7 +1546,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "gretelai/synthetic_pii_finance_multilingual"
     },
     {
       "issue": 408,
@@ -1553,7 +1589,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "DuckerMaster/Thai-PII-Synthetic"
     },
     {
       "issue": 407,
@@ -1595,7 +1632,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "Pranshurs/ylemis-india-pii-benchmark"
     },
     {
       "issue": 406,
@@ -1637,7 +1675,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 405,
@@ -1679,7 +1718,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 404,
@@ -1721,7 +1761,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 403,
@@ -1763,7 +1804,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 402,
@@ -1805,7 +1847,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 401,
@@ -1847,7 +1890,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "XiaoZhang98/OntoURL"
     },
     {
       "issue": 400,
@@ -1889,7 +1933,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "oeg/CQ4OE"
     },
     {
       "issue": 399,
@@ -1931,7 +1976,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "pzalavad/HelmetDataset"
     },
     {
       "issue": 398,
@@ -1973,7 +2019,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 397,
@@ -2015,7 +2062,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "BiXie/multimodalqa"
     },
     {
       "issue": 396,
@@ -2057,7 +2105,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 395,
@@ -2099,7 +2148,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "HuggingFaceFW/fineweb-2"
     },
     {
       "issue": 394,
@@ -2141,7 +2191,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 393,
@@ -2183,7 +2234,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 392,
@@ -2225,7 +2277,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 391,
@@ -2267,7 +2320,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 390,
@@ -2309,7 +2363,8 @@
       "state": "open",
       "comments": 3,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 389,
@@ -2351,7 +2406,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "mixed-modality-search/MixBench2026"
     },
     {
       "issue": 388,
@@ -2393,7 +2449,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 387,
@@ -2435,7 +2492,8 @@
       "state": "open",
       "comments": 3,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "EasonXiao-888/SpatialEdit-500K"
     },
     {
       "issue": 386,
@@ -2477,7 +2535,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "BleachNick/UltraEdit"
     },
     {
       "issue": 385,
@@ -2519,7 +2578,8 @@
       "state": "open",
       "comments": 9,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "materials-toolkits/materials-project"
     },
     {
       "issue": 384,
@@ -2561,7 +2621,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 383,
@@ -2603,7 +2664,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "FAIR-Chem/OMat24"
     },
     {
       "issue": 382,
@@ -2645,7 +2707,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 381,
@@ -2687,7 +2750,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 380,
@@ -2729,7 +2793,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 379,
@@ -2771,7 +2836,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 378,
@@ -2813,7 +2879,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 377,
@@ -2855,7 +2922,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "Hritikbansal/VideoPhy"
     },
     {
       "issue": 376,
@@ -2897,7 +2965,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 375,
@@ -2939,7 +3008,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 374,
@@ -2981,7 +3051,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 373,
@@ -3023,7 +3094,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 372,
@@ -3065,7 +3137,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "m-bain/EgoSchema"
     },
     {
       "issue": 371,
@@ -3107,7 +3180,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 370,
@@ -3149,7 +3223,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 369,
@@ -3191,7 +3266,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 368,
@@ -3233,7 +3309,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 367,
@@ -3275,7 +3352,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 366,
@@ -3317,7 +3395,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "pyp1/OVEN"
     },
     {
       "issue": 365,
@@ -3359,7 +3438,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 364,
@@ -3401,7 +3481,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 363,
@@ -3443,7 +3524,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 362,
@@ -3485,7 +3567,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 361,
@@ -3527,7 +3610,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 360,
@@ -3569,7 +3653,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 359,
@@ -3611,7 +3696,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 358,
@@ -3653,7 +3739,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 357,
@@ -3695,7 +3782,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 356,
@@ -3737,7 +3825,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "FanqingM/MMK12"
     },
     {
       "issue": 355,
@@ -3779,7 +3868,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "MMMU/MMMU_Pro"
     },
     {
       "issue": 354,
@@ -3821,7 +3911,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 353,
@@ -3863,7 +3954,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "We-Math/We-Math"
     },
     {
       "issue": 352,
@@ -3905,7 +3997,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": "TIGER-Lab/ViRL39K"
     },
     {
       "issue": 351,
@@ -3947,7 +4040,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 350,
@@ -3989,7 +4083,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "공개 자료"
+      "evidence": "공개 자료",
+      "hf_repo": ""
     },
     {
       "issue": 349,
@@ -4031,7 +4126,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 348,
@@ -4073,7 +4169,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 347,
@@ -4115,7 +4212,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 346,
@@ -4157,7 +4255,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 345,
@@ -4199,7 +4298,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 344,
@@ -4241,7 +4341,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 343,
@@ -4283,7 +4384,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 342,
@@ -4325,7 +4427,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 341,
@@ -4367,7 +4470,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "miracl/miracl"
     },
     {
       "issue": 340,
@@ -4409,7 +4513,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 339,
@@ -4451,7 +4556,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 338,
@@ -4493,7 +4599,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 337,
@@ -4535,7 +4642,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 336,
@@ -4577,7 +4685,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 335,
@@ -4619,7 +4728,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 334,
@@ -4661,7 +4771,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 333,
@@ -4703,7 +4814,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 332,
@@ -4745,7 +4857,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 331,
@@ -4787,7 +4900,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 330,
@@ -4829,7 +4943,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 329,
@@ -4871,7 +4986,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 328,
@@ -4913,7 +5029,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "Zevin2023/SEAGULL-100w"
     },
     {
       "issue": 327,
@@ -4955,7 +5072,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 326,
@@ -4997,7 +5115,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 325,
@@ -5039,7 +5158,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 324,
@@ -5081,7 +5201,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "allenai/reward-bench-2"
     },
     {
       "issue": 323,
@@ -5123,7 +5244,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 322,
@@ -5165,7 +5287,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 321,
@@ -5207,7 +5330,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 320,
@@ -5249,7 +5373,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 319,
@@ -5291,7 +5416,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 318,
@@ -5333,7 +5459,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 317,
@@ -5375,7 +5502,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 316,
@@ -5417,7 +5545,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 315,
@@ -5459,7 +5588,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 314,
@@ -5501,7 +5631,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 313,
@@ -5543,7 +5674,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 312,
@@ -5585,7 +5717,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 311,
@@ -5627,7 +5760,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "InternRobotics/RoboInter-Data"
     },
     {
       "issue": 310,
@@ -5669,7 +5803,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "InternRobotics/InternData-A1"
     },
     {
       "issue": 309,
@@ -5711,7 +5846,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 308,
@@ -5753,7 +5889,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "x-humanoid-robomind/RoboMIND"
     },
     {
       "issue": 307,
@@ -5795,7 +5932,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "robotics-diffusion-transformer/rdt-ft-data"
     },
     {
       "issue": 306,
@@ -5837,7 +5975,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "VITRA-VLA/VITRA-1M"
     },
     {
       "issue": 305,
@@ -5879,7 +6018,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "nvidia/PointWorld-DROID"
     },
     {
       "issue": 304,
@@ -5921,7 +6061,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 303,
@@ -5963,7 +6104,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 302,
@@ -6005,7 +6147,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 301,
@@ -6047,7 +6190,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 300,
@@ -6089,7 +6233,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 299,
@@ -6131,7 +6276,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 298,
@@ -6173,7 +6319,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 297,
@@ -6215,7 +6362,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 296,
@@ -6257,7 +6405,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 295,
@@ -6299,7 +6448,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 294,
@@ -6341,7 +6491,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "eugenesiow/BSD100"
     },
     {
       "issue": 293,
@@ -6383,7 +6534,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 292,
@@ -6425,7 +6577,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "zdafeng/FlareReal600"
     },
     {
       "issue": 291,
@@ -6467,7 +6620,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "NJU-LINK/OmniVideoBench"
     },
     {
       "issue": 290,
@@ -6509,7 +6663,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "liarliar/Daily-Omni"
     },
     {
       "issue": 289,
@@ -6551,7 +6706,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 288,
@@ -6593,7 +6749,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "VincenzoLomonaco/core50"
     },
     {
       "issue": 287,
@@ -6635,7 +6792,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 286,
@@ -6677,7 +6835,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 285,
@@ -6719,7 +6878,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 284,
@@ -6761,7 +6921,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 283,
@@ -6803,7 +6964,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 282,
@@ -6845,7 +7007,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 281,
@@ -6887,7 +7050,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 280,
@@ -6929,7 +7093,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 279,
@@ -6971,7 +7136,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 278,
@@ -7013,7 +7179,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 277,
@@ -7055,7 +7222,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 276,
@@ -7097,7 +7265,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "facebook/belebele"
     },
     {
       "issue": 275,
@@ -7139,7 +7308,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 274,
@@ -7181,7 +7351,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "Davlan/sib200"
     },
     {
       "issue": 273,
@@ -7223,7 +7394,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 272,
@@ -7265,7 +7437,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 271,
@@ -7307,7 +7480,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "facebook/flores"
     },
     {
       "issue": 270,
@@ -7349,7 +7523,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 269,
@@ -7391,7 +7566,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "djghosh13/GenEval"
     },
     {
       "issue": 268,
@@ -7433,7 +7609,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "nateraw/parti-prompts"
     },
     {
       "issue": 267,
@@ -7475,7 +7652,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "tau/commonsense_qa"
     },
     {
       "issue": 266,
@@ -7517,7 +7695,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "DKYoon/SlimPajama-6B"
     },
     {
       "issue": 265,
@@ -7559,7 +7738,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "explodinggradients/hover"
     },
     {
       "issue": 264,
@@ -7601,7 +7781,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "likaixin/ScreenSpot-Pro"
     },
     {
       "issue": 263,
@@ -7643,7 +7824,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "ServiceNow/ui-vision"
     },
     {
       "issue": 262,
@@ -7685,7 +7867,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "evalplus/humanevalplus"
     },
     {
       "issue": 261,
@@ -7727,7 +7910,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "zwhe99/commonsense_170k"
     },
     {
       "issue": 260,
@@ -7769,7 +7953,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 259,
@@ -7811,7 +7996,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 258,
@@ -7853,7 +8039,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "HuggingFaceTB/smollm-corpus"
     },
     {
       "issue": 257,
@@ -7895,7 +8082,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 256,
@@ -7937,7 +8125,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 255,
@@ -7979,7 +8168,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 254,
@@ -8021,7 +8211,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 253,
@@ -8063,7 +8254,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "ai4ce/SeeDo"
     },
     {
       "issue": 252,
@@ -8105,7 +8297,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "BoJack/MMAR"
     },
     {
       "issue": 251,
@@ -8147,7 +8340,8 @@
       "state": "open",
       "comments": 3,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 250,
@@ -8189,7 +8383,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 249,
@@ -8231,7 +8426,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "PolyAI/minds14"
     },
     {
       "issue": 248,
@@ -8273,7 +8469,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 247,
@@ -8315,7 +8512,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "inclusionAI/AudioMCQ"
     },
     {
       "issue": 246,
@@ -8357,7 +8555,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "internlm/STAR-Bench"
     },
     {
       "issue": 245,
@@ -8399,7 +8598,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "pyp1/LibriSpeechQA"
     },
     {
       "issue": 244,
@@ -8441,7 +8641,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "ddwang2000/MMSU"
     },
     {
       "issue": 243,
@@ -8483,7 +8684,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 242,
@@ -8525,7 +8727,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "tatsu-lab/alpaca"
     },
     {
       "issue": 241,
@@ -8567,7 +8770,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "philschmid/mt-bench"
     },
     {
       "issue": 240,
@@ -8609,7 +8813,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 239,
@@ -8651,7 +8856,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 238,
@@ -8693,7 +8899,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 237,
@@ -8735,7 +8942,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 236,
@@ -8777,7 +8985,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 235,
@@ -8819,7 +9028,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 234,
@@ -8861,7 +9071,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 233,
@@ -8903,7 +9114,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 232,
@@ -8945,7 +9157,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "maum-ai/KOFFVQA_Data"
     },
     {
       "issue": 231,
@@ -8987,7 +9200,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "lmms-lab/OCRBench-v2"
     },
     {
       "issue": 230,
@@ -9029,7 +9243,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "wulipc/CC-OCR"
     },
     {
       "issue": 229,
@@ -9071,7 +9286,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "NCSOFT/K-SEED"
     },
     {
       "issue": 228,
@@ -9113,7 +9329,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "ByteDance/MTVQA"
     },
     {
       "issue": 227,
@@ -9155,7 +9372,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "tabtoyou/KRETA"
     },
     {
       "issue": 226,
@@ -9197,7 +9415,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "nvidia/OCR-Synthetic-Multilingual-v1"
     },
     {
       "issue": 225,
@@ -9239,7 +9458,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 224,
@@ -9281,7 +9501,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 223,
@@ -9323,7 +9544,8 @@
       "state": "closed",
       "comments": 0,
       "web_search": "",
-      "evidence": ""
+      "evidence": "",
+      "hf_repo": ""
     },
     {
       "issue": 222,
@@ -9365,7 +9587,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "TianxingChen/RoboTwin2.0"
     },
     {
       "issue": 221,
@@ -9407,7 +9630,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 220,
@@ -9449,7 +9673,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "gsarti/clean_mc4_it"
     },
     {
       "issue": 219,
@@ -9491,7 +9716,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "hkust-nlp/dart-math-hard"
     },
     {
       "issue": 218,
@@ -9533,7 +9759,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 217,
@@ -9575,7 +9802,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 216,
@@ -9617,7 +9845,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 215,
@@ -9659,7 +9888,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 214,
@@ -9701,7 +9931,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 213,
@@ -9743,7 +9974,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "PolyAI/banking77"
     },
     {
       "issue": 212,
@@ -9785,7 +10017,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 211,
@@ -9827,7 +10060,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 210,
@@ -9869,7 +10103,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 209,
@@ -9911,7 +10146,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 208,
@@ -9953,7 +10189,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 207,
@@ -9995,7 +10232,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 206,
@@ -10037,7 +10275,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 205,
@@ -10079,7 +10318,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 204,
@@ -10121,7 +10361,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "Datadog/BOOM"
     },
     {
       "issue": 203,
@@ -10163,7 +10404,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 202,
@@ -10205,7 +10447,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 201,
@@ -10247,7 +10490,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "TalTechNLP/voxlingua107"
     },
     {
       "issue": 200,
@@ -10289,7 +10533,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "ylacombe/english_dialects"
     },
     {
       "issue": 199,
@@ -10331,7 +10576,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 198,
@@ -10373,7 +10619,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 197,
@@ -10415,7 +10662,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 196,
@@ -10457,7 +10705,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "espnet/yodas"
     },
     {
       "issue": 195,
@@ -10499,7 +10748,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 194,
@@ -10541,7 +10791,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 193,
@@ -10583,7 +10834,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 192,
@@ -10625,7 +10877,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 191,
@@ -10667,7 +10920,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 190,
@@ -10709,7 +10963,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 189,
@@ -10751,7 +11006,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 188,
@@ -10793,7 +11049,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 187,
@@ -10835,7 +11092,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 186,
@@ -10877,7 +11135,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 185,
@@ -10919,7 +11178,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "yifengzhu-hf/LIBERO-datasets"
     },
     {
       "issue": 184,
@@ -10961,7 +11221,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 183,
@@ -11003,7 +11264,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 182,
@@ -11045,7 +11307,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 181,
@@ -11087,7 +11350,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 180,
@@ -11129,7 +11393,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 179,
@@ -11171,7 +11436,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "causal-nlp/corr2cause"
     },
     {
       "issue": 178,
@@ -11213,7 +11479,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 177,
@@ -11255,7 +11522,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 176,
@@ -11297,7 +11565,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 175,
@@ -11339,7 +11608,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 174,
@@ -11381,7 +11651,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "ulab-ai/Time-Bench"
     },
     {
       "issue": 173,
@@ -11423,7 +11694,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 172,
@@ -11465,7 +11737,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "Salesforce/GiftEval"
     },
     {
       "issue": 171,
@@ -11507,7 +11780,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "theforecastingcompany/GiftEvalPretrain"
     },
     {
       "issue": 170,
@@ -11549,7 +11823,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 169,
@@ -11591,7 +11866,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 168,
@@ -11633,7 +11909,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 167,
@@ -11675,7 +11952,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 166,
@@ -11717,7 +11995,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 165,
@@ -11759,7 +12038,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "lerobot/droid"
     },
     {
       "issue": 164,
@@ -11801,7 +12081,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 163,
@@ -11843,7 +12124,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 162,
@@ -11885,7 +12167,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 161,
@@ -11927,7 +12210,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 160,
@@ -11969,7 +12253,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "HuggingFaceFW/fineweb-edu"
     },
     {
       "issue": 159,
@@ -12011,7 +12296,8 @@
       "state": "closed",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "klue/klue"
     },
     {
       "issue": 158,
@@ -12053,7 +12339,8 @@
       "state": "closed",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 157,
@@ -12095,7 +12382,8 @@
       "state": "closed",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 156,
@@ -12137,7 +12425,8 @@
       "state": "closed",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "nvidia/Nemotron-Personas-Korea"
     },
     {
       "issue": 155,
@@ -12179,7 +12468,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 154,
@@ -12221,7 +12511,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 153,
@@ -12263,7 +12554,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 152,
@@ -12305,7 +12597,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 151,
@@ -12347,7 +12640,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "Ahren09/ToolAlpaca"
     },
     {
       "issue": 150,
@@ -12389,7 +12683,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 149,
@@ -12431,7 +12726,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 148,
@@ -12473,7 +12769,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "mjuicem/StreamingBench"
     },
     {
       "issue": 147,
@@ -12515,7 +12812,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "longvideobench/LongVideoBench"
     },
     {
       "issue": 146,
@@ -12557,7 +12855,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 145,
@@ -12599,7 +12898,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": "vgg/queryd"
     },
     {
       "issue": 144,
@@ -12641,7 +12941,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 143,
@@ -12683,7 +12984,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 142,
@@ -12725,7 +13027,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 141,
@@ -12767,7 +13070,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 140,
@@ -12809,7 +13113,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 139,
@@ -12851,7 +13156,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 137,
@@ -12893,7 +13199,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 136,
@@ -12935,7 +13242,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 135,
@@ -12977,7 +13285,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 132,
@@ -13019,7 +13328,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 124,
@@ -13061,7 +13371,8 @@
       "state": "open",
       "comments": 26,
       "web_search": "아니오",
-      "evidence": "없음"
+      "evidence": "없음",
+      "hf_repo": ""
     },
     {
       "issue": 123,
@@ -13103,7 +13414,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 122,
@@ -13145,7 +13457,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "agentica-org/DeepScaleR-Preview-Dataset"
     },
     {
       "issue": 121,
@@ -13187,7 +13500,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "MathArena/aime_2026"
     },
     {
       "issue": 120,
@@ -13229,7 +13543,8 @@
       "state": "open",
       "comments": 3,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 119,
@@ -13271,7 +13586,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 118,
@@ -13313,7 +13629,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 117,
@@ -13355,7 +13672,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "unimelb-nlp/wikiann"
     },
     {
       "issue": 116,
@@ -13397,7 +13715,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "wolframko/russian-pii-66k"
     },
     {
       "issue": 115,
@@ -13439,7 +13758,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "ai4privacy/pii-masking-openpii-1.5m"
     },
     {
       "issue": 114,
@@ -13481,7 +13801,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "gorkem371/pii-intent-detection-multilingual"
     },
     {
       "issue": 113,
@@ -13523,7 +13844,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "zrgong/PST50"
     },
     {
       "issue": 112,
@@ -13565,7 +13887,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "uunicee/HalLoc"
     },
     {
       "issue": 111,
@@ -13607,7 +13930,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "HuggingFaceM4/LocalizedNarratives"
     },
     {
       "issue": 110,
@@ -13649,7 +13973,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 109,
@@ -13691,7 +14016,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 108,
@@ -13733,7 +14059,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 107,
@@ -13775,7 +14102,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 106,
@@ -13817,7 +14145,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "allenai/WildChat"
     },
     {
       "issue": 105,
@@ -13859,7 +14188,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 104,
@@ -13901,7 +14231,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 103,
@@ -13943,7 +14274,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 102,
@@ -13985,7 +14317,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 101,
@@ -14027,7 +14360,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 100,
@@ -14069,7 +14403,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 99,
@@ -14111,7 +14446,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 98,
@@ -14153,7 +14489,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 97,
@@ -14195,7 +14532,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 96,
@@ -14237,7 +14575,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 95,
@@ -14279,7 +14618,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 94,
@@ -14321,7 +14661,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 93,
@@ -14363,7 +14704,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 92,
@@ -14405,7 +14747,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 91,
@@ -14447,7 +14790,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 90,
@@ -14489,7 +14833,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "yiqun/referit"
     },
     {
       "issue": 89,
@@ -14531,7 +14876,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 88,
@@ -14573,7 +14919,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 87,
@@ -14615,7 +14962,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 86,
@@ -14657,7 +15005,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "KlingTeam/MultiCamVideo-Dataset"
     },
     {
       "issue": 85,
@@ -14699,7 +15048,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 84,
@@ -14741,7 +15091,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "Aman279/Locomo"
     },
     {
       "issue": 83,
@@ -14783,7 +15134,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "dgslibisey/MuSiQue"
     },
     {
       "issue": 82,
@@ -14825,7 +15177,8 @@
       "state": "open",
       "comments": 3,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "xiaowu0162/longmemeval-cleaned"
     },
     {
       "issue": 81,
@@ -14867,7 +15220,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 80,
@@ -14909,7 +15263,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 79,
@@ -14951,7 +15306,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 78,
@@ -14993,7 +15349,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "Voxel51/Urban100"
     },
     {
       "issue": 77,
@@ -15035,7 +15392,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 76,
@@ -15077,7 +15435,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "yangtao9009/Flickr2K"
     },
     {
       "issue": 75,
@@ -15119,7 +15478,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 74,
@@ -15161,7 +15521,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 73,
@@ -15203,7 +15564,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 72,
@@ -15245,7 +15607,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "eugenesiow/Div2k"
     },
     {
       "issue": 71,
@@ -15287,7 +15650,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 70,
@@ -15329,7 +15693,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "yangtao9009/DIV8K"
     },
     {
       "issue": 69,
@@ -15371,7 +15736,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 68,
@@ -15413,7 +15779,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 67,
@@ -15455,7 +15822,8 @@
       "state": "open",
       "comments": 6,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 66,
@@ -15497,7 +15865,8 @@
       "state": "closed",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 65,
@@ -15539,7 +15908,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 64,
@@ -15581,7 +15951,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "multimodalart/vintage-ads"
     },
     {
       "issue": 63,
@@ -15623,7 +15994,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "Iceclear/AVA"
     },
     {
       "issue": 62,
@@ -15665,7 +16037,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "togethercomputer/RedPajama-Data-V2"
     },
     {
       "issue": 61,
@@ -15707,7 +16080,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 60,
@@ -15749,7 +16123,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 59,
@@ -15791,7 +16166,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 58,
@@ -15833,7 +16209,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "DreamMr/HR-Bench"
     },
     {
       "issue": 57,
@@ -15875,7 +16252,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "Lancelot53/clevr-change"
     },
     {
       "issue": 56,
@@ -15917,7 +16295,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "openai/BrowseCompLongContext"
     },
     {
       "issue": 55,
@@ -15959,7 +16338,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 54,
@@ -16001,7 +16381,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "allenai/WildBench"
     },
     {
       "issue": 53,
@@ -16043,7 +16424,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 52,
@@ -16085,7 +16467,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 51,
@@ -16127,7 +16510,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 50,
@@ -16169,7 +16553,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "harborframework/terminal-bench-2.0"
     },
     {
       "issue": 49,
@@ -16211,7 +16596,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "SWE-Gym/SWE-Gym"
     },
     {
       "issue": 48,
@@ -16253,7 +16639,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 47,
@@ -16295,7 +16682,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 46,
@@ -16337,7 +16725,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "ByteDance-Seed/Multi-SWE-bench"
     },
     {
       "issue": 45,
@@ -16379,7 +16768,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 44,
@@ -16421,7 +16811,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "cais/hle"
     },
     {
       "issue": 43,
@@ -16463,7 +16854,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 42,
@@ -16505,7 +16897,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 41,
@@ -16547,7 +16940,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "AssistantBench/AssistantBench"
     },
     {
       "issue": 40,
@@ -16589,7 +16983,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 39,
@@ -16631,7 +17026,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "liminghao1630/API-Bank"
     },
     {
       "issue": 38,
@@ -16673,7 +17069,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "hkust-nlp/agentboard"
     },
     {
       "issue": 37,
@@ -16715,7 +17112,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 36,
@@ -16757,7 +17155,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "GAIR/AgencyBench"
     },
     {
       "issue": 35,
@@ -16799,7 +17198,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "Sylvest/LIBERO-plus"
     },
     {
       "issue": 32,
@@ -16841,7 +17241,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 31,
@@ -16883,7 +17284,8 @@
       "state": "open",
       "comments": 6,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "openslr/librispeech_asr"
     },
     {
       "issue": 30,
@@ -16925,7 +17327,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "taesiri/imagenet-hard"
     },
     {
       "issue": 29,
@@ -16967,7 +17370,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "openai/gsm8k"
     },
     {
       "issue": 28,
@@ -17009,7 +17413,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "tatsu-lab/alpaca_eval"
     },
     {
       "issue": 27,
@@ -17051,7 +17456,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "nlile/mbpp"
     },
     {
       "issue": 26,
@@ -17093,7 +17499,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "HIT-TMG/KaLM-embedding-pretrain-data"
     },
     {
       "issue": 25,
@@ -17135,7 +17542,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "KaLM-Embedding/KaLM-embedding-finetuning-data"
     },
     {
       "issue": 24,
@@ -17177,7 +17585,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 23,
@@ -17219,7 +17628,8 @@
       "state": "closed",
       "comments": 3,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 22,
@@ -17261,7 +17671,8 @@
       "state": "closed",
       "comments": 3,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "uoft-cs/cifar10"
     },
     {
       "issue": 21,
@@ -17303,7 +17714,8 @@
       "state": "closed",
       "comments": 5,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "ylecun/mnist"
     },
     {
       "issue": 20,
@@ -17345,7 +17757,8 @@
       "state": "open",
       "comments": 3,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 19,
@@ -17387,7 +17800,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 18,
@@ -17429,7 +17843,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 17,
@@ -17471,7 +17886,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 16,
@@ -17513,7 +17929,8 @@
       "state": "open",
       "comments": 19,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 15,
@@ -17555,7 +17972,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "chujiezheng/wizard_of_wikipedia"
     },
     {
       "issue": 14,
@@ -17597,7 +18015,8 @@
       "state": "open",
       "comments": 2,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "openai/gsm8k"
     },
     {
       "issue": 13,
@@ -17639,7 +18058,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 12,
@@ -17681,7 +18101,8 @@
       "state": "open",
       "comments": 5,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 11,
@@ -17723,7 +18144,8 @@
       "state": "open",
       "comments": 6,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "stanfordnlp/sst2"
     },
     {
       "issue": 10,
@@ -17765,7 +18187,8 @@
       "state": "open",
       "comments": 6,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "TIGER-Lab/GenAI-Bench"
     },
     {
       "issue": 9,
@@ -17807,7 +18230,8 @@
       "state": "open",
       "comments": 7,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "yuvalkirstain/pickapic_v1"
     },
     {
       "issue": 8,
@@ -17849,7 +18273,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "Xkev/LLaVA-CoT-100k"
     },
     {
       "issue": 7,
@@ -17891,7 +18316,8 @@
       "state": "open",
       "comments": 4,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 6,
@@ -17933,7 +18359,8 @@
       "state": "closed",
       "comments": 3,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "ylecun/mnist"
     },
     {
       "issue": 5,
@@ -17975,7 +18402,8 @@
       "state": "open",
       "comments": 7,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "nvidia/OpenMathInstruct-2"
     },
     {
       "issue": 4,
@@ -18017,7 +18445,8 @@
       "state": "open",
       "comments": 10,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 3,
@@ -18059,7 +18488,8 @@
       "state": "closed",
       "comments": 9,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": ""
     },
     {
       "issue": 2,
@@ -18101,7 +18531,8 @@
       "state": "closed",
       "comments": 3,
       "web_search": "",
-      "evidence": ""
+      "evidence": "",
+      "hf_repo": ""
     },
     {
       "issue": 1,
@@ -18143,7 +18574,8 @@
       "state": "open",
       "comments": 6,
       "web_search": "예",
-      "evidence": "웹검색"
+      "evidence": "웹검색",
+      "hf_repo": "google/cvss"
     }
   ]
 }

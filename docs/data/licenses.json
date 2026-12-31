@@ -1,0 +1,1767 @@
+{
+ "checked_at": "2026-12-31T11:35:05Z",
+ "failed": 0,
+ "repos": {
+  "Ahren09/ToolAlpaca": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Aman279/Locomo": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "AssistantBench/AssistantBench": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "BTX24/turkish-privacy-pii-ner": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Bayanat-Labs/arabic-pii-eval": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "BiXie/multimodalqa": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "BleachNick/UltraEdit": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "BoJack/MMAR": {
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "ByteDance-Seed/Multi-SWE-bench": {
+   "license": "other",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "ByteDance/MTVQA": {
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "DKYoon/SlimPajama-6B": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Datadog/BOOM": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Davlan/sib200": {
+   "license": "cc-by-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "DreamMr/HR-Bench": {
+   "license": "other (other)",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "DuckerMaster/Thai-PII-Synthetic": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "EasonXiao-888/SpatialEdit-500K": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "FAIR-Chem/OMat24": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "FanqingM/MMK12": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "FudanSELab/ClassEval": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "GAIR/AgencyBench": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "HIT-TMG/KaLM-embedding-pretrain-data": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Hritikbansal/VideoPhy": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "HuggingFaceFW/fineweb-2": {
+   "license": "odc-by",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "HuggingFaceFW/fineweb-edu": {
+   "license": "odc-by",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "HuggingFaceM4/LocalizedNarratives": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "HuggingFaceTB/smollm-corpus": {
+   "license": "odc-by",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Iceclear/AVA": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "InternRobotics/InternData-A1": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "InternRobotics/RoboInter-Data": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "KaLM-Embedding/KaLM-embedding-finetuning-data": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "KlingTeam/MultiCamVideo-Dataset": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Lancelot53/clevr-change": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "MMMU/MMMU_Pro": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "MathArena/aime_2026": {
+   "license": "cc-by-nc-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "NCSOFT/K-SEED": {
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "NJU-LINK/OmniVideoBench": {
+   "license": "cc-by-nc-nd-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "PolyAI/banking77": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "PolyAI/minds14": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Powpowpow23/ru-pii-ner-data": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Pranshurs/ylemis-india-pii-benchmark": {
+   "license": "cc0-1.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "SWE-Gym/SWE-Gym": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Salesforce/GiftEval": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "ServiceNow/ui-vision": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Sylvest/LIBERO-plus": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "TIGER-Lab/GenAI-Bench": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "TIGER-Lab/ViRL39K": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "TalTechNLP/voxlingua107": {
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "TianxingChen/RoboTwin2.0": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "VITRA-VLA/VITRA-1M": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "VincenzoLomonaco/core50": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Voxel51/Urban100": {
+   "license": "other",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "We-Math/We-Math": {
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "XiaoZhang98/OntoURL": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Xkev/LLaVA-CoT-100k": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "Zevin2023/SEAGULL-100w": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "agentica-org/DeepScaleR-Preview-Dataset": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "ai4ce/SeeDo": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "ai4privacy/pii-masking-openpii-1.5m": {
+   "license": "other (cc-by-4.0)",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "allenai/WildBench": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "allenai/WildChat": {
+   "license": "odc-by",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "allenai/reward-bench-2": {
+   "license": "odc-by",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "byml/UniVTAC": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "cais/hle": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "causal-nlp/corr2cause": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "chujiezheng/wizard_of_wikipedia": {
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "cruxeval-org/cruxeval": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "ddwang2000/MMSU": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "dgslibisey/MuSiQue": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "djghosh13/GenEval": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "drt/kqa_pro": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "espnet/yodas": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "eugenesiow/BSD100": {
+   "license": "other",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "eugenesiow/Div2k": {
+   "license": "other",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "evalplus/humanevalplus": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "explodinggradients/hover": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "facebook/belebele": {
+   "license": "cc-by-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "facebook/flores": {
+   "license": "cc-by-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "fraisdufour/templates-verbs": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "google/cvss": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "gorkem371/pii-intent-detection-multilingual": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "gretelai/gretel-pii-masking-en-v1": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "gretelai/synthetic_pii_finance_multilingual": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "gsarti/clean_mc4_it": {
+   "license": "odc-by",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "harborframework/terminal-bench-2.0": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "hivetrace/pii-bench": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "hkust-nlp/LeetCode-O": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "hkust-nlp/agentboard": {
+   "license": "gpl-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "hkust-nlp/dart-math-hard": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "inclusionAI/AudioMCQ": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "internlm/STAR-Bench": {
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "klue/klue": {
+   "license": "cc-by-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "laitifranz/MemBench": {
+   "license": "cc-by-nc-nd-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "lerobot/droid": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "liarliar/Daily-Omni": {
+   "license": "cc-by-nc-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "likaixin/ScreenSpot-Pro": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "liminghao1630/API-Bank": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "lmms-lab/OCRBench-v2": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "longvideobench/LongVideoBench": {
+   "license": "cc-by-nc-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "m-bain/EgoSchema": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "mabahboh/sitr-arabic-pii": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "madrylab/gsm8k-platinum": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "materials-toolkits/materials-project": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "maum-ai/KOFFVQA_Data": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "miracl/miracl": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "mixed-modality-search/MixBench2026": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "mjuicem/StreamingBench": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "multimodalart/vintage-ads": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nateraw/parti-prompts": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "neondijital/neonredact-tr": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nlile/mbpp": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nvidia/Nemotron-PII": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nvidia/Nemotron-Personas-Brazil": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nvidia/Nemotron-Personas-India": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nvidia/Nemotron-Personas-Japan": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nvidia/Nemotron-Personas-Korea": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nvidia/Nemotron-Personas-Singapore": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nvidia/Nemotron-Personas-USA": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nvidia/OCR-Synthetic-Multilingual-v1": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nvidia/OpenMathInstruct-2": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nvidia/PhysicalAI-SimReady-Warehouse-01": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "nvidia/PointWorld-DROID": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "oeg/CQ4OE": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "openai/BrowseCompLongContext": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "openai/gsm8k": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "openslr/librispeech_asr": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "philschmid/mt-bench": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "pyp1/LibriSpeechQA": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "pyp1/OVEN": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "pzalavad/HelmetDataset": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "robotics-diffusion-transformer/rdt-ft-data": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "stanfordnlp/sst2": {
+   "license": "unknown",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "tabtoyou/KRETA": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "taesiri/imagenet-hard": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "tatsu-lab/alpaca": {
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "tatsu-lab/alpaca_eval": {
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "tau/commonsense_qa": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "theforecastingcompany/GiftEvalPretrain": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "togethercomputer/RedPajama-Data-V2": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "ulab-ai/Time-Bench": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "unimelb-nlp/wikiann": {
+   "license": "unknown",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "uoft-cs/cifar10": {
+   "license": "unknown",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "uunicee/HalLoc": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "vgg/queryd": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "wolframko/russian-pii-66k": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "wulipc/CC-OCR": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "x-humanoid-robomind/RoboMIND": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "xiaowu0162/longmemeval-cleaned": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "yangtao9009/DIV8K": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "yangtao9009/Flickr2K": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "yifengzhu-hf/LIBERO-datasets": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "yiqun/referit": {
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "ylacombe/english_dialects": {
+   "license": "cc-by-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "ylecun/mnist": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "yusuf-said/turkish-privacy-filter-dataset": {
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "yuvalkirstain/pickapic_v1": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "zdafeng/FlareReal600": {
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "zrgong/PST50": {
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  "zwhe99/commonsense_170k": {
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  }
+ },
+ "rows": [
+  {
+   "issue": 444,
+   "repo": "FudanSELab/ClassEval",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 443,
+   "repo": "madrylab/gsm8k-platinum",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 442,
+   "repo": "cruxeval-org/cruxeval",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 441,
+   "repo": "hkust-nlp/LeetCode-O",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 438,
+   "repo": "fraisdufour/templates-verbs",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 437,
+   "repo": "laitifranz/MemBench",
+   "result": "새로 표시됨",
+   "license": "cc-by-nc-nd-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 435,
+   "repo": "drt/kqa_pro",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 434,
+   "repo": "nvidia/PhysicalAI-SimReady-Warehouse-01",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 432,
+   "repo": "byml/UniVTAC",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 427,
+   "repo": "nvidia/Nemotron-Personas-USA",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 426,
+   "repo": "nvidia/Nemotron-Personas-Singapore",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 425,
+   "repo": "nvidia/Nemotron-Personas-Brazil",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 424,
+   "repo": "nvidia/Nemotron-Personas-India",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 423,
+   "repo": "nvidia/Nemotron-Personas-Japan",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 422,
+   "repo": "nvidia/Nemotron-PII",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 421,
+   "repo": "nvidia/Nemotron-Personas-Korea",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 419,
+   "repo": "BTX24/turkish-privacy-pii-ner",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 418,
+   "repo": "hivetrace/pii-bench",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 417,
+   "repo": "Powpowpow23/ru-pii-ner-data",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 416,
+   "repo": "Bayanat-Labs/arabic-pii-eval",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 415,
+   "repo": "mabahboh/sitr-arabic-pii",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 414,
+   "repo": "Bayanat-Labs/arabic-pii-eval",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 413,
+   "repo": "mabahboh/sitr-arabic-pii",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 412,
+   "repo": "yusuf-said/turkish-privacy-filter-dataset",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 411,
+   "repo": "neondijital/neonredact-tr",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 410,
+   "repo": "gretelai/gretel-pii-masking-en-v1",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 409,
+   "repo": "gretelai/synthetic_pii_finance_multilingual",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 408,
+   "repo": "DuckerMaster/Thai-PII-Synthetic",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 407,
+   "repo": "Pranshurs/ylemis-india-pii-benchmark",
+   "result": "일치",
+   "license": "cc0-1.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 401,
+   "repo": "XiaoZhang98/OntoURL",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 400,
+   "repo": "oeg/CQ4OE",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 399,
+   "repo": "pzalavad/HelmetDataset",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 397,
+   "repo": "BiXie/multimodalqa",
+   "result": "새로 표시됨",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 395,
+   "repo": "HuggingFaceFW/fineweb-2",
+   "result": "일치",
+   "license": "odc-by",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 389,
+   "repo": "mixed-modality-search/MixBench2026",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 387,
+   "repo": "EasonXiao-888/SpatialEdit-500K",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 386,
+   "repo": "BleachNick/UltraEdit",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 385,
+   "repo": "materials-toolkits/materials-project",
+   "result": "다름",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 383,
+   "repo": "FAIR-Chem/OMat24",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 377,
+   "repo": "Hritikbansal/VideoPhy",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 372,
+   "repo": "m-bain/EgoSchema",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 366,
+   "repo": "pyp1/OVEN",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 356,
+   "repo": "FanqingM/MMK12",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 355,
+   "repo": "MMMU/MMMU_Pro",
+   "result": "다름",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 353,
+   "repo": "We-Math/We-Math",
+   "result": "더 엄격",
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 352,
+   "repo": "TIGER-Lab/ViRL39K",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 341,
+   "repo": "miracl/miracl",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 328,
+   "repo": "Zevin2023/SEAGULL-100w",
+   "result": "다름",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 324,
+   "repo": "allenai/reward-bench-2",
+   "result": "일치",
+   "license": "odc-by",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 311,
+   "repo": "InternRobotics/RoboInter-Data",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 310,
+   "repo": "InternRobotics/InternData-A1",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 308,
+   "repo": "x-humanoid-robomind/RoboMIND",
+   "result": "다름",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 307,
+   "repo": "robotics-diffusion-transformer/rdt-ft-data",
+   "result": "다름",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 306,
+   "repo": "VITRA-VLA/VITRA-1M",
+   "result": "다름",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 305,
+   "repo": "nvidia/PointWorld-DROID",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 292,
+   "repo": "zdafeng/FlareReal600",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 291,
+   "repo": "NJU-LINK/OmniVideoBench",
+   "result": "더 엄격",
+   "license": "cc-by-nc-nd-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 290,
+   "repo": "liarliar/Daily-Omni",
+   "result": "더 엄격",
+   "license": "cc-by-nc-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 288,
+   "repo": "VincenzoLomonaco/core50",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 276,
+   "repo": "facebook/belebele",
+   "result": "일치",
+   "license": "cc-by-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 274,
+   "repo": "Davlan/sib200",
+   "result": "일치",
+   "license": "cc-by-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 271,
+   "repo": "facebook/flores",
+   "result": "일치",
+   "license": "cc-by-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 269,
+   "repo": "djghosh13/GenEval",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 268,
+   "repo": "nateraw/parti-prompts",
+   "result": "다름",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 267,
+   "repo": "tau/commonsense_qa",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 266,
+   "repo": "DKYoon/SlimPajama-6B",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 265,
+   "repo": "explodinggradients/hover",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 264,
+   "repo": "likaixin/ScreenSpot-Pro",
+   "result": "다름",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 263,
+   "repo": "ServiceNow/ui-vision",
+   "result": "다름",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 262,
+   "repo": "evalplus/humanevalplus",
+   "result": "다름",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 261,
+   "repo": "zwhe99/commonsense_170k",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 258,
+   "repo": "HuggingFaceTB/smollm-corpus",
+   "result": "다름",
+   "license": "odc-by",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 253,
+   "repo": "ai4ce/SeeDo",
+   "result": "다름",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 252,
+   "repo": "BoJack/MMAR",
+   "result": "더 엄격",
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 249,
+   "repo": "PolyAI/minds14",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 247,
+   "repo": "inclusionAI/AudioMCQ",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 246,
+   "repo": "internlm/STAR-Bench",
+   "result": "더 엄격",
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 245,
+   "repo": "pyp1/LibriSpeechQA",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 244,
+   "repo": "ddwang2000/MMSU",
+   "result": "다름",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 242,
+   "repo": "tatsu-lab/alpaca",
+   "result": "일치",
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 241,
+   "repo": "philschmid/mt-bench",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 232,
+   "repo": "maum-ai/KOFFVQA_Data",
+   "result": "다름",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 231,
+   "repo": "lmms-lab/OCRBench-v2",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 230,
+   "repo": "wulipc/CC-OCR",
+   "result": "다름",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 229,
+   "repo": "NCSOFT/K-SEED",
+   "result": "다름",
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 228,
+   "repo": "ByteDance/MTVQA",
+   "result": "일치",
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 227,
+   "repo": "tabtoyou/KRETA",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 226,
+   "repo": "nvidia/OCR-Synthetic-Multilingual-v1",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 222,
+   "repo": "TianxingChen/RoboTwin2.0",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 220,
+   "repo": "gsarti/clean_mc4_it",
+   "result": "일치",
+   "license": "odc-by",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 219,
+   "repo": "hkust-nlp/dart-math-hard",
+   "result": "다름",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 213,
+   "repo": "PolyAI/banking77",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 204,
+   "repo": "Datadog/BOOM",
+   "result": "다름",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 201,
+   "repo": "TalTechNLP/voxlingua107",
+   "result": "더 엄격",
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 200,
+   "repo": "ylacombe/english_dialects",
+   "result": "다름",
+   "license": "cc-by-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 196,
+   "repo": "espnet/yodas",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 185,
+   "repo": "yifengzhu-hf/LIBERO-datasets",
+   "result": "다름",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 179,
+   "repo": "causal-nlp/corr2cause",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 174,
+   "repo": "ulab-ai/Time-Bench",
+   "result": "다름",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 172,
+   "repo": "Salesforce/GiftEval",
+   "result": "다름",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 171,
+   "repo": "theforecastingcompany/GiftEvalPretrain",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 165,
+   "repo": "lerobot/droid",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 160,
+   "repo": "HuggingFaceFW/fineweb-edu",
+   "result": "일치",
+   "license": "odc-by",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 159,
+   "repo": "klue/klue",
+   "result": "일치",
+   "license": "cc-by-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 156,
+   "repo": "nvidia/Nemotron-Personas-Korea",
+   "result": "다름",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 151,
+   "repo": "Ahren09/ToolAlpaca",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 148,
+   "repo": "mjuicem/StreamingBench",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 147,
+   "repo": "longvideobench/LongVideoBench",
+   "result": "일치",
+   "license": "cc-by-nc-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 145,
+   "repo": "vgg/queryd",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 122,
+   "repo": "agentica-org/DeepScaleR-Preview-Dataset",
+   "result": "다름",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 121,
+   "repo": "MathArena/aime_2026",
+   "result": "일치",
+   "license": "cc-by-nc-sa-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 117,
+   "repo": "unimelb-nlp/wikiann",
+   "result": "미표시",
+   "license": "unknown",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 116,
+   "repo": "wolframko/russian-pii-66k",
+   "result": "새로 표시됨",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 115,
+   "repo": "ai4privacy/pii-masking-openpii-1.5m",
+   "result": "일치",
+   "license": "other (cc-by-4.0)",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 114,
+   "repo": "gorkem371/pii-intent-detection-multilingual",
+   "result": "새로 표시됨",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 113,
+   "repo": "zrgong/PST50",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 112,
+   "repo": "uunicee/HalLoc",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 111,
+   "repo": "HuggingFaceM4/LocalizedNarratives",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 106,
+   "repo": "allenai/WildChat",
+   "result": "일치",
+   "license": "odc-by",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 90,
+   "repo": "yiqun/referit",
+   "result": "새로 표시됨",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 86,
+   "repo": "KlingTeam/MultiCamVideo-Dataset",
+   "result": "다름",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 84,
+   "repo": "Aman279/Locomo",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 83,
+   "repo": "dgslibisey/MuSiQue",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 82,
+   "repo": "xiaowu0162/longmemeval-cleaned",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 78,
+   "repo": "Voxel51/Urban100",
+   "result": "별도 조건",
+   "license": "other",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 76,
+   "repo": "yangtao9009/Flickr2K",
+   "result": "새로 표시됨",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 70,
+   "repo": "yangtao9009/DIV8K",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 64,
+   "repo": "multimodalart/vintage-ads",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 63,
+   "repo": "Iceclear/AVA",
+   "result": "새로 표시됨",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 62,
+   "repo": "togethercomputer/RedPajama-Data-V2",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 58,
+   "repo": "DreamMr/HR-Bench",
+   "result": "별도 조건",
+   "license": "other (other)",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 57,
+   "repo": "Lancelot53/clevr-change",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 56,
+   "repo": "openai/BrowseCompLongContext",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 54,
+   "repo": "allenai/WildBench",
+   "result": "미표시",
+   "license": "",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 50,
+   "repo": "harborframework/terminal-bench-2.0",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 49,
+   "repo": "SWE-Gym/SWE-Gym",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 46,
+   "repo": "ByteDance-Seed/Multi-SWE-bench",
+   "result": "별도 조건",
+   "license": "other",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 44,
+   "repo": "cais/hle",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 41,
+   "repo": "AssistantBench/AssistantBench",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 39,
+   "repo": "liminghao1630/API-Bank",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 38,
+   "repo": "hkust-nlp/agentboard",
+   "result": "일치",
+   "license": "gpl-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 36,
+   "repo": "GAIR/AgencyBench",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 35,
+   "repo": "Sylvest/LIBERO-plus",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 31,
+   "repo": "openslr/librispeech_asr",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 30,
+   "repo": "taesiri/imagenet-hard",
+   "result": "새로 표시됨",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 29,
+   "repo": "openai/gsm8k",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 28,
+   "repo": "tatsu-lab/alpaca_eval",
+   "result": "일치",
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 27,
+   "repo": "nlile/mbpp",
+   "result": "다름",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 26,
+   "repo": "HIT-TMG/KaLM-embedding-pretrain-data",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 25,
+   "repo": "KaLM-Embedding/KaLM-embedding-finetuning-data",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 22,
+   "repo": "uoft-cs/cifar10",
+   "result": "미표시",
+   "license": "unknown",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 21,
+   "repo": "ylecun/mnist",
+   "result": "다름",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 15,
+   "repo": "chujiezheng/wizard_of_wikipedia",
+   "result": "일치",
+   "license": "cc-by-nc-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 14,
+   "repo": "openai/gsm8k",
+   "result": "일치",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 11,
+   "repo": "stanfordnlp/sst2",
+   "result": "미표시",
+   "license": "unknown",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 10,
+   "repo": "TIGER-Lab/GenAI-Bench",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 9,
+   "repo": "yuvalkirstain/pickapic_v1",
+   "result": "열 수 없음",
+   "license": null,
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 8,
+   "repo": "Xkev/LLaVA-CoT-100k",
+   "result": "일치",
+   "license": "apache-2.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 6,
+   "repo": "ylecun/mnist",
+   "result": "다름",
+   "license": "mit",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 5,
+   "repo": "nvidia/OpenMathInstruct-2",
+   "result": "일치",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  },
+  {
+   "issue": 1,
+   "repo": "google/cvss",
+   "result": "다름",
+   "license": "cc-by-4.0",
+   "checked_at": "2026-12-31T11:35:05Z"
+  }
+ ]
+}
