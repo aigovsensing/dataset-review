@@ -16,6 +16,8 @@ import os
 import re
 import sys
 
+import paper_review as PR
+import paper_source as PS
 from export_dataset_reviews import (
     API, gh_get, is_bot_comment, issue_comments, list_comments_by_issue, parse_model, status_from_labels, write_outputs,
 )
@@ -25,7 +27,7 @@ CSV_FIELDS = [
     "experiment", "data_type", "privacy", "copyright", "summary",
     "model", "author", "created_at", "updated_at", "url", "state", "comments",
     # 새 열은 기존 CSV 사용자의 열 위치가 바뀌지 않도록 항상 맨 뒤에 추가한다.
-    "source_read",
+    "source_read", "paper_url",
 ]
 
 
@@ -168,6 +170,11 @@ def parse_paper(body: str) -> dict:
     return data
 
 
+def requested_urls(body: str) -> str:
+    """요청에 적은 논문 주소들(공백으로 구분). 홈페이지가 같은 논문의 중복 요청을 알려주는 데 쓴다."""
+    return " ".join(PS.input_urls(PR.parse_paper_body(body).get("paper_url") or ""))
+
+
 def main() -> int:
     token = os.environ.get("GITHUB_TOKEN")
     repo = os.environ.get("GITHUB_REPOSITORY")
@@ -205,6 +212,7 @@ def main() -> int:
             "state": it.get("state", ""),
             "comments": it.get("comments", 0),
             "source_read": parsed["source_read"],
+            "paper_url": requested_urls(it.get("body") or ""),
         })
 
     return 0 if write_outputs("papers", CSV_FIELDS, rows, "summary") else 1

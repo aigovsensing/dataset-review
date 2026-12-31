@@ -94,6 +94,12 @@ class ParsingTest(unittest.TestCase):
         self.assertEqual(c("https://doi.org/10.1109/CVPR.2016.90"), ("doi", ("10.1109/CVPR.2016.90",)))
         self.assertEqual(c("https://www.kaggle.com/datasets/a/b")[0], "generic")
 
+    def test_addresses_without_https_are_read_only_from_address_fields(self) -> None:
+        got = ES.extract_urls({"dataset_repo_url": "huggingface.co/datasets/a/b\nwww.kaggle.com/datasets/c/d, https://github.com/e/f",
+                               "paper_urls": "arxiv.org/abs/2401.00001", "extra_notes": "github.com/x/y 참고", "code_repo_url": "https://my.github.com/z me@github.com/q"})
+        self.assertEqual(got, ["https://huggingface.co/datasets/a/b", "https://www.kaggle.com/datasets/c/d", "https://github.com/e/f",
+                               "https://arxiv.org/abs/2401.00001", "https://my.github.com/z"])
+
     def test_extract_urls_orders_by_priority_and_dedupes(self) -> None:
         f = {"dataset_repo_url": "https://huggingface.co/datasets/a/b\nhttps://zenodo.org/records/1.",
              "paper_urls": "see https://arxiv.org/abs/1512.03385, and https://huggingface.co/datasets/a/b",

@@ -980,7 +980,15 @@ def find_urls(text: str) -> list[str]:
 def extract_urls(fields: dict[str, str]) -> list[str]:
     order = ("dataset_repo_url", "homepage_url", "paper_urls", "code_repo_url", "litigation_url",
              "related_datasets", "extra_notes")
-    return list(dict.fromkeys(u for key in order for u in find_urls(fields.get(key) or "")))
+    return list(dict.fromkeys(u for key in order for u in find_urls(_with_scheme(key, fields.get(key) or ""))))
+
+
+def _with_scheme(key: str, text: str) -> str:
+    """주소 칸에 https:// 없이 적은 저장소·논문 주소("huggingface.co/datasets/a/b")를 온전한 주소로 바꾼다."""
+    if not key.endswith("_url") and key != "paper_urls":
+        return text
+    return re.sub(r"(?<![\w/.@:-])((?:www\.)?(?:huggingface\.co|hf\.co|github\.com|gitlab\.com|kaggle\.com|zenodo\.org|arxiv\.org"
+                  r"|openreview\.net|courtlistener\.com)/)", r"https://\1", text, flags=re.I)
 
 
 def was_read(url: str, evidence: list[Evidence]) -> bool:

@@ -31,6 +31,14 @@ def comment(cid: int, issue: int, body: str = "x") -> dict:
     return {"id": cid, "issue_url": f"https://api.github.com/repos/o/r/issues/{issue}", "body": body}
 
 
+class PaperAddressTest(unittest.TestCase):
+    def test_requested_addresses_are_exported(self) -> None:
+        body = "### 논문 제목\n\nT\n\n### 논문 PDF / 웹사이트 URL\n\nhttps://arxiv.org/abs/1512.03385\nhttps://e.org/a\n\n### 설명 (Description)\n\nhttps://e.org/other"
+        self.assertEqual(P.requested_urls(body), "https://arxiv.org/abs/1512.03385 https://e.org/a")
+        self.assertEqual(P.requested_urls(body.replace("논문 PDF / 웹사이트 URL", "Paper PDF / website URL")), "https://arxiv.org/abs/1512.03385 https://e.org/a")
+        self.assertEqual((P.requested_urls("### 논문 PDF / 웹사이트 URL\n\n(주소 없음 — 설명 칸에 PDF 첨부)"), P.requested_urls("")), ("", ""))
+
+
 class BulkCommentsTest(unittest.TestCase):
     def test_groups_all_pages_in_order(self) -> None:
         pages = [[comment(i, i % 3) for i in range(100)], [comment(101, 1, "last")]]

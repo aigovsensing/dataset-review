@@ -369,7 +369,7 @@
   }
 
   // 이슈 작성 화면을 새 창으로 연다. 팝업이 막히면 아무 일도 없는 것처럼 보이므로 직접 여는 링크를 함께 남긴다.
-  function openIssueForm({ url, cut }, noticeId, unchecked) {
+  function openIssueForm({ url, cut }, noticeId, unchecked, warnings = []) {
     window.open(url, "_blank", "noopener");
     const el = $(noticeId);
     if (!el) return;
@@ -377,7 +377,9 @@
     el.innerHTML =
       `<div class="dup-card">` +
       (unchecked ? `<p class="read-warn">⚠️ 이미 검토된 데이터셋인지 확인하지 못했습니다. 등록하기 전에 '검토 결과' 메뉴에서 이름을 검색해 보세요.</p>` : "") +
+      warnings.map((text) => `<p class="read-warn">${escapeHtml(text)}</p>`).join("") +
       `<p>GitHub 이슈 작성 화면을 새 창으로 열었습니다. 내용을 확인하고 등록하면 검토가 시작됩니다.</p>` +
+      `<p class="dim">보통 1~3분 뒤 그 이슈에 결과가 댓글로 등록되고 GitHub 알림이 옵니다.</p>` +
       (cut.length ? `<p class="read-warn">⚠️ 입력한 내용이 길어 작성 화면에는 앞부분만 들어갔습니다. 아래 전체 내용을 복사해 해당 칸에 붙여 넣어 주세요.</p>` +
         cut.map((v) => `<textarea class="full-text" rows="4" readonly aria-label="${escapeHtml(t("전체 내용"))}">${escapeHtml(v)}</textarea>` +
           `<button type="button" class="btn ghost small copy-full">복사</button>`).join("") : "") +
@@ -760,6 +762,27 @@
     ].filter(Boolean).join(" ");
   }
 
+  // 자주 쓰는 저장소 주소를 한두 글자 잘못 적은 것("hugginface.co")을 찾는다. 비슷하지만 실제로 있는 곳은 뺀다.
+  const KNOWN_HOSTS = ["huggingface.co", "github.com", "kaggle.com", "zenodo.org", "arxiv.org"];
+  function hostTypo(text) {
+    const hosts = (text.match(/(?:https?:\/\/)?(?:[\w-]+\.)+[a-z]{2,}(?=[/\s?#]|$)/gi) || []).map((h) => h.replace(/^https?:\/\//i, "").replace(/^www\./i, "").toLowerCase());
+    const distance = (a, b) => {
+      let row = [...Array(b.length + 1).keys()];
+      for (let i = 1; i <= a.length; i++) {
+        const next = [i];
+        for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        row = next;
+      }
+      return row[b.length];
+    };
+    for (const host of hosts) {
+      if (KNOWN_HOSTS.includes(host) || ["gitlab.com", "github.io"].includes(host)) continue;
+      const want = KNOWN_HOSTS.find((k) => distance(host, k) <= 2);
+      if (want) return { host, want };
+    }
+    return null;
+  }
+
   async function checkRepoUrl() {
     const turn = ++repoTurn;
     const text = repoBox.value.trim();
@@ -768,6 +791,15 @@
       const name = document.getElementById("dataset-name").value.trim();
       sayRepo("info", compactName(name).length < 3 ? "" :
         `<span>저장소 주소가 있으면 검토가 정확해집니다.</span> <button type="button" class="btn ghost small" id="repo-search">🔎 이 이름으로 Hugging Face 에서 찾기</button>`);
+      return;
+    }
+    const typo = hostTypo(text);
+    if (typo) {
+      sayRepo("warn", escapeHtml(t("⚠️ {host} 는 {want} 의 오타로 보입니다. 주소를 확인하세요.", typo)));
+      return;
+    }
+    if (!/https?:\/\/\S|[\w-]\.[a-z]{2,}\/\S/i.test(text)) {
+      sayRepo("warn", t("⚠️ 저장소 주소가 아닙니다. https:// 로 시작하는 주소를 적어 주세요."));
       return;
     }
     if (!id) {
@@ -832,6 +864,12 @@
     });
   }
 
+  // 입력란 아래에 떠 있는 주의 문구. 제출한 뒤의 안내에서 한 번 더 보여준다.
+  const shownWarning = (selector) => {
+    const el = $(selector);
+    return el && !el.hidden && el.textContent.trim() ? [el.textContent.trim()] : [];
+  };
+
   // ---- 제출 ----
   const form = $("#review-form");
   if (form) {
@@ -866,7 +904,7 @@
         showDuplicateNotice(existing);
         return;
       }
-      openIssueForm(buildIssueUrl(collectValues()), "#request-notice", existing === "unknown");
+      openIssueForm(buildIssueUrl(collectValues()), "#request-notice", existing === "unknown", shownWarning("#repo-check .url-check.warn"));
     });
     // 저장소를 바꾸면 다른 데이터셋일 수 있으므로 중복 안내를 지운다(명칭은 아래에서 처리한다).
     form.addEventListener("input", (e) => {
@@ -931,6 +969,7 @@
         document.getElementById("paper-title").value.trim() : "",
       url: (document.getElementById("paper-url") || {}).value ?
         document.getElementById("paper-url").value.trim() : "",
+      attach: !!($("#paper-attach") || {}).checked,
       notes: (document.getElementById("paper-extra-notes") || {}).value ?
         document.getElementById("paper-extra-notes").value.trim() : "",
     };
@@ -941,7 +980,7 @@
     params.set("template", IS_EN && cfg.paperTemplateEn ? cfg.paperTemplateEn : paperTemplate);
     params.set("title", `${t("[논문검토]")} ${v.title || ""}`.trim());
     if (v.title) params.set("paper-title", v.title);
-    if (v.url) params.set("paper-url", v.url);
+    if (v.url || v.attach) params.set("paper-url", v.url || t("(주소 없음 — 설명 칸에 PDF 첨부)"));
     if (v.notes) params.set("extra-notes", v.notes);
     return issueFormUrl(params);
   }
@@ -951,12 +990,16 @@
     paperForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const v = paperValues();
-      if (!v.url) {
+      if (!v.url && !v.attach) {
         alert(t("논문 PDF 또는 웹사이트 URL 을 입력해 주세요."));
         return;
       }
-      openIssueForm(buildPaperIssueUrl(v), "#paper-notice");
+      openIssueForm(buildPaperIssueUrl(v), "#paper-notice", false, v.attach
+        ? [t("📎 등록하기 전에 작성 화면의 설명 칸에 논문 PDF 파일을 끌어다 놓아 첨부해 주세요. 첨부하지 않으면 검토할 수 없습니다.")]
+        : shownWarning("#paper-url-check.warn"));
     });
+    const attach = $("#paper-attach");
+    if (attach) attach.addEventListener("change", () => { $("#paper-url").required = !attach.checked; });
     paperForm.addEventListener("input", () => {
       const el = $("#paper-notice");
       if (el.dataset.stale) { el.hidden = true; el.innerHTML = el.dataset.stale = ""; }
@@ -1005,11 +1048,45 @@
   const paperTitleBox = $("#paper-title");
   const paperSuggest = $("#paper-suggest");
   let paperRowsLoad = null;
-  function suggestPapers() {
-    const typed = paperTitleBox.value, key = titleKey(typed);
+  // 같은 논문을 가리키는 주소끼리 같아지는 값. arXiv 는 abs·pdf·버전을, OpenReview 는 forum·pdf 를 구분하지 않는다.
+  function paperKey(url) {
+    const s = String(url || "").trim();
+    const id = /(?:arxiv\.org\/(?:abs|pdf|html)|alphaxiv\.org\/(?:abs|overview)|huggingface\.co\/papers)\/(\d{4}\.\d{4,5})|^(?:arxiv:\s*)?(\d{4}\.\d{4,5})(?:v\d+)?$|10\.48550\/arxiv\.(\d{4}\.\d{4,5})/i.exec(s);
+    if (id) return "arxiv:" + (id[1] || id[2] || id[3]);
+    const review = /openreview\.net\/(?:forum|pdf)\?(?:.*&)?id=([\w-]+)/i.exec(s);
+    if (review) return "openreview:" + review[1];
+    const doi = /\b(10\.\d{4,9}\/[^\s?#]+)/.exec(s);
+    if (doi) return "doi:" + doi[1].toLowerCase().replace(/(?:\.pdf|[/.,;])+$/, "");
+    return /^https?:\/\//i.test(s) ? s.replace(/^https?:\/\/(?:www\.)?/i, "").replace(/#.*$/, "").replace(/(?:\.pdf)?\/*$/i, "") : "";
+  }
+  function loadPaperRows() {
     paperRowsLoad = paperRowsLoad || fetch("data/papers.json", { cache: "no-cache" })
       .then((res) => { if (!res.ok) throw new Error("papers.json " + res.status); return res.json(); }).then(rowsOf);
-    paperRowsLoad.then((rows) => {
+    return paperRowsLoad;
+  }
+  const paperHits = (intro, hits) => (hits.length ? `<p class="dim">${intro}</p>` + hits.map((r) =>
+    `<a class="suggest-row" href="${escapeHtml(r.url || `${repoUrl}/issues/${r.issue}`)}" target="_blank" rel="noopener">` +
+    `<span class="suggest-name">📄 ${escapeHtml(r.title || `#${r.issue}`)}</span>` +
+    (r.status === "reviewed" ? '<span class="pbadge ok">✅ 검토 완료</span>' : '<span class="pbadge warn">대기</span>') +
+    `<span class="dim">#${escapeHtml(r.issue)}</span></a>`).join("") : "");
+  function suggestSamePaper() {
+    const box = $("#paper-url-suggest"), typed = paperUrlBox.value;
+    const keys = typed.split(/\s+/).map(paperKey).filter(Boolean);
+    if (!keys.length) { box.hidden = true; box.innerHTML = ""; return; }
+    loadPaperRows().then((rows) => {
+      if (paperUrlBox.value !== typed) return;
+      const hits = rows.filter((r) => String(r.paper_url || "").split(/\s+/).some((u) => u && keys.includes(paperKey(u)))).slice(0, 3);
+      box.innerHTML = paperHits("같은 주소의 논문이 이미 등록되어 있습니다. 새로 요청하기 전에 결과를 확인하세요.", hits);
+      box.hidden = !hits.length;
+    }).catch(() => { paperRowsLoad = null; box.hidden = true; });
+  }
+  if (paperUrlBox && $("#paper-url-suggest")) {
+    let urlTimer = 0;
+    paperUrlBox.addEventListener("input", () => { clearTimeout(urlTimer); urlTimer = setTimeout(suggestSamePaper, 200); });
+  }
+  function suggestPapers() {
+    const typed = paperTitleBox.value, key = titleKey(typed);
+    loadPaperRows().then((rows) => {
       if (paperTitleBox.value !== typed) return;
       // 제목 앞부분만 적어도 찾되, 짧은 낱말 하나에 엉뚱한 논문이 걸리지 않게 한다.
       const hits = key.length < 8 ? [] : rows.filter((r) => {
@@ -1017,13 +1094,7 @@
         return title && (title.startsWith(key) || (title.length >= 8 && key.startsWith(title)));
       }).slice(0, 3);
       paperSuggest.hidden = !hits.length;
-      paperSuggest.innerHTML = hits.length
-        ? `<p class="dim">같은 제목의 논문이 이미 등록되어 있습니다. 새로 요청하기 전에 결과를 확인하세요.</p>` + hits.map((r) =>
-          `<a class="suggest-row" href="${escapeHtml(r.url || `${repoUrl}/issues/${r.issue}`)}" target="_blank" rel="noopener">` +
-          `<span class="suggest-name">📄 ${escapeHtml(r.title)}</span>` +
-          (r.status === "reviewed" ? '<span class="pbadge ok">✅ 검토 완료</span>' : '<span class="pbadge warn">대기</span>') +
-          `<span class="dim">#${escapeHtml(r.issue)}</span></a>`).join("")
-        : "";
+      paperSuggest.innerHTML = paperHits("같은 제목의 논문이 이미 등록되어 있습니다. 새로 요청하기 전에 결과를 확인하세요.", hits);
     }).catch(() => { paperRowsLoad = null; paperSuggest.hidden = true; });
   }
   if (paperTitleBox && paperSuggest) {
@@ -1037,7 +1108,7 @@
         `${t("제목")}: ${t("[논문검토]")} ${v.title || ""}`,
         "",
         `${t("논문 제목")}: ${v.title || t("(미입력 — 원문에서 확인)")}`,
-        `${t("논문 PDF / 웹사이트 URL")}: ${v.url || t("(미입력)")}`,
+        `${t("논문 PDF / 웹사이트 URL")}: ${v.url || (v.attach ? t("(주소 없음 — 설명 칸에 PDF 첨부)") : t("(미입력)"))}`,
         `${t("설명 (Description)")}: ${v.notes || "-"}`,
       ];
   });
@@ -1961,6 +2032,7 @@
     if (s.evidence) p.set("evidence", s.evidence);
     if (s.license) p.set("license", s.license);
     if (s.privacy) p.set("privacy", s.privacy);
+    if (s.when) p.set("when", s.when);
     if (s.sort) p.set("sort", (s.sort.dir < 0 ? "-" : "") + s.sort.key);
     return p.toString();
   }
@@ -1989,6 +2061,7 @@
       evidence: known(p.get("evidence"), [SOURCE_ANY, ...EVIDENCE.map((e) => e.key)]),
       license: known(p.get("license"), [LICENSE_ANY, ...Object.keys(LICENSE_CHECKS)]),
       privacy: known(p.get("privacy"), PRIVACY_VALUES),
+      when: (/^\d{4}(?:-\d{2}){0,2}$/.exec(p.get("when") || "") || [null])[0], // 요청한 해·달·날(추이 막대에서 연다)
       sort: Object.keys(SORT_COLUMNS).includes(key) ? { key, dir: sort[0] === "-" ? -1 : 1 } : null,
     };
   }
@@ -2035,7 +2108,7 @@
   }
 
   const dashState = {
-    evidence: null, license: null, litigation: null, privacy: null, gap: false, changed: false, check: false, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
+    evidence: null, license: null, litigation: null, privacy: null, when: null, gap: false, changed: false, check: false, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
     changes: new Map(), // 재검토로 판정이 달라진 이슈(verdictChanges)
     rows: [], exportedAt: "", filter: null, confidence: null, search: "", loaded: false, page: 1, pageSize: 5,
     section: null, // 대시보드 세부 메뉴(선택된 섹션 key)
@@ -2727,7 +2800,9 @@
       `<div class="dash-section"><h3>🗓️ 검토 추이 ` +
       `<span class="dim" id="trend-range" style="font-size:0.8rem"></span></h3>` +
       `<div class="trend-toolbar" id="trend-unit" role="group" aria-label="검토 추이 단위">${toggle}</div>` +
-      `<div class="chart-box"><div class="trend" id="trend-chart"></div></div></div>`
+      `<div class="chart-box"><div class="trend" id="trend-chart"></div></div>` +
+      `<p class="trend-legend">${VERDICTS.map((v) => `<span><i class="st-seg ${v.cls}"></i><span>${v.key}</span></span>`).join("")}</p>` +
+      `<p class="dim">막대를 누르면 그 기간에 요청된 검토 목록이 열립니다.</p></div>`
     );
   }
 
@@ -2736,12 +2811,14 @@
     if (!box) return;
     const unit = dashState.trendUnit || "day";
     const meta = TREND_UNITS.find((u) => u.key === unit) || TREND_UNITS[0];
-    const map = new Map();
+    const map = new Map(), split = new Map(); // 기간별 건수, 기간별 판정 건수
     dashState.rows.forEach((r) => {
       const d = localDay(r.created_at);
       if (d) {
-        const k = trendBucketKey(d, unit);
+        const k = trendBucketKey(d, unit), v = verdictMeta(r.verdict).key;
         map.set(k, (map.get(k) || 0) + 1);
+        if (!split.has(k)) split.set(k, {});
+        split.get(k)[v] = (split.get(k)[v] || 0) + 1;
       }
     });
     const keys = Array.from(map.keys()).sort().slice(-meta.max);
@@ -2759,11 +2836,13 @@
     box.innerHTML = keys.map((k) => {
       const cnt = map.get(k);
       const h = max ? Math.round((cnt / max) * 100) : 0;
+      const parts = VERDICTS.map((v) => ({ v, n: split.get(k)[v.key] || 0 })).filter((x) => x.n);
+      const label = `${k}: ${t("{n}건", { n: cnt })} (${parts.map(({ v, n }) => `${t(v.key)} ${n}`).join(", ")})`;
       return (
-        `<div class="trend-col" title="${k}: ${cnt}건">` +
+        `<a class="trend-col" href="#dashboard/table?when=${k}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">` +
         `<span class="trend-cnt">${cnt}</span>` +
-        `<div class="trend-bar" style="height:${h}%"></div>` +
-        `<span class="trend-date">${trendBucketLabel(k, unit)}</span></div>`
+        `<span class="trend-bar" style="height:${h}%">${parts.map(({ v, n }) => `<span class="st-seg ${v.cls}" style="flex-grow:${n}"></span>`).join("")}</span>` +
+        `<span class="trend-date">${trendBucketLabel(k, unit)}</span></a>`
       );
     }).join("");
   }
@@ -2812,6 +2891,7 @@
     return (
       `<div class="dash-section"><h3>🗂️ 데이터셋별 검토 결과</h3>` +
       `<div class="dash-filter"><div class="chip-row" role="group" aria-label="판정으로 거르기">${chips}</div>` +
+      `<button type="button" id="dash-when" class="btn ghost small" translate="no" hidden></button>` +
       `<input type="search" id="dash-search" class="results-search" placeholder="🔍 이름, @요청자, #번호" title="여러 건을 골라 보려면 번호를 쉼표로 이어 적으세요. 예) #246, #31" ` +
       `value="${escapeHtml(dashState.search)}" aria-label="데이터셋 검색" />` +
       `<select id="dash-confidence" class="dash-select" aria-label="AI 자동리뷰 만족도 필터">` +
@@ -2848,6 +2928,7 @@
   function filteredRows() {
     const rows = dashState.rows.filter((r) => {
       if (dashState.litigation && r.litigation !== dashState.litigation) return false;
+      if (dashState.when && !localDay(r.created_at).startsWith(dashState.when)) return false;
       if (dashState.privacy && (!r.verdict || privacyOf(r) !== dashState.privacy)) return false;
       if (dashState.evidence === SOURCE_ANY ? !hasBadSource(r) : dashState.evidence && r.evidence !== dashState.evidence) return false;
       if (dashState.license === LICENSE_ANY ? !needsLicenseCheck(r) : dashState.license && r.license_match !== dashState.license) return false;
@@ -2887,6 +2968,12 @@
       : t("총 {all}건", { all: total });
     const reset = $("#dash-reset");
     if (reset) reset.hidden = !query;
+    const when = $("#dash-when");
+    if (when) {
+      when.hidden = !dashState.when;
+      when.textContent = `📅 ${dashState.when || ""} ✕`;
+      when.setAttribute("aria-label", t("요청 기간 {when} 조건 빼기", { when: dashState.when || "" }));
+    }
     const csv = $("#dash-csv");
     if (csv) csv.disabled = !total;
     const print = $("#dash-print");
@@ -3128,6 +3215,7 @@
       litigationNote(r) +
       (litigationCaution(r) ? `<p class="di-change">⚖️ <span>${LIT_CAUTION}</span></p>` : "") +
       `<p class="di-confidence">AI 자동리뷰 결과 만족도: <span class="cbadge ${cm.cls}">${cm.icon} ${cm.label}</span></p>` +
+      (IS_EN ? `<p class="dim">The findings below are kept in Korean, the language the review was written in. Your browser's translate feature can show them in English.</p>` : "") +
       `<table class="detail-table"><thead><tr><th>검토 항목</th><th>확인 결과</th>` +
       `<th>내부 판단</th><th>판단 근거</th></tr></thead><tbody>${rowsHtml}</tbody></table>` +
       `<p class="di-foot"><a class="btn ghost small" href="${escapeHtml(r.url || "#")}" target="_blank" rel="noopener">GitHub 이슈 #${r.issue} 상세 보기 →</a> ` +
@@ -3191,6 +3279,12 @@
         renderDashTbody();
       });
     }
+    const whenBtn = $("#dash-when");
+    if (whenBtn) whenBtn.addEventListener("click", () => {
+      Object.assign(dashState, { when: null, page: 1 });
+      renderDashTbody();
+      if (search) search.focus();
+    });
     const privacySel = $("#dash-privacy");
     if (privacySel) privacySel.addEventListener("change", () => {
       dashState.privacy = privacySel.value || null;

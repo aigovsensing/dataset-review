@@ -910,6 +910,83 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(en["badges"], [False, True, False])
         self.assertNotRegex(en["intro"] + en["detail"].replace("요약", ""), "[가-힣]")
 
+    def test_a_paper_already_registered_is_pointed_out_by_address(self) -> None:
+        scenario = """
+          const papers = [{ issue: 33, title: "Residual", status: "reviewed", url: "https://github.com/o/r/issues/33", paper_url: "https://arxiv.org/abs/1512.03385" },
+                          { issue: 35, title: "Open", status: "pending", paper_url: "https://openreview.net/forum?id=AbC https://doi.org/10.1109/X.1" }, { issue: 36, title: "old row" }];
+          window.fetch = (u, o) => String(u).includes("data/papers.json")
+            ? Promise.resolve(new Response(JSON.stringify({ rows: papers }))) : realFetch(u, o);
+          const box = document.querySelector("#paper-url-suggest"), r = {};
+          const type = async (v) => { pick("#paper-url", v, "input"); await wait(); await wait(); await wait(); return box.hidden ? "" : box.innerText; };
+          r.hits = [await type("https://arxiv.org/pdf/1512.03385v2"), await type("arXiv:1512.03385"), await type("https://huggingface.co/papers/1512.03385"),
+                    await type("https://openreview.net/pdf?id=AbC"), await type("10.1109/X.1")];
+          r.miss = [await type("https://arxiv.org/abs/1512.03386"), await type("https://openreview.net/forum?id=abc"), await type("아무 글"), await type("")];
+          return r;"""
+        out = self.open("#paper-request", scenario, ready="#paper-form")
+        self.assertEqual([("#33" in h, "#35" in h) for h in out["hits"]], [(True, False)] * 3 + [(False, True)] * 2)
+        self.assertEqual(out["miss"], [""] * 4)
+        self.assertNotRegex(" ".join(self.open("#paper-request", scenario, ready="#paper-form", lang="en")["hits"]), "[가-힣]")
+
+    def test_a_paper_can_be_requested_with_only_a_pdf_file(self) -> None:
+        scenario = """
+          const urls = []; window.open = (u) => { urls.push(u); }; let alerts = 0; window.alert = () => { alerts += 1; };
+          const form = document.querySelector("#paper-form"), r = {};
+          form.requestSubmit(); await wait(); r.blocked = urls.length;
+          document.querySelector("#paper-attach").click(); form.requestSubmit(); await wait();
+          r.sent = new URLSearchParams(urls[0].split("?")[1]).get("paper-url"); r.notice = document.querySelector("#paper-notice").innerText;
+          document.querySelector("#paper-attach").click(); form.requestSubmit(); await wait(); r.again = urls.length;
+          pick("#paper-url", "https://www.sciencedirect.com/a", "input"); form.requestSubmit(); await wait();
+          r.warned = document.querySelector("#paper-notice").innerText;
+          return r;"""
+        out = self.open("#paper-request", scenario, ready="#paper-form")
+        self.assertEqual((out["blocked"], out["again"], out["sent"]), (0, 1, "(주소 없음 — 설명 칸에 PDF 첨부)"))
+        self.assertIn("끌어다 놓아 첨부", out["notice"])
+        self.assertIn("1~3분", out["notice"])
+        self.assertIn("자동으로 읽을 수 없습니다", out["warned"])
+        en = self.open("#paper-request", scenario, ready="#paper-form", lang="en")
+        self.assertNotRegex(en["sent"] + en["notice"] + en["warned"], "[가-힣]")
+
+    def test_address_typos_are_pointed_out_and_repeated_after_submitting(self) -> None:
+        scenario = """
+          window.open = () => {}; const r = {}, box = document.querySelector("#repo-check");
+          const type = async (v) => { pick("#dataset-repo-url", v, "input"); for (let i = 0; i < 4; i++) await wait(); return box.hidden ? "" : box.innerText; };
+          r.typo = [await type("https://hugginface.co/datasets/a/b"), await type("https://huggingface.com/datasets/a/b"), await type("https://www.kagle.com/datasets/x")];
+          r.text = await type("구글에서 찾았음");
+          r.fine = [await type("https://gitlab.com/a/b"), await type("https://zenodo.org/records/1"), await type("https://example.github.io/data"), await type("https://www.biorxiv.org/content/1"),
+                    await type("github.com/a/b"), await type("https://www.robots.ox.ac.uk/~vgg/data/")];
+          await type("https://hugginface.co/datasets/a/b"); pick("#dataset-name", "Zq", "input");
+          document.querySelector("#review-form").requestSubmit(); for (let i = 0; i < 8; i++) await wait();
+          r.notice = document.querySelector("#request-notice").innerText;
+          return r;"""
+        out = self.open("#request", scenario, ready="#review-form")
+        for text, want in zip(out["typo"], ("huggingface.co", "huggingface.co", "kaggle.com")):
+            self.assertIn(want + " 의 오타", text)
+        self.assertIn("저장소 주소가 아닙니다", out["text"])
+        self.assertEqual(out["fine"], [""] * 6)
+        self.assertIn("오타로 보입니다", out["notice"])
+        en = self.open("#request", scenario.replace("구글에서 찾았음", "found it"), ready="#review-form", lang="en")
+        self.assertNotRegex(" ".join(en["typo"]) + en["text"] + en["notice"], "[가-힣]")
+
+    def test_trend_bars_show_verdicts_and_open_the_list(self) -> None:
+        rows = [row(4, "d", "사용 가능", created_at="2026-02-10T12:00:00Z"), row(3, "c", "사용 비권고", created_at="2026-02-09T12:00:00Z"),
+                row(2, "b", "사용 가능", created_at="2026-01-05T12:00:00Z"), {**row(1, "a", "", created_at="2025-12-05T12:00:00Z"), "status": "pending"}]
+        scenario = """
+          document.querySelector('.trend-unit-btn[data-unit="month"]').click(); await wait();
+          const r = { labels: $$(".trend-col").map((e) => e.getAttribute("aria-label")), parts: $$(".trend-col").map((e) => e.querySelectorAll(".st-seg").length), text: document.querySelector('[data-section-panel="trend"]').innerText };
+          $$(".trend-col")[2].click(); await wait(); await wait();
+          r.names = names(); r.hash = location.hash; const b = document.querySelector("#dash-when"); r.chip = [b.hidden, b.textContent, b.getAttribute("aria-label")];
+          b.click(); r.all = names().length; r.hidden = b.hidden; r.after = location.hash;
+          location.hash = "dashboard/table?when=2026"; await wait(); await wait(); r.year = names().length;
+          location.hash = "dashboard/table?when=x"; await wait(); await wait(); r.bad = names().length;
+          return r;"""
+        out = self.open("#dashboard/trend", scenario, ready=".trend-col", rows=rows)
+        self.assertEqual(out["labels"], ["2025-12: 1건 (미판정 1)", "2026-01: 1건 (사용 가능 1)", "2026-02: 2건 (사용 가능 1, 사용 비권고 1)"])
+        self.assertEqual((out["parts"], out["names"], out["hash"]), ([1, 1, 2], ["d", "c"], "#dashboard/table?when=2026-02"))
+        self.assertEqual((out["chip"][:2], out["all"], out["hidden"], out["after"]), ([False, "📅 2026-02 ✕"], 4, True, "#dashboard/table"))
+        self.assertEqual((out["year"], out["bad"]), (3, 4))
+        en = self.open("#dashboard/trend", scenario, ready=".trend-col", rows=rows, lang="en")
+        self.assertNotRegex(" ".join(en["labels"]) + en["text"] + en["chip"][2], "[가-힣]")
+
     def test_a_paper_already_registered_is_pointed_out_by_title(self) -> None:
         scenario = """
           const papers = [{ issue: 33, title: "Deep Residual Learning for Image Recognition", status: "reviewed", url: "https://github.com/o/r/issues/33" },
