@@ -213,7 +213,8 @@
     }
   }
   // 링크를 눌렀거나 주소로 바로 들어왔을 때만 해당 메뉴가 보이게 옮긴다. 뒤로가기로 돌아온 자리는 건드리지 않는다.
-  let followedLink = true;
+  // 새로고침(언어 전환 포함)은 링크를 따라온 것이 아니다. 화면이 스스로 적어 둔 주소 때문에 맨 위에서 벗어나지 않게 한다.
+  let followedLink = (performance.getEntriesByType("navigation")[0] || {}).type !== "reload";
   document.addEventListener("click", (e) => { if (e.target.closest('a[href^="#"]')) followedLink = true; });
 
   // 검토 유형(모드) 전환 버튼: 해당 모드의 기본 탭으로 이동.
@@ -684,7 +685,8 @@
     // 링크에 없는 칸은 비운다. 앞서 쓰던 다른 데이터셋의 주소·논문·설명이 남으면 서로 다른 데이터셋이 섞인 요청이 된다.
     const want = { "dataset-name": p.get("name") || "", "dataset-repo-url": p.get("repo") || "" };
     const now = collectValues();
-    if (Object.keys(want).every((id) => now[id] === want[id].trim())) { history.replaceState(null, "", "#request"); return; }
+    // 링크에 적힌 값이 이미 들어 있으면 같은 데이터셋이다. 이어서 적은 주소·설명을 지우지 않는다.
+    if (Object.keys(want).every((id) => (!want[id] && now["dataset-name"]) || now[id] === want[id].trim())) { history.replaceState(null, "", "#request"); return; }
     fieldIds.forEach((id) => {
       const el = document.getElementById(id);
       if (!el || el.tagName === "SELECT") return;
@@ -1589,7 +1591,7 @@
 
   function getFiltered() {
     return allIssues.filter((i) =>
-      matchesSearch(searchTerm, { name: i.title, author: i.user && i.user.login, number: i.number }) &&
+      matchesSearch(searchTerm, { name: datasetFromTitle(i.title) || i.title, author: i.user && i.user.login, number: i.number }) &&
       (!statusFilter || issueStatus(i.labels) === statusFilter));
   }
 

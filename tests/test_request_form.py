@@ -45,6 +45,13 @@ class FormTest(unittest.TestCase):
                              ["New", "https://a.b/New", "https://hf.co/New", "기본 (Base)"])
             self.assertIn("옛 설명", str(fields))
 
+    def test_one_label_pasted_into_the_notes_does_not_take_over_the_real_field(self) -> None:
+        fields = D.parse_issue_body(
+            "### 데이터셋 명칭\n\nN\n\n### 설명 (Description)\n\n참고\n\n### 논문 주소 (URL)\n\nhttps://arxiv.org/abs/1111.11111\n\n"
+            "### 데이터셋 저장소 URL\n\nhttps://hf.co/n\n\n### 관련 / 원본 데이터셋\n\n원본\n\n### 논문 주소 (URL)\n\nhttps://arxiv.org/abs/2222.22222")
+        self.assertEqual([fields[k] for k in ("paper_urls", "dataset_repo_url", "related_datasets")], ["https://arxiv.org/abs/2222.22222", "https://hf.co/n", "원본"])
+        self.assertIn("1111.11111", fields["extra_notes"])
+
     def test_paper_form_uses_the_same_rules(self) -> None:
         fields = P.parse_paper_body("### 논문 제목\n\nT\n\n### 설명 (Description)\n\n### 표 1\n값\n\n### 논문 PDF / 웹사이트 URL\n\nhttps://a.b/c.pdf")
         self.assertEqual(fields, {"paper_title": "T", "extra_notes": "### 표 1\n값", "paper_url": "https://a.b/c.pdf"})

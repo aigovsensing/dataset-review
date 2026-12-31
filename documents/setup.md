@@ -20,7 +20,7 @@
    - **시도 순서의 단일 출처는 [`prompt-book/gemini-api-keys.json`](../prompt-book/gemini-api-keys.json)의
      `order` 목록**입니다. 현재 기본값은 `GEMINI_API_KEY` → `GEMINI_API_KEY_LEEMGS` →
      `GEMINI_API_KEY_GEUNSIKLIM` → `GEMINI_API_KEY_AIGOVSENSING` → `GEMINI_API_KEY_AITSEC2025`.
-     이 파일이 없거나 손상되면 `GEMINI_API_KEY_ORDER` 환경변수 → 변수명 영문 오름차순으로 안전하게 폴백합니다.
+     이 파일이 없거나 손상되면 (로컬 실행에서는 `GEMINI_API_KEY_ORDER` 환경변수 →) 변수명 영문 오름차순으로 안전하게 폴백합니다.
    - **키를 새로 추가할 때는 아래를 함께 갱신해야 정상 동작합니다:**
      ① 이 Secret 등록 → ② `prompt-book/gemini-api-keys.json` 의 `order` 에 이름 추가 →
      ③ `.github/workflows/` 의 `dataset-review.yml`, `paper-review.yml`, `review-watchdog.yml`, `gemini-probe.yml` 의 `env:` 에
@@ -39,7 +39,7 @@
 
 무료 키는 Google Search 그라운딩이 전 모델에서 막혀 있습니다. **Settings → Secrets and variables → Actions →
 Variables** 에 `GEMINI_GROUNDING` = `off` 를 추가하면 키×모델 429 캐스케이드를 건너뛰고 곧바로 "PLAIN + 1차 자료
-직접 조회"로 검토합니다(추가 설정·키 불필요). 키별 가용성은 Actions 탭 → **Gemini 도구 진단** 수동 실행으로 확인합니다.
+직접 조회"로 검토합니다(추가 설정·키 불필요). 키별 가용성은 Actions 탭 → **Gemini 도구 사용 가능 여부 진단** 수동 실행으로 확인합니다.
 
 ### 1-1. 외부 Google 검색 보강 설정 (선택·기존 사용자 전용)
 
@@ -55,12 +55,30 @@ Gemini 내장 그라운딩이 모든 키에서 실패했을 때 PLAIN 결과에 
 종료할 예정이므로 기존 API 사용자용 임시 보강책입니다. 자세한 제약과 대안은
 [모델·무료 쿼터 문서](models-and-quota.md#모든-그라운딩이-실패할-때--plain-최후-폴백)를 참고하세요.
 
+### 1-2. 선택 변수 모음
+
+모두 비워 두어도 됩니다. **Settings → Secrets and variables → Actions** 의 해당 탭에 등록하면 다음 검토부터 적용됩니다.
+
+| 이름 | 종류 | 뜻 |
+| --- | --- | --- |
+| `GEMINI_DEFAULT_MODEL` | Variable | 먼저 쓸 모델. 기본 `gemini-flash-latest` |
+| `GEMINI_DEFAULT_FALLBACKS` | Variable | 그다음에 시도할 모델 목록(쉼표 구분) |
+| `GEMINI_UNGROUNDED_MODELS` | Variable | 검색 없는 데이터셋 검토에서 쓸 모델 목록(쉼표 구분). 무료 키는 대부분 이 목록이 쓰임 |
+| `GEMINI_GROUNDING` | Variable | `off` 면 검색 그라운딩을 시도하지 않음 |
+| `GEMINI_WRITER_MODEL`, `GEMINI_WRITER_FALLBACKS` | Variable | [하이브리드 2패스](models-and-quota.md#무료로-3x-결과-받기--하이브리드-2패스-gemini_writer_model)(그라운딩이 되는 키 전용) |
+| `EVIDENCE_PRIMARY_SOURCES` | Variable | `0` 이면 공개 자료를 직접 조회하지 않음 |
+| `EVIDENCE_SUGGESTED_SOURCES` | Variable | `0` 이면 주소 없는 요청에서 AI 에게 공식 주소를 묻지 않음 |
+| `RECHECK_PER_DAY` | Variable | 예전 검토를 [매일 다시 검토](usage.md#예전-검토를-매일-조금씩-자동으로-다시-검토하기-기본-꺼짐)할 건수(최대 20) |
+| `REVIEW_ENGLISH_OUTPUT` | Variable | `1` 이면 영어 요청에 [영어 번역](i18n.md)도 게시 |
+| `GEMINI_SERVICE_TIER` | Variable | 결과에 표시할 서비스 티어 이름(표시용) |
+| `COURTLISTENER_API_TOKEN` | Secret | 검색 없는 검토에서 미국 소송 기록 후보를 조회 → [소송 문서](litigation.md) |
+
 ### 2. GitHub Pages 활성화
 - **Settings → Pages → Source: Deploy from a branch**
 - Branch: `main` / 폴더: `/docs` 선택 후 저장
 - 배포 URL: `https://<owner>.github.io/<repo>/` (본 저장소: <https://aigovsensing.github.io/dataset-review/>)
 
-✅ 확인: 배포 URL 접속 시 "검토 요청" 입력 폼이 보이면 정상 (반영까지 1~2분 소요).
+✅ 확인: 배포 URL 에 접속해 대시보드가 열리고 **검토 요청** 탭에 입력 폼이 보이면 정상 (반영까지 1~2분 소요).
 
 ### 3. Actions 권한 확인
 - **Settings → Actions → General → Workflow permissions**
@@ -82,6 +100,11 @@ gh label create review-failed  --repo $R --color d73a4a --description "검토 �
 gh label create rerun-review   --repo $R --color 5319e7 --description "재검토 강제 실행" --force
 ```
 
+자동 검토 만족도를 모으려면 아래 4개도 만들어 결과 이슈에 붙이세요(선택).
+```bash
+for v in high medium low bad; do gh label create ai-review-confidence-$v --repo $R --color bfdadc --description "자동 검토 만족도: $v" --force; done
+```
+
 ✅ 확인: 저장소 **Issues → Labels** 에 위 6개 라벨이 보이면 정상.
 
 > **검토 유형 2가지:** 이 저장소는 **데이터셋 검토**(`dataset-review` 라벨 → `scripts/dataset_review.py`)와
@@ -95,14 +118,14 @@ gh label create rerun-review   --repo $R --color 5319e7 --description "재검토
 ### 5. 접근 암호 설정 (선택, 약한 게이트)
 
 홈페이지에 아무나 접속하지 못하도록 최소한의 접근 암호를 걸 수 있습니다.
-기본 암호는 `guest2848` 입니다. 암호를 바꾸려면 SHA-256 해시를 계산해 `docs/config.js` 의
+기본값은 **꺼짐**(`authHash: ""`)입니다. 켜려면 정한 암호의 SHA-256 해시를 계산해 `docs/config.js` 의
 `authHash` 값을 교체하세요.
 
 ```bash
 printf '%s' '새암호' | sha256sum   # 출력된 해시를 docs/config.js 의 authHash 에 붙여넣기
 ```
 
-- 게이트를 끄려면 `authHash` 를 `""` 로 둡니다.
+- 다시 끄려면 `authHash` 를 `""` 로 되돌립니다.
 - 인증되면 해당 브라우저(`localStorage`)에 기억되어 다시 묻지 않습니다.
 - ⚠️ **이것은 실제 보안이 아닙니다.** 정적 페이지 특성상 소스(해시)가 공개되므로
   마음먹은 사용자는 우회할 수 있는 **단순 차단 장치**입니다. 민감 정보 보호 용도로는
@@ -112,3 +135,5 @@ printf '%s' '새암호' | sha256sum   # 출력된 해시를 docs/config.js 의 a
 ### 6. 다른 저장소로 재배포하는 경우
 - 이 저장소를 Fork(또는 Use this template)한 뒤, `docs/config.js` 의 `owner` / `repo` 값을 수정합니다.
 - 위 1~4번(API 키 Secret, Pages, Actions 권한, 라벨 생성)을 새 저장소에서도 수행합니다.
+- `scripts/site_health.py` 와 `scripts/build_feed.py` 의 `SITE_URL`, `docs/index.html` 에 적힌 저장소 주소도 새 저장소로 바꾸세요. 바꾸지 않으면
+  매일 점검과 구독 피드가 원래 사이트를 가리킵니다.

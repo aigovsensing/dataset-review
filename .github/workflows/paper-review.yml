@@ -117,6 +117,7 @@ jobs:
           GEMINI_API_KEY_GEUNSIKLIM: ${{ secrets.GEMINI_API_KEY_GEUNSIKLIM }}
           GEMINI_API_KEY_LEEMGS: ${{ secrets.GEMINI_API_KEY_LEEMGS }}
           GEMINI_DEFAULT_MODEL: ${{ vars.GEMINI_DEFAULT_MODEL || 'gemini-flash-latest' }}
+          GEMINI_DEFAULT_FALLBACKS: ${{ vars.GEMINI_DEFAULT_FALLBACKS || '' }}
           # 표시용 '서비스 티어' 라벨(선택). 미설정('') 시 API 응답 자동 판별, 그래도 없으면 Free.
           GEMINI_SERVICE_TIER: ${{ vars.GEMINI_SERVICE_TIER || '' }}
           # 영어 검토 결과(번역) 게시 여부. 기본(미설정)은 한국어만 게시. '1' 이면 영어 이슈 양식 요청에 영어 번역 추가.
@@ -145,7 +146,13 @@ jobs:
         if: ${{ !cancelled() && steps.load_issue.outcome != 'failure' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bash scripts/post_result.sh review.md
+        # 체크아웃부터 실패했으면 스크립트가 없다. 그때도 요청자에게 실패 안내는 남긴다.
+        run: |
+          if [ -f scripts/post_result.sh ]; then
+            bash scripts/post_result.sh review.md
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments" -F body=@review.md --jq .id
+          fi
 
       - name: 라벨 정리
         # 번호를 잘못 지정한 실행이면 엉뚱한 이슈의 라벨을 건드리지 않는다.
@@ -154,7 +161,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REVIEW_OUTCOME: ${{ steps.run_review.outcome }}
           COMMENT_OUTCOME: ${{ steps.post_comment.outcome }}
-        run: bash scripts/finish_labels.sh
+        run: |
+          if [ -f scripts/finish_labels.sh ]; then
+            bash scripts/finish_labels.sh
+          else
+            gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label review-failed
+          fi
 
       - name: 검토 실패 시 run 을 실패로 표시
         if: steps.run_review.outcome != 'success'

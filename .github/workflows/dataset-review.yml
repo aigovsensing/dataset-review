@@ -148,6 +148,12 @@ jobs:
           # 기본(1차) 검토 모델. 저장소 변수 vars.GEMINI_DEFAULT_MODEL 이 없으면 최신 Flash 별칭.
           # (특정 버전 고정은 이 변수로 지정.)
           GEMINI_DEFAULT_MODEL: ${{ vars.GEMINI_DEFAULT_MODEL || 'gemini-flash-latest' }}
+          # (선택) 아래 다섯 개는 저장소 변수를 만들었을 때만 효과가 있다. 비어 있으면 스크립트의 기본값을 쓴다.
+          GEMINI_DEFAULT_FALLBACKS: ${{ vars.GEMINI_DEFAULT_FALLBACKS || '' }}
+          GEMINI_WRITER_FALLBACKS: ${{ vars.GEMINI_WRITER_FALLBACKS || '' }}
+          GEMINI_UNGROUNDED_MODELS: ${{ vars.GEMINI_UNGROUNDED_MODELS || '' }}
+          EVIDENCE_PRIMARY_SOURCES: ${{ vars.EVIDENCE_PRIMARY_SOURCES || '' }}
+          EVIDENCE_SUGGESTED_SOURCES: ${{ vars.EVIDENCE_SUGGESTED_SOURCES || '' }}
           # (선택) 하이브리드 2패스: vars.GEMINI_WRITER_MODEL 을 지정하면 1차로 그라운딩
           # 가능한 모델(무료 티어는 2.5)로 웹검색 근거·출처를 수집한 뒤, 그 근거를 이 모델
           # (예: gemini-3.7-flash)에 넘겨 그라운딩 없이 최종 검토문을 작성한다. 무료 티어에서
@@ -184,7 +190,13 @@ jobs:
         if: ${{ !cancelled() && steps.load_issue.outcome != 'failure' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bash scripts/post_result.sh review.md
+        # 체크아웃부터 실패했으면 스크립트가 없다. 그때도 요청자에게 실패 안내는 남긴다.
+        run: |
+          if [ -f scripts/post_result.sh ]; then
+            bash scripts/post_result.sh review.md
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments" -F body=@review.md --jq .id
+          fi
 
       - name: 라벨 정리
         # 번호를 잘못 지정한 실행이면 엉뚱한 이슈의 라벨을 건드리지 않는다.
@@ -193,7 +205,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REVIEW_OUTCOME: ${{ steps.run_review.outcome }}
           COMMENT_OUTCOME: ${{ steps.post_comment.outcome }}
-        run: bash scripts/finish_labels.sh
+        run: |
+          if [ -f scripts/finish_labels.sh ]; then
+            bash scripts/finish_labels.sh
+          else
+            gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label review-failed
+          fi
 
       - name: 검토 실패 시 run 을 실패로 표시
         # 위 단계에서 실패 사유는 이미 이슈 댓글과 review-failed 라벨로 남긴다.

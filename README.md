@@ -109,7 +109,7 @@ python scripts/dataset_review.py     # review.md 생성
 ```
 
 키가 정상인지 먼저 확인: `./tools/gemini_api_key_test.sh <API_KEY>` → 초록색 ✓.
-키×모델별 도구(그라운딩·URL 읽기) 사용 가능 여부는 Actions 의 **Gemini 도구 진단**(수동 실행,
+키×모델별 도구(그라운딩·URL 읽기) 사용 가능 여부는 Actions 의 **Gemini 도구 사용 가능 여부 진단**(수동 실행,
 `tools/gemini_capability_probe.py`)으로 실측할 수 있습니다(키 값은 출력하지 않음).
 
 ---

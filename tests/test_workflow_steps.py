@@ -50,10 +50,10 @@ CONDITIONS = {
 @unittest.skipUnless(yaml and shutil.which("jq") and shutil.which("bash"), "PyYAML·jq·bash 필요")
 class ReviewStepsTest(unittest.TestCase):
     def run_job(self, name: str, review: str, *, dispatch: bool = False, labels: tuple[str, ...] = (), pip_fails=False,
-                body: str = "이벤트 본문", **env):
+                body: str = "이벤트 본문", checkout: bool = True, **env):
         """워크플로의 단계를 순서대로 실행하고 (성공 여부, gh 호출 기록)을 돌려준다. review 는 검토 스크립트 대역."""
         job = yaml.safe_load((WORKFLOWS / f"{name}.yml").read_text(encoding="utf-8"))["jobs"]["review"]
-        state = {"ok": True, "dispatch": dispatch, "outcome": {}}
+        state = {"ok": checkout, "dispatch": dispatch, "outcome": {}}
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "bin").mkdir()
@@ -65,7 +65,8 @@ class ReviewStepsTest(unittest.TestCase):
                 "title": "불러온 제목", "body": "불러온 본문\n\"따옴표\" $HOME `id`", "labels": [{"name": n} for n in labels],
             }), encoding="utf-8")
             (root / "event.json").write_text(json.dumps({"issue": {"title": "이벤트 제목", "body": body}, "action": "opened"}), encoding="utf-8")
-            (root / "scripts").symlink_to(WORKFLOWS.parents[1] / "scripts")
+            if checkout:
+                (root / "scripts").symlink_to(WORKFLOWS.parents[1] / "scripts")
             log = root / "gh.log"
             log.touch()
             base = {**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "GH_LOG": str(log), "RUNNER_TEMP": tmp,
@@ -108,6 +109,13 @@ class ReviewStepsTest(unittest.TestCase):
             self.assertIn("한도 소진", log)
             self.assertIn("--add-label review-failed", log)
             self.assertNotIn("--add-label reviewed", log)
+
+    def test_a_failed_checkout_still_tells_the_requester(self) -> None:
+        for name in self.each():
+            ok, log = self.run_job(name, "echo x > review.md", checkout=False)
+            self.assertFalse(ok)
+            self.assertIn("검토가 결과를 만들지 못하고 중단되었습니다", log)
+            self.assertIn("--add-label review-failed", log)
 
     def test_crash_or_install_failure_still_explains_itself(self) -> None:
         for name in self.each():

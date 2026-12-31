@@ -178,6 +178,9 @@ class ApiKeyRotationTest(unittest.TestCase):
             {"GEMINI_UNGROUNDED_MODELS": " gemini-3-a,gemini-3-b,gemini-3-a,,"},
         ):
             self.assertEqual(build_ungrounded_model_chain(), ["gemini-3-a", "gemini-3-b"])
+        for empty in ("", " , "):  # 워크플로는 저장소 변수가 없으면 빈 문자열을 넘긴다
+            with patch.dict("os.environ", {"GEMINI_UNGROUNDED_MODELS": empty}):
+                self.assertGreater(len(build_ungrounded_model_chain()), 1)
 
     def test_external_search_query_includes_dataset_and_legal_topics(self) -> None:
         query = build_external_search_query("[Dataset Review] Example", {"dataset_name": "Example Data"})

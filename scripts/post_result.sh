@@ -33,6 +33,8 @@ for wait in 5 60 120 240 0; do
   fi
 done
 
+if already_posted; then exit 0; fi # 마지막 시도가 등록된 뒤에 서버 오류로 끝났을 수 있다
+
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   { printf '# 이슈 #%s 에 등록하지 못한 검토 결과\n\n' "$ISSUE_NUMBER"; cat "$file"; } >> "$GITHUB_STEP_SUMMARY"
 fi

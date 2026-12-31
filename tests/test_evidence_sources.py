@@ -559,6 +559,9 @@ class CompletenessTest(unittest.TestCase):
             ("https://ko.wikipedia.org/wiki/이순신", ["https://ko.wikipedia.org/wiki/%EC%9D%B4%EC%88%9C%EC%8B%A0"]),
             ("https://huggingface.co/datasets/a/b(CC-BY-4.0), https://arxiv.org/abs/2301.00001(v2)",
              ["https://huggingface.co/datasets/a/b", "https://arxiv.org/abs/2301.00001"]),
+            ("https://github.com/u/r/raw/main/paper(1).pdf", ["https://github.com/u/r/raw/main/paper(1).pdf"]),
+            ("https://huggingface.co/datasets/a/b/resolve/main/paper(v2).pdf", ["https://huggingface.co/datasets/a/b/resolve/main/paper(v2).pdf"]),
+            ("https://hf.co/datasets/squad(MIT)", ["https://hf.co/datasets/squad"]), ("https://github.com/a/b/(원본)", ["https://github.com/a/b/"]),
             ("https://github.com/a/b(https://hf.co/datasets/a/b)", ["https://github.com/a/b", "https://hf.co/datasets/a/b"]),
             ("https://doi.org/10.1016/S0140-6736(20)30183-5", ["https://doi.org/10.1016/S0140-6736(20)30183-5"]),
         ):

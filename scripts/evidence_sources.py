@@ -54,8 +54,9 @@ Evidence = tuple[str, str, str]  # (제목, URL, 내용 요약)
 _PARTICLE = r"(?:에서는|에서|에는|에도|에|으로|로|를|을|의|와|과|은|는|이|가|도|및|부터|까지)(?![\w%\-])"
 URL_RE = re.compile(r"https?://(?:(?![,;]https?://)[A-Za-z0-9\-._~:/?#@!$&*+,;=%\[\]]|(?<!\])\((?!https?://)[^\s()가-힣]*\)"
                     rf"|(?<=/)(?!{_PARTICLE})[가-힣][\w%\-]*)+")
-# 이 사이트들의 주소에는 괄호가 없다. "…/datasets/a/b(CC-BY-4.0)" 의 괄호는 주소 뒤에 적은 설명이다.
-_NOTE_RE = re.compile(r"^(https?://(?:www\.|export\.)?(?:huggingface\.co|hf\.co|github\.com|arxiv\.org)/[^(]*)\(.*", re.I)
+# 저장소 이름과 논문 번호에는 괄호가 없다. "…/datasets/a/b(CC-BY-4.0)" 의 괄호는 주소 뒤에 적은 설명이다. 저장소 안의 파일 이름("paper(1).pdf")은 그대로 둔다.
+_NOTE_RE = re.compile(r"^(https?://(?:www\.|export\.)?(?:(?:huggingface\.co|hf\.co)/(?:datasets/)?[^/()]+/[^/()]+|github\.com/[^/()]+/[^/()]+"
+                      r"|arxiv\.org/(?:abs|pdf|html)/[^/()]+)/?)\(.*", re.I)
 KEYWORDS = (
     "license", "licence", "licensed", "terms of use", "terms and conditions", "copyright", "consent", "privacy",
     "personal", "pii", "biometric", "face", "ethic", "scrap", "crawl", "collected", "source", "citation",

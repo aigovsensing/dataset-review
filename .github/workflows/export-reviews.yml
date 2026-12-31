@@ -1,9 +1,10 @@
 name: 검토 결과 CSV 내보내기
 
-# 검토 결과(이슈)를 집계해 docs/data/reviews.csv · reviews.json 으로 커밋한다.
+# 검토 결과(이슈)를 집계해 docs/data/ 의 reviews · papers(csv·json)로 커밋한다. 라이선스 대조·출처 링크 확인·구독 피드도 함께 만든다.
 #  - 수동 실행(Actions 탭 → Run workflow)
 #  - 이슈 레이블 추가·제거, 이슈 닫기·다시 열기·삭제 시 즉시 자동 갱신
 #  - 검토 워크플로가 끝나면 자동 갱신(워크플로가 붙인 라벨은 라벨 이벤트를 발생시키지 않으므로 별도로 받는다)
+#  - 집계 스크립트가 main 에 푸시되면 자동 갱신
 #  - 매일 자동 갱신(스케줄)
 on:
   workflow_dispatch:

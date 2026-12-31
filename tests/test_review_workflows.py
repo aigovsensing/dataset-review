@@ -29,6 +29,20 @@ def _mapped_secret_names(text: str) -> set[str]:
 
 
 class ReviewWorkflowTest(unittest.TestCase):
+    def test_settings_the_scripts_read_reach_the_scripts(self) -> None:
+        """저장소 변수는 워크플로의 env 에 적어야만 스크립트에 전달된다. 문서에만 있고 전달되지 않으면 등록해도 효과가 없다."""
+        local_only = {"GEMINI_API_KEY_ORDER"}  # 순서는 prompt-book/gemini-api-keys.json 이 정한다
+        for path, script in zip(WORKFLOWS, ("dataset_review.py", "paper_review.py")):
+            source = (ROOT / "scripts" / script).read_text(encoding="utf-8")
+            if script == "paper_review.py":  # 모델 목록은 데이터셋 검토의 함수를 함께 쓴다
+                source += 'os.environ.get("GEMINI_DEFAULT_FALLBACKS")'
+            read = set(re.findall(r'environ\.get\(\s*"((?:GEMINI|EVIDENCE|GOOGLE_SEARCH|COURTLISTENER|REVIEW_ENGLISH)_\w+)"', source))
+            workflow = path.read_text(encoding="utf-8")
+            mapped = set(re.findall(r"^          (\w+): \$\{\{ (?:vars|secrets)\.\1\b", workflow, flags=re.MULTILINE))
+            with self.subTest(workflow=path.name):
+                self.assertTrue(read)
+                self.assertEqual(read - mapped - local_only, set())
+
     def test_rerun_label_is_an_issue_trigger(self) -> None:
         for path in WORKFLOWS:
             text = path.read_text(encoding="utf-8")

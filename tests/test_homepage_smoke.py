@@ -514,10 +514,12 @@ class HomepageSmokeTest(unittest.TestCase):
           r.preview = seen.textContent.includes("arxiv.org/abs/1");
           location.hash = "#request?name=BetaSet"; await wait(); await send();
           r.beta = Object.fromEntries([...urls.at(-1)]);
+          pick("#extra-notes", "베타 설명", "input"); location.hash = "#request?name=BetaSet"; await wait();
+          r.kept = document.querySelector("#extra-notes").value;
           return r;""", ready="#dataset-name", rows=rows)
         self.assertEqual(out["dup"], [True, True, False])
         self.assertEqual((out["notes"], out["link"], out["linkGone"], out["preview"]), ("나중에 쓴 설명", True, True, True))
-        self.assertEqual(out["beta"].get("dataset-name"), "BetaSet")
+        self.assertEqual((out["beta"].get("dataset-name"), out["kept"]), ("BetaSet", "베타 설명"))
         self.assertFalse({"paper-urls", "extra-notes", "dataset-repo-url"} & set(out["beta"]))
 
     def test_existing_issue_without_a_result_is_not_called_reviewed(self) -> None:
@@ -870,6 +872,13 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual((out["short"], out["other"], out["link"], out["hostile"]), ("", "", "https://github.com/o/r/issues/33", 0))
         en = self.open("#paper-request", scenario, ready="#paper-form", lang="en")
         self.assertNotRegex(en["exact"], "[가-힣]")
+
+    def test_reloading_the_first_page_stays_at_the_top(self) -> None:
+        out = self.open("", """
+          if (!sessionStorage.again) { sessionStorage.again = 1; location.reload(); await new Promise(() => {}); }
+          for (let i = 0; i < 6; i++) await wait();
+          return { y: scrollY, hash: location.hash };""")
+        self.assertEqual(out, {"y": 0, "hash": "#dashboard/stats"})
 
     def test_escape_closes_the_share_menu_and_keeps_the_keyboard_position(self) -> None:
         out = self.open("#how", """

@@ -26,10 +26,10 @@ flowchart LR
 
 | 컴포넌트 | 역할 | 한 줄 설명 |
 | --- | --- | --- |
-| [`docs/`](../docs/) | 🖥️ 입력·열람 | 검토 요청 폼 + 결과 게시판(검색·페이지네이션·낮밤 테마·접근 암호 게이트) |
+| [`docs/`](../docs/) | 🖥️ 입력·열람 | 검토 요청 폼 + 결과 게시판(검색·페이지네이션·낮밤 테마·접근 암호 게이트(기본 꺼짐)) |
 | [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/dataset-review.yml) | 📨 접수 | 홈페이지가 prefill 하는 검토 요청 이슈 폼 |
 | [`.github/workflows/`](../.github/workflows/dataset-review.yml) | ⚙️ 자동화 | 이슈 감지 → 검토 실행 → 결과 댓글·라벨 처리(무료 쿼터 보호 포함) |
-| [`scripts/dataset_review.py`](../scripts/dataset_review.py) + [`system_prompt_dataset_review_base.md`](../prompt-book/system_prompt_dataset_review_base.md) | 🤖 검토 엔진 | Gemini **1회 호출**로 라이선스·수집방식·개인정보·소송 리스크 분석(유료 키: 구글 검색 그라운딩 / 무료 키: 1차 자료 직접 조회 근거) |
+| [`scripts/dataset_review.py`](../scripts/dataset_review.py) + [`system_prompt_dataset_review_base.md`](../prompt-book/system_prompt_dataset_review_base.md) | 🤖 검토 엔진 | Gemini **호출 1회(보통)**로 라이선스·수집방식·개인정보·소송 리스크 분석(유료 키: 구글 검색 그라운딩 / 무료 키: 1차 자료 직접 조회 근거) |
 | [`scripts/evidence_sources.py`](../scripts/evidence_sources.py) | 📚 근거 수집 | 그라운딩 불가 시 요청 URL·공개 API(HF·GitHub·arXiv·Zenodo·Crossref·Wikipedia)에서 원문을 직접 조회(SSRF 차단·프롬프트 인젝션 방어 포함) |
 | [`scripts/source_check.py`](../scripts/source_check.py) | 🔗 출처 확인 | 검토에 적힌 링크가 열리는지, 논문 링크가 다른 논문을 가리키지 않는지 확인(집계 때마다 새 링크와 확인할 때가 된 링크만, 실패해도 집계에는 영향 없음) |
 | [`scripts/build_feed.py`](../scripts/build_feed.py) | 📡 구독 피드 | 집계에서 최근 검토 50건을 `docs/data/feed.xml`(Atom)로 만듦(집계 때마다, 외부 접속 없음, 실패해도 집계에는 영향 없음) |
@@ -64,7 +64,7 @@ sequenceDiagram
 ```
 
 > **핵심 원칙**: *검토는 자동, 최종 판단의 책임은 사람.* 본 검토는 참고 자료이며 법률 자문을
-> 대체하지 않습니다. 무료 티어 보호를 위해 검토 1건당 Gemini 호출은 **정확히 1회**이고, 실패는
+> 대체하지 않습니다. 무료 티어 보호를 위해 검토 1건당 Gemini 호출은 **보통 1회**(재시도·폴백 때 증가)이고, 실패는
 > `review-failed` 라벨로 명확히 표시되며 재검토는 `/재검토` 댓글이나 `rerun-review` 라벨로만 실행됩니다.
 
 ## ⚙️ 동작 흐름 (Operation Flow)
@@ -93,8 +93,8 @@ flowchart TD
 - **트리거 판정(누구나 사용 가능)**: ① `dataset-review` 라벨 + ② `opened`(신규)·`rerun-review` 라벨·`/재검토` 댓글(작성자·구성원) 이벤트
   — **둘 다 충족**하면 작성자 권한과 무관하게 검토를 실행합니다. 작성자 권한(`author_association`)
   검사는 하지 않으므로 외부인 이슈도 자동 검토됩니다.
-- **모델 폴백**: `gemini-flash-latest` → `gemini-3.7-flash` → `gemini-3.6-flash` → `gemini-3.5-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-2.5-flash` → `gemini-2.5-flash-lite` (품질 우선 → 안정성 하강).
-  `429`(쿼터 소진)·사용 불가면 다음 모델로 자동 폴백합니다. 별칭 호출이 실패해도 **최신 세대(`gemini-3.7-flash`/`gemini-3.6-flash`)를 명시적으로 시도**해 2.5 로 내려가기 전 최신 세대를 최대한 유지합니다. 무료 티어에서 **3.x 로 결과를 받으려면** → [하이브리드 2패스](models-and-quota.md#무료로-3x-결과-받기--하이브리드-2패스-gemini_writer_model).
+- **모델 폴백**: `gemini-flash-latest` → `gemini-3.7-flash` → `gemini-3.6-flash` → `gemini-3.5-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-2.5-flash` (품질 우선 → 안정성 하강).
+  `429`(쿼터 소진)·사용 불가면 다음 모델로 자동 폴백합니다. 별칭 호출이 실패해도 **최신 세대(`gemini-3.7-flash`/`gemini-3.6-flash`)를 명시적으로 시도**해 2.5 로 내려가기 전 최신 세대를 최대한 유지합니다. 모두 실패하면 [검색 없는 검토](models-and-quota.md#모든-그라운딩이-실패할-때--plain-최후-폴백)로 넘어갑니다(무료 키는 대부분 이 경로).
 - **잘림 대응**: 출력이 `MAX_TOKENS`로 잘리면 같은 모델로 **1회 재생성**합니다. 다시 만들지 못하면 판정이 적힌 잘린 답을 안내와 함께 씁니다.
 - **판정 없는 답**: 비었거나 거절했거나 판정 전에 끊긴 답은 게시하지 않고 다음 모델로 넘어갑니다. 모든 모델이 그러면 `검토 실패`로 남겨 다음 날 다시 시도합니다.
 - **결과 분기**: 성공 → `reviewed` 라벨 + 검토 보고서 댓글 / 실패(모든 모델 쿼터 소진 등) →
@@ -105,7 +105,7 @@ flowchart TD
 - **백엔드 서버 없음**: 정적 홈페이지 + GitHub 이슈 폼 + GitHub Actions로만 동작합니다.
 - **API 키 노출 없음**: Gemini API 키는 GitHub Secrets에만 저장됩니다.
 - **완전 무료**: GitHub Pages / Actions 무료 티어 + Google AI Studio 무료 API.
-- **AI 호출 최소화 설계**: 검토 1건당 Gemini 호출은 **정확히 1회**이며, 그 외 모든 기능
+- **AI 호출 최소화 설계**: 검토 1건당 Gemini 호출은 **보통 1회**이며, 그 외 모든 기능
   (이슈 파싱, 보고서 정리, 인용 링크, 결과 목록 등)은 AI 없이 일반 코드로 동작합니다.
   → 자세한 내용은 [무료 Gemini API 안정 운영](models-and-quota.md#-무료-gemini-api-안정-운영-호출-최소화-설계) 참고.
 - **논문 기반 분석**: 이슈에 논문 주소(예: `arxiv.org/abs/...`)를 입력하면 Gemini 가 Google
@@ -150,13 +150,17 @@ flowchart TD
 | `.github/workflows/export-reviews.yml` | 검토 결과를 CSV/JSON 으로 집계·커밋하는 워크플로(검토 완료 시·라벨 변경 시·매일·수동) |
 | `scripts/post_result.sh`, `scripts/finish_labels.sh` | 두 검토 워크플로가 함께 쓰는 결과 댓글 등록(재시도·중복 방지)과 상태 라벨 정리 |
 | `.github/workflows/review-watchdog.yml` + `scripts/review_watchdog.py` | 실행되지 않았거나 실패한 최근 이슈를 하루 한 번 자동 재시도 |
-| `.github/workflows/recheck-unsourced.yml` + `scripts/recheck_unsourced.py` | 근거가 없거나 라이선스·출처·항목 판단이 어긋난 예전 검토를 골라 다시 검토(수동 실행 전용, 기본 `dry_run`) |
+| `.github/workflows/recheck-unsourced.yml` + `scripts/recheck_unsourced.py` | 근거가 없거나 라이선스·출처·항목 판단이 어긋나거나 내용 점검에 걸린 예전 검토를 골라 다시 검토(수동 실행은 기본 `dry_run`, 저장소 변수 `RECHECK_PER_DAY` 를 적으면 매일 자동) |
 | `scripts/paper_source.py` | 논문 PDF 확보(첨부·모든 URL·페이지가 안내한 PDF·같은 제목의 arXiv)와 원문을 읽었는지 판단 |
 | `scripts/gemini_health.py` | Gemini 키가 유효하고 검토용 모델이 아직 제공되는지 매일 점검(`review-watchdog.yml`). 생성 쿼터를 쓰지 않음 |
 | `scripts/site_health.py` | 홈페이지가 열리고, 브라우저에서 결과 표가 실제로 그려지고, 집계가 36시간 이내인지 매일 점검(`review-watchdog.yml`). 문제가 있으면 실행이 실패로 표시됨 |
 | `scripts/commit_data.sh` | 집계 파일만 커밋·푸시(다른 커밋과 겹치면 그 위에 다시 얹어 재시도, 시각만 바뀌었으면 3시간에 한 번만 저장) |
 | `scripts/dataset_review.py` | Gemini 호출 + 검토 보고서 생성 스크립트 |
 | `scripts/export_dataset_reviews.py` | 검토 결과 이슈를 파싱해 `docs/data/reviews.csv`·`reviews.json` 생성 |
+| `.github/workflows/paper-review.yml` + `scripts/paper_review.py`, `scripts/export_paper_reviews.py` | 논문 검토 실행과 집계(`docs/data/papers.csv`·`papers.json`) |
+| `scripts/content_check.py` | 검토문을 규칙으로 훑어 빠지거나 서로 맞지 않는 곳을 표시(판정은 바꾸지 않음) |
+| `scripts/courtlistener.py` | 토큰이 있으면 데이터셋 이름으로 미국 소송 기록 후보를 조회 → [소송 문서](litigation.md) |
+| `scripts/review_translate.py` | 영어 요청 판별과 영어 번역(기본 꺼짐) → [영어 지원](i18n.md) |
 | `prompt-book/system_prompt_dataset_review_base.md` | 법적 리스크 검토 에이전트 시스템 프롬프트(검토 지침) |
 | `scripts/evidence_sources.py` | 그라운딩 없이 근거를 모으는 1차 자료 직접 조회(HF·GitHub·arXiv·Zenodo·Crossref·홈페이지·Wikipedia). 긴 문서는 라이선스 절을 먼저 발췌하고, 이용 신청이 필요한 저장소는 공개 페이지를, `license: other` 는 전용 약관 원문을 읽는다. 주소가 없으면 이름이 비슷한 저장소·논문을 찾아 "공식 여부 미확인" 후보로 제공. 요청에 적힌 주소를 읽지 못하면 댓글에 📭 로 표시 |
 | `tools/gemini_api_key_test.sh` | Gemini API 키 동작을 curl 로 확인하는 진단 스크립트 |

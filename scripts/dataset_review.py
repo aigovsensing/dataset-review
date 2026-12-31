@@ -241,6 +241,10 @@ def parse_form(body: str, labels: dict[str, str]) -> dict[str, str]:
     for chunk in re.split(r"^###[ \t]+", body.replace("\r\n", "\n"), flags=re.MULTILINE)[1:]:
         heading, _, value = chunk.partition("\n")
         key = labels.get(heading.strip())
+        if key in fields and not host and current != "system_prompt" and "extra_notes" in fields:
+            # 설명 칸에 다른 칸의 라벨을 붙여 넣은 경우: 설명 뒤에서 이미 나온 라벨이 다시 나왔다면 앞의 것이 붙여 넣은 글이다.
+            order = list(fields)
+            host = "extra_notes" if order.index(key) > order.index("extra_notes") else None
         if key and key not in fields:
             current = key
             fields[key] = value.strip()
@@ -809,13 +813,17 @@ def ensure_detail_section_header(text: str) -> str:
 
 
 # 프롬프트가 요구하는 고정 판정 줄: "**판정: 추가 검토 필요**" (볼드·이모지·공백·표 변형 허용, "사용 가능 여부"는 판정이 아니다)
-# 뒤의 두 가지는 모델이 문구를 조금 바꾼 경우다("판정 결과: …", "최종 판정은 … 입니다"). 멀쩡한 검토를 버리지 않도록 받아 준다.
-_VERDICT_MARKER_RES = tuple(re.compile(
-    label + r"[^\w\n]*(사용\s*비권고|추가\s*검토\s*필요|사용\s*가능)(?![ \t]*(?:여부|성))"
-) for label in (
-    r"판정[ \t*_`]*[:：|—–-]", r"내부[ \t]*검토[ \t]*결과[ \t*_`]*[:：|—–-]",
-    r"판정(?:[ \t]{0,3}(?:결과|의견))?(?:[ \t]{0,3}[(（][^)）\n]{1,20}[)）])?[ \t*_`]{0,8}[:：|—–-]", r"(?:최종|종합)[ \t]?판정(?:[ \t]?결과)?[은는][ \t]",
-))
+_VERDICT_WORDS = r"[^\w\n]*(사용\s*비권고|추가\s*검토\s*필요|사용\s*가능)(?![ \t]*(?:여부|성))"
+_VERDICT_MARKER_RES = tuple(re.compile(label + _VERDICT_WORDS) for label in (
+    r"판정[ \t*_`]*[:：|—–-]", r"내부[ \t]*검토[ \t]*결과[ \t*_`]*[:：|—–-]"))
+# 모델이 문구를 조금 바꾼 경우("판정 결과: …", "최종 판정은 … 입니다"). 멀쩡한 검토를 버리지 않도록 받아 주되, 항목별 판정("라이선스 판정 결과: …")이나
+# 판정을 거절한 문장("최종 판정은 사용 가능하다고 단정할 수 없습니다")을 판정으로 읽지 않게 줄의 앞과 문장의 끝을 함께 본다.
+_LOOSE_VERDICT_RES = (
+    re.compile(r"^[ \t>*#_`-]{0,12}(?:(?:최종|종합)[ \t]?)?판정(?:[ \t]{0,3}(?:결과|의견))?(?:[ \t]{0,3}[(（][^)）\n]{1,20}[)）])?[ \t*_`]{0,8}[:：|—–-]"
+               + _VERDICT_WORDS, re.M),
+    re.compile(r"(?:최종|종합)[ \t]?판정(?:[ \t]?결과)?[은는][ \t]" + _VERDICT_WORDS
+               + r"(?=[^\w\n]{0,8}(?:$|입니다|이다|이며|(?:으로|로)[ \t]?(?:판단|판정|결론|평가)(?:합니다|됩니다|했습니다|하였습니다|한다|된다|함)))", re.M),
+)
 
 
 def detect_verdict(text: str) -> tuple[str | None, str]:
@@ -824,18 +832,19 @@ def detect_verdict(text: str) -> tuple[str | None, str]:
     탐색 순서(가장 신뢰할 수 있는 것부터):
       1) 프롬프트가 강제하는 고정 마커 `판정: <판정>` 이나 `내부 검토 결과: <판정>` — 가장 명확하므로 최우선.
       2) '내부 검토 결과' 헤딩 바로 다음 몇 줄 가운데 판정 문구가 처음 나온 줄.
-      3) 폴백: 본문 전체에서 가장 보수적인 판정. 단 '사용 가능'은 "연구 목적 사용 가능" 같은 본문 표현일 수 있어
+      3) 문구를 조금 바꾼 판정 줄(_LOOSE_VERDICT_RES).
+      4) 폴백: 본문 전체에서 가장 보수적인 판정. 단 '사용 가능'은 "연구 목적 사용 가능" 같은 본문 표현일 수 있어
          인정하지 않는다. 잘린 글이나 거절한 글이 '사용 가능'으로 게시되는 일이 없어야 한다.
     """
+    def marked(patterns: tuple[re.Pattern, ...]) -> tuple[str, str] | None:
+        m = next(filter(None, (pattern.search(text) for pattern in patterns)), None)
+        # 매칭 결과의 공백을 표준 라벨로 되돌려 이모지 조회
+        return next(((label, emoji) for label, emoji in _VERDICTS
+                     if m and label.replace(" ", "") == re.sub(r"\s+", "", m.group(1))), None)
+
     # 1) 고정 판정 마커 우선(공백 변형은 정규화해 매칭)
-    m = next(filter(None, (pattern.search(text) for pattern in _VERDICT_MARKER_RES)), None)
-    if m:
-        label = re.sub(r"\s+", " ", m.group(1)).strip()
-        # 매칭 결과의 공백을 표준 라벨(공백 없는 형태)로 되돌려 이모지 조회
-        normalized = label.replace(" ", "")
-        for lbl, emoji in _VERDICTS:
-            if lbl.replace(" ", "") == normalized:
-                return lbl, emoji
+    if found := marked(_VERDICT_MARKER_RES):
+        return found
 
     # 2) '내부 검토 결과' 헤딩 다음 줄들(공백 줄 건너뛰고 최대 3줄)에서 탐색
     m = re.search(r"내부\s*검토\s*결과[^\n]*\n+((?:[^\n]*\n?){0,3})", text)
@@ -845,7 +854,11 @@ def detect_verdict(text: str) -> tuple[str | None, str]:
             if label in line and (label != "사용 가능" or re.match(r"\W*사용 가능", line)):
                 return label, emoji
 
-    # 3) 폴백: 판정만 적은 줄이 있으면 그것, 없으면 본문 전체에서 가장 보수적인(먼저 오는) 판정 탐색
+    # 3) 문구를 조금 바꾼 판정 줄
+    if found := marked(_LOOSE_VERDICT_RES):
+        return found
+
+    # 4) 폴백: 판정만 적은 줄이 있으면 그것, 없으면 본문 전체에서 가장 보수적인(먼저 오는) 판정 탐색
     m = re.search(r"^[^\w\n]*(사용 비권고|추가 검토 필요|사용 가능)[^\w\n]*$", text, re.M)
     if m:
         return m.group(1), dict(_VERDICTS)[m.group(1)]
@@ -1187,7 +1200,7 @@ def build_model_chain(primary: str) -> list[str]:
 
     기본 폴백 체인은 **품질 우선(최신 3.x부터) → 안정성(무료 쿼터가 큰 2.5로 하강)**
     으로 구성한다. 무료 티어에서는 최신 모델의 일일 쿼터가 작아 상시 소진되기 쉬우므로,
-    끝을 무료 쿼터가 가장 큰 gemini-2.5-flash-lite 로 두어 어떤 경우에도 답변을 보장한다.
+    끝을 무료 쿼터가 가장 큰 gemini-2.5-flash 로 둔다.
 
     ⭐ 첫 폴백을 최신 세대 gemini-3.7-flash 로 둔다. 주 모델 별칭 gemini-flash-latest
     가 3.7 로 해석되기 전이거나 별칭 호출이 일시적 오류·빈 응답을 반환해도, 3.7 을 명시적
@@ -1632,10 +1645,9 @@ def build_ungrounded_model_chain() -> list[str]:
     가능한 3.x 모델을 별도 체인으로 관리한다. 환경변수로 모델 목록을 교체할 수 있으며,
     중복과 빈 항목은 제거한다.
     """
-    configured = os.environ.get(
-        "GEMINI_UNGROUNDED_MODELS",
-        "gemini-3-flash-preview,gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite",
-    )
+    # 워크플로는 저장소 변수가 없으면 빈 문자열을 넘긴다. 빈 값도 기본 목록으로 본다.
+    configured = (os.environ.get("GEMINI_UNGROUNDED_MODELS") or "").strip(" ,") or (
+        "gemini-3-flash-preview,gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite")
     chain: list[str] = []
     for model in configured.split(","):
         model = model.strip()

@@ -74,6 +74,8 @@ class CompareWordingTest(unittest.TestCase):
             ("코드: Apache 2.0", "apache-2.0", "일치"),
             ("MIT 라이선스로 배포되는 코드 생성 벤치마크, 원본 문제는 CC BY-SA 4.0", "mit", "일치"),
             ("코드 스니펫은 Apache-2.0, 설명문은 CC BY 4.0", "apache-2.0", "일치"),
+            ("코드 파일은 MIT, 데이터는 CC BY-NC 4.0", "mit", "다름"),
+            ("code files are MIT; the data is CC BY-NC 4.0", "mit", "다름"),
             ("CC BY 4.0", "cc-by-4.0, cc-by-nc-4.0", "더 엄격"),
             ("MIT", "other (mit-modified)", "별도 조건"),
             ("CC BY 4.0", "other (cc-by-nc-4.0)", "더 엄격"),

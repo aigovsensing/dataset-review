@@ -84,7 +84,10 @@ _CODE_RE = re.compile(
 def data_part(review: str) -> str:
     """'코드는 MIT, 데이터는 CC BY-NC' 처럼 나누어 적었으면 코드에 관한 부분을 뺀다."""
     clauses = re.split(r"[,;()（）\n]|\.\s|\s/\s|(?<=이며)\s|(?<=이고)\s", review)
-    code = [c for c in clauses if _CODE_RE.search(c) and not re.search(r"데이터|\bdata", c, re.I)]
+    is_data = [bool(re.search(r"데이터|\bdata", c, re.I)) for c in clauses]
+    # 데이터를 따로 적었으면 나머지의 "코드 파일·코드 샘플" 은 소스코드를 가리킨다.
+    about_code = re.compile(r"코드|\bcode\b|소프트웨어|software", re.I) if any(is_data) else _CODE_RE
+    code = [c for c, data in zip(clauses, is_data) if not data and about_code.search(c)]
     rest = ", ".join(c for c in clauses if c not in code)
     return rest if code and terms(rest)[0] else review
 
