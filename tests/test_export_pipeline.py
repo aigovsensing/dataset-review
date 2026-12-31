@@ -391,8 +391,23 @@ class SiteHealthTest(unittest.TestCase):
         with mock.patch.object(H, "fetch", side_effect=fetch), redirect_stdout(StringIO()) as out:
             self.assertEqual(H.main(), 1)
         self.assertIn("app.js: 열 수 없습니다", out.getvalue())
-        with mock.patch.object(H, "fetch", return_value=fresh), redirect_stdout(StringIO()):
-            self.assertEqual(H.main(), 0)
+        for screen, code in (("", 0), ("결과 표가 그려지지 않습니다", 1)):
+            with mock.patch.object(H, "fetch", return_value=fresh), mock.patch.object(H, "render_problem", return_value=screen), redirect_stdout(StringIO()) as out:
+                self.assertEqual(H.main(), code)
+            self.assertIn("::warning::data/feed.xml", out.getvalue())  # 피드 문제는 경고만 한다
+
+    def test_feed_and_screen_checks(self) -> None:
+        self.assertEqual(H.feed_warning(build_feed.build([FeedTest.row(1)])), "")
+        self.assertIn("없습니다", H.feed_warning(build_feed.build([])))
+        self.assertIn("형식", H.feed_warning(b"<html>"))
+        pages = iter(["", '<div id="dash-body">불러오는 중</div>', '<tr class="ds-row" data-idx="0">'])
+        with mock.patch.object(H.shutil, "which", return_value="chrome"), mock.patch.object(H.time, "sleep"), \
+                mock.patch.object(H.subprocess, "run", side_effect=lambda *a, **k: mock.Mock(stdout=next(pages))) as run:
+            self.assertEqual(H.render_problem("https://e.org/"), "")
+            self.assertEqual(run.call_count, 3)
+        with mock.patch.object(H.shutil, "which", return_value="chrome"), mock.patch.object(H.time, "sleep"), \
+                mock.patch.object(H.subprocess, "run", side_effect=subprocess.TimeoutExpired("chrome", 1)):
+            self.assertIn("그려지지 않습니다", H.render_problem("https://e.org/"))
 
 
 class GeminiHealthTest(unittest.TestCase):

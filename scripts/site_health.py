@@ -7,9 +7,13 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
 SITE_URL = "https://aigovsensing.github.io/dataset-review/"
@@ -57,6 +61,33 @@ def check_warning(raw: bytes, now: datetime) -> str:
     return f"최근 확인에서 {failed}건을 조회하지 못해 이전 결과를 보여 주고 있습니다" if failed else ""
 
 
+def feed_warning(raw: bytes) -> str:
+    try:
+        entries = [e for e in ET.fromstring(raw) if e.tag.endswith("}entry")]
+    except ET.ParseError:
+        return "피드 형식이 올바르지 않습니다"
+    return "" if entries else "피드에 검토 결과가 없습니다"
+
+
+def render_problem(site: str, attempts: int = 3) -> str:
+    """실제 브라우저로 열어 결과 표가 그려지는지 본다. 파일이 모두 열려도 스크립트 오류가 있으면 빈 화면이 되기 때문이다."""
+    chrome = next(filter(None, map(shutil.which, ("google-chrome", "google-chrome-stable", "chromium"))), None)
+    if not chrome:
+        print("::warning::브라우저가 없어 화면 점검을 건너뜁니다")
+        return ""
+    for i in range(attempts):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+            try:
+                dom = subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", f"--user-data-dir={profile}", "--virtual-time-budget=20000",
+                                      "--dump-dom", f"{site}#dashboard/table"], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=90).stdout
+            except subprocess.TimeoutExpired:
+                dom = ""
+        if 'class="ds-row' in dom:
+            return ""
+        time.sleep(5 * (i + 1) if i < attempts - 1 else 0)
+    return "브라우저에서 결과 표가 그려지지 않습니다(스크립트 오류나 데이터 문제일 수 있습니다)"
+
+
 def main() -> int:
     site = os.environ.get("SITE_URL") or SITE_URL
     problems: list[str] = []
@@ -76,6 +107,14 @@ def main() -> int:
             warning = f"열 수 없습니다({type(exc).__name__})"
         if warning:
             print(f"::warning::{path}: {warning}")
+    try:
+        warning = feed_warning(fetch(site + "data/feed.xml"))
+    except Exception as exc:  # noqa: BLE001
+        warning = f"열 수 없습니다({type(exc).__name__})"
+    if warning:
+        print(f"::warning::data/feed.xml: {warning}")
+    if not problems and (problem := render_problem(site)):  # 파일부터 문제면 화면은 볼 필요가 없다
+        problems.append(f"화면: {problem}")
     for problem in problems:
         print(f"::error::{problem}")
     print("점검 결과: " + (f"문제 {len(problems)}건" if problems else "정상"))
