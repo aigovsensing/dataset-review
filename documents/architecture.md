@@ -150,7 +150,7 @@ flowchart TD
 | `scripts/paper_source.py` | 논문 PDF 확보(첨부·모든 URL·페이지가 안내한 PDF·같은 제목의 arXiv)와 원문을 읽었는지 판단 |
 | `scripts/gemini_health.py` | Gemini 키가 유효하고 검토용 모델이 아직 제공되는지 매일 점검(`review-watchdog.yml`). 생성 쿼터를 쓰지 않음 |
 | `scripts/site_health.py` | 홈페이지가 열리고 집계가 36시간 이내인지 매일 점검(`review-watchdog.yml`). 문제가 있으면 실행이 실패로 표시됨 |
-| `scripts/commit_data.sh` | 집계 파일만 커밋·푸시(다른 커밋과 겹치면 그 위에 다시 얹어 재시도) |
+| `scripts/commit_data.sh` | 집계 파일만 커밋·푸시(다른 커밋과 겹치면 그 위에 다시 얹어 재시도, 시각만 바뀌었으면 3시간에 한 번만 저장) |
 | `scripts/dataset_review.py` | Gemini 호출 + 검토 보고서 생성 스크립트 |
 | `scripts/export_dataset_reviews.py` | 검토 결과 이슈를 파싱해 `docs/data/reviews.csv`·`reviews.json` 생성 |
 | `prompt-book/system_prompt_dataset_review.md` | 법적 리스크 검토 에이전트 시스템 프롬프트(검토 지침) |

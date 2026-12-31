@@ -151,6 +151,31 @@ class CommitDataTest(unittest.TestCase):
         self.assertEqual(self.commit_data().returncode, 0)
         self.assertEqual(self.git(self.tmp / "remote.git", "rev-parse", "main"), before)
 
+    def test_time_only_changes_are_saved_at_most_every_three_hours(self) -> None:
+        def export(at: datetime, rows: str = "[]") -> str:
+            return f'{{\n  "exported_at": "{at.isoformat().replace("+00:00", "Z")}",\n  "rows": {rows}\n}}\n'
+
+        now = datetime.now(timezone.utc)
+        for saved_h, rows, committed in ((1, "[]", False), (4, "[]", True), (1, "[1]", True)):
+            with self.subTest(saved_h=saved_h, rows=rows):
+                for name in ("reviews.json", "papers.json"):
+                    (self.other / "docs/data" / name).write_text(export(now - timedelta(hours=saved_h)))
+                self.push_other(f"code{saved_h}{len(rows)}", "x")
+                self.git(self.runner, "fetch", "-q", "origin", "main")
+                self.git(self.runner, "reset", "-q", "--hard", "FETCH_HEAD")
+                before = self.git(self.tmp / "remote.git", "rev-parse", "main")
+                (self.runner / "docs/data/reviews.json").write_text(export(now, rows))
+                (self.runner / "docs/data/papers.json").write_text(export(now))
+                done = self.commit_data()
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertIs(self.git(self.tmp / "remote.git", "rev-parse", "main") != before, committed, done.stdout)
+                self.git(self.other, "pull", "-q", "--rebase", "origin", "main")
+
+    def test_text_that_looks_like_a_diff_header_still_counts_as_a_change(self) -> None:
+        (self.runner / "docs/data/reviews.csv").write_text("old\n++ 추가된 행\n")
+        self.assertEqual(self.commit_data().returncode, 0)
+        self.assertIn("++ 추가된 행", self.remote("docs/data/reviews.csv"))
+
 
 class WatchdogTest(unittest.TestCase):
     NOW = datetime(2026, 12, 31, tzinfo=timezone.utc)

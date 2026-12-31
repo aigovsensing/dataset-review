@@ -13,6 +13,19 @@ if git diff --cached --quiet; then
   echo "변경 없음 — 커밋 생략"
   exit 0
 fi
+
+# 집계 시각만 달라졌고 저장된 시각이 3시간 이내면 커밋하지 않는다. 커밋마다 홈페이지가 다시 배포되기 때문이다.
+# (집계가 36시간 넘게 멈추면 점검이 경고한다. 3시간이면 예약 실행이 크게 늦어져도 그 안에 다시 저장된다.)
+stamp='^[+-] *"(exported_at|checked_at)": "[^"]*",?$'
+changes="$(git diff --cached -U0 | grep -E '^[+-]' | grep -vE '^(\+\+\+ b/|--- a/|(\+\+\+|---) /dev/null)' || true)"
+if ! grep -qvE "$stamp" <<<"$changes"; then
+  oldest="$({ grep -E '^-' <<<"$changes" || true; } | sed -E 's/.*": "([^"]*)".*/\1/' | sort | head -n 1)"
+  saved="$(date -d "$oldest" +%s 2>/dev/null || echo 0)"
+  if [ -n "$oldest" ] && [ $(($(date +%s) - saved)) -lt $((3 * 3600)) ]; then
+    echo "집계 내용이 같고 최근에 저장했으므로 커밋 생략"
+    exit 0
+  fi
+fi
 git commit -q -m "chore: 검토 결과 CSV 자동 갱신 [skip ci]"
 
 for i in 1 2 3 4 5; do
