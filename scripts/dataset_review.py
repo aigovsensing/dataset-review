@@ -1173,6 +1173,10 @@ class MissingInputError(RuntimeError):
     """이슈에 검토할 대상이 적혀 있지 않다. 키를 바꾸거나 다시 시도해도 같다."""
 
 
+class UnreadablePaperError(MissingInputError):
+    """논문 파일을 받지 못했거나 모델이 열지 못했다. 이슈의 파일이나 주소를 바꿔야 한다."""
+
+
 class TimeLimitError(RuntimeError):
     """검토 제한 시간을 넘겨 더 호출하지 않는다."""
 
@@ -2131,6 +2135,9 @@ def classify_failure(exc: Exception, api_key: str = "", var_name: str = "") -> s
         "_(Secret 값은 보안을 위해 표시하지 않습니다.)_"
     )
 
+    if isinstance(exc, UnreadablePaperError):
+        return ("**원인: 논문 파일을 읽지 못했습니다.** API 키·쿼터 문제가 아닙니다. 암호가 걸렸거나 손상된 PDF, 접속할 수 없는 주소일 수 있습니다. "
+                "암호 없이 열리는 논문 PDF 를 이슈 본문에 첨부하거나 주소를 고친 뒤 `/재검토` 댓글을 달아 주세요.")
     if isinstance(exc, MissingInputError):  # 키와 무관하므로 키 이름을 적지 않는다
         return ("**원인: 이슈에 검토할 대상이 적혀 있지 않습니다.** API 키·쿼터 문제가 아닙니다. 이슈 본문을 수정해 "
                 "이름이나 주소(논문은 URL 또는 PDF 첨부)를 채운 뒤 `/재검토` 댓글을 달아 주세요.")

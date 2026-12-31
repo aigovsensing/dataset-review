@@ -59,15 +59,30 @@ def latest_result_comment(comments: list[dict]) -> str:
 
 
 def _field(body: str, key_regex: str) -> str:
-    """'key : value'(또는 '**key:** value' / '**key: value**') 형태에서 값만 추출."""
-    m = re.search(rf"{key_regex}\s*[:：]\s*(.+)", body)
+    """항목 줄에서 값만 추출. '- **key: value**', '**key:** value', '**key**: value', '**key** — value', 표의 '| key | value |' 를 읽는다.
+
+    줄의 맨 앞에 있는 항목 이름만 본다(초록 요약에 든 "개인정보: 보호 기술" 같은 말을 판정으로 읽지 않는다). 종합의견을 먼저 찾는다.
+    """
+    label = (rf"^[\s>*+•·-]*(?:\d{{1,2}}[.)]\s*)?(?:[^\w\s|(（\"“]{{1,3}}\s*)?{key_regex}(?:\s*(?:포함|사용|처리|이용|여부|이슈|위험|리스크|검토|판정|문제)){{0,3}}"
+             r"\s*(?:[(（][^)）\n]{0,60}[)）])?\s*")
+    pattern = re.compile(rf"(?:{label}(?:[:：]|[—–]|\s-\s)|^\s*\|{label[1:]}\|)\s*(.+)$", re.M)
+    plain = re.sub(r"\*\*|__", "", body)
+    summary = re.search(r"종합의견[^\n]*\n(.*?)(?=^## |\Z)", plain, re.S | re.M)
+    m = (pattern.search(summary.group(1)) if summary else None) or pattern.search(plain)
     if not m:
         return ""
     val = m.group(1)
-    val = val.replace("**", "")
+    if m.group(0).lstrip().startswith("|"):
+        val = val.split("|")[0]
     val = re.sub(r"\s*\[\d+\](?:\((?:https?:)?//[^)]*\))?", "", val)  # 자동 각주 제거
     val = re.sub(r"\s*\(\[출처\][^)]*\)", "", val)
     return val.strip().strip(".·-  ")
+
+
+def _section_result(body: str, number: int) -> str:
+    """상세 항목 '## N. …' 의 Result 값. 종합의견에 그 항목을 쓰지 않았을 때 쓴다."""
+    m = re.search(rf"^[ \t]*#{{1,6}}[ \t]*{number}\.[^\n]*\n(.*?)(?=^[ \t]*#{{1,6}}[ \t]|\Z)", re.sub(r"\*\*|__", "", body), re.S | re.M)
+    return _field(m.group(1), r"(?:Result|판정)") if m else ""
 
 
 def _decide(value: str, *rules: tuple[str, str]) -> str:
@@ -131,14 +146,14 @@ def parse_paper(body: str) -> dict:
     data["model"] = parse_model(body)
     data["source_read"] = source_read(body)
 
-    exp = _field(body, r"실험\s*데이터셋\s*사용\s*논문\s*여부")
+    exp = _field(body, r"실험\s*(?:데이터셋\s*(?:을\s*)?(?:사용|이용)?(?:한)?\s*)?논문(?:인지)?\s*여부")
     # 결론 섹션의 'Dataset을 이용한 실험 논문인가?'도 보조 근거로 사용
     if not exp:
-        exp = _field(body, r"Dataset[^:：\n]*실험\s*논문인가")
+        exp = _field(body, r"(?:이\s*논문[이은]\s*)?Dataset[^:：\n]{0,40}실험\s*논문인(?:가|지)\??")
     data["experiment"] = norm_experiment(exp)
-    data["data_type"] = norm_data_type(_field(body, r"데이터\s*유형"))
-    data["privacy"] = norm_privacy(_field(body, r"개인정보"))
-    data["copyright"] = norm_copyright(_field(body, r"저작권"))
+    data["data_type"] = norm_data_type(_field(body, r"데이터\s*유형") or _section_result(body, 3))
+    data["privacy"] = norm_privacy(_field(body, r"개인정보") or _section_result(body, 1))
+    data["copyright"] = norm_copyright(_field(body, r"저작권") or _section_result(body, 2))
     data["summary"] = _field(body, r"한\s*줄\s*요약")
     return data
 

@@ -53,6 +53,18 @@ DATASET_TEXT = """## 종합의견
 - 소송 개요: 해당 없음
 """
 CARD = {"id": "o/STAR-Bench", "author": "o", "cardData": {"license": "cc-by-nc-4.0"}, "tags": [], "description": "spatial audio benchmark"}
+PAPER_TEXT = """## 종합의견
+- **실험논문 여부** — 예
+- **개인정보** — 미포함
+- **저작권** — 문제없음
+
+## 1. Personal Information Legal Review
+- **Result:** 미포함
+## 2. Copyright Review
+- **Result:** 문제없음
+## 3. Dataset Verification Result
+- **Result:** 외부 Dataset 사용
+"""
 PAPER_BODY = "### 논문 제목\n\nA Study\n\n### 논문 PDF / 웹사이트 URL\n\nhttps://example.org/paper.pdf\n"
 
 
@@ -176,7 +188,7 @@ class RealSdkFlowTest(unittest.TestCase):
     def test_a_key_out_of_quota_is_left_even_when_its_last_model_fails_differently(self) -> None:
         keys = (("GEMINI_API_KEY", "first"), ("GEMINI_API_KEY_LEEMGS", "second"))
         cases = ((R, "[데이터셋검토] Star-Bench", DATASET_BODY, DATASET_TEXT),
-                 (PR, "[논문검토] A Study", PAPER_BODY, "## 종합의견\n- **실험논문 여부** — 예\n\n본문"))
+                 (PR, "[논문검토] A Study", PAPER_BODY, PAPER_TEXT))
         chain = len(R.build_model_chain("gemini-flash-latest"))
         for module, title, body, text in cases:
             for last in ([(404, "NOT_FOUND")], [("", "STOP")] * 2):
@@ -206,7 +218,7 @@ class RealSdkFlowTest(unittest.TestCase):
                 code, out, _, log = self.run_script(R, title="[데이터셋검토] Star-Bench", body=DATASET_BODY, text="", faults=faults)
             self.assertEqual((code, XD.parse_review(out)["verdict"]), (0, "사용 가능"), log)
             self.assertIn("토큰 한도", out)
-        code, out, _, log = self.run_script(PR, title="[논문검토] A Study", body=PAPER_BODY, text="", faults=[("## 종합의견\n본문", "MAX_TOKENS"), *faults[1:]])
+        code, out, _, log = self.run_script(PR, title="[논문검토] A Study", body=PAPER_BODY, text="", faults=[(PAPER_TEXT, "MAX_TOKENS"), *faults[1:]])
         self.assertEqual(code, 0, log)
         self.assertIn("토큰 한도", out)
 
@@ -254,8 +266,7 @@ class RealSdkFlowTest(unittest.TestCase):
                 self.assertEqual(R.run_final_pass(None, types, ["m"], "s", "u", "초안", []), expected)
 
     def test_paper_pdf_is_sent_to_the_model(self) -> None:
-        text = "## 종합의견\n- **실험논문 여부** — 예\n- **개인정보** — 미포함\n- **저작권** — 문제없음\n\n본문"
-        code, out, calls, log = self.run_script(PR, title="[논문검토] A Study", body=PAPER_BODY, text=text)
+        code, out, calls, log = self.run_script(PR, title="[논문검토] A Study", body=PAPER_BODY, text=PAPER_TEXT)
         self.assertEqual(code, 0, log)
         parts = calls[-1][3]["contents"][0]["parts"]
         self.assertIn("application/pdf", parts[0]["inlineData"].values())  # 필드 이름 표기는 SDK 버전마다 다르다

@@ -341,7 +341,7 @@ class WatchdogTest(unittest.TestCase):
         self.assertIn("이번에 실행하지 않은 이슈: #0, #1, #2", out.getvalue())
 
     def test_missing_input_is_not_retried(self) -> None:
-        for script, text in zip(("dataset_review.py", "paper_review.py"), W.PERMANENT_FAILURES):
+        for script, text in zip(("dataset_review.py", "paper_review.py", "paper_review.py"), W.PERMANENT_FAILURES, strict=True):
             self.assertIn(text, (ROOT / "scripts" / script).read_text(encoding="utf-8"))  # 문구가 바뀌면 여기서 드러난다
             self.assertTrue(W.is_permanent_failure([{"body": f"## 검토 실패\n{text}"}]))
         self.assertFalse(W.is_permanent_failure([{"body": "## 검토 실패\n429"}]))
@@ -430,6 +430,18 @@ class PaperFieldsTest(unittest.TestCase):
         ):
             for text, expected in cases.items():
                 self.assertEqual(norm(text), expected, (norm.__name__, text))
+
+
+    def test_labels_are_read_in_every_usual_form(self) -> None:
+        tail = ("\n## 1. Personal Information Legal Review\n- **Result:** 포함\n## 2. Copyright Review\n- **Result:** 검토 필요\n"
+                "## 3. Dataset Verification Result\n- **Result:** 혼합\n## 결론\n- **이 논문이 Dataset을 이용한 실험 논문인가?: 예**\n")
+        for text, privacy, right in (
+            ("- **개인정보: 미포함**\n- **저작권: 문제없음**", "미포함", "문제없음"), ("- **개인정보**: 미포함\n- **저작권**: 문제없음", "미포함", "문제없음"),
+            ("- **개인정보(Personal Information): 미포함**", "미포함", "검토 필요"), ("- 🔐 **개인정보 포함 여부** — 미포함", "미포함", "검토 필요"),
+            ("| 항목 | 판정 | 이유 |\n| --- | --- | --- |\n| **개인정보** | 미포함 | 얼굴: 포함 안 함 |", "미포함", "검토 필요"), ("", "포함", "검토 필요"),
+        ):
+            row = P.parse_paper("## 종합의견\n\n- **논문 초록:** 이 논문은 개인정보: 보호 기술, 저작권: 관리 체계를 다룬다.\n" + text + tail)
+            self.assertEqual((row["privacy"], row["copyright"], row["experiment"], row["data_type"]), (privacy, right, "예", "혼합"), text)
 
 
 class SiteHealthTest(unittest.TestCase):

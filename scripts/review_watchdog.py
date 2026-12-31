@@ -30,7 +30,7 @@ MAX_PER_RUN = 5
 MAX_STARTS = 3
 RESULT_MARKERS = {"dataset-review": REVIEW_MARKER, "paper-review": "종합의견"}
 START_NOTICES = ("검토를 시작합니다", "review has started")
-PERMANENT_FAILURES = ("검토할 데이터셋 정보가 없습니다", "검토할 논문 URL 이 없습니다")
+PERMANENT_FAILURES = ("검토할 데이터셋 정보가 없습니다", "검토할 논문 URL 이 없습니다", "논문 PDF 를 열 수 없습니다")
 
 
 def _time(value: str) -> datetime:

@@ -216,11 +216,14 @@ def key_rotation_note_en(failed_names: list[str], active_name: str = "") -> str:
 
 def english_failure_notice(exc: Exception) -> str:
     """실패 댓글의 영어 요약(원인 범주별). 상세 오류와 한국어 안내는 그 아래에 그대로 둔다."""
-    from dataset_review import MissingInputError, TimeLimitError, is_connection_error
+    from dataset_review import MissingInputError, TimeLimitError, UnreadablePaperError, is_connection_error
 
     code = getattr(exc, "code", None)
     msg = str(exc).lower()
-    if isinstance(exc, MissingInputError):
+    if isinstance(exc, UnreadablePaperError):
+        cause = ("**Cause: the paper file could not be read.** The PDF may be password-protected or damaged, or the address may not open. "
+                 "Attach a PDF that opens without a password, or correct the URL. API keys are not the problem.")
+    elif isinstance(exc, MissingInputError):
         cause = ("**Cause: the issue does not say what to review.** Edit the issue to add a name or a URL "
                  "(for a paper, a URL or an attached PDF). API keys are not the problem.")
     elif code in (401, 403) or any(m in msg for m in ("unauthenticated", "permission_denied", "api key not valid")):

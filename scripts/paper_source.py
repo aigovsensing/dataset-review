@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
@@ -28,6 +29,7 @@ MAX_PDF_BYTES = 45 * 1024 * 1024
 MAX_URLS = 6
 MAX_FETCHES = 12             # 후보가 꼬리를 물어도 조회 횟수가 늘어나지 않게 하는 상한
 PAGE_TEXT_LIMIT = 40_000     # 페이지 본문을 프롬프트에 넣는 상한(글자)
+RETRY_WAIT = 5               # 초. 잠깐의 장애로 받지 못한 파일을 다시 받기 전에 기다리는 시간
 MIN_PAGE_TEXT = 800          # 이보다 짧으면 로그인·오류 화면으로 보고 원문으로 치지 않는다
 
 # 원문 확인 수준 — 결과 댓글의 '원문 확인' 줄과 집계의 source_read 열에 그대로 쓰는 값.
@@ -43,16 +45,21 @@ class PaperSource:
     via: str = ""                                          # PDF 를 찾은 경로(사람이 읽는 설명)
     pages: list[tuple[str, str]] = field(default_factory=list)   # (URL, 본문 텍스트)
     failures: list[str] = field(default_factory=list)      # 'URL — 사유'
+    unused: list[str] = field(default_factory=list)        # PDF 를 먼저 찾아 열어 보지 않은 입력 URL
 
 
 def input_urls(text: str) -> list[str]:
-    """입력란의 URL 을 순서대로 모두 추출한다(중복 제거). 스킴 없이 적은 주소도 한 줄에 하나면 받아 준다."""
+    """입력란의 URL 을 순서대로 모두 추출한다(중복 제거). 스킴 없는 주소, DOI, arXiv 번호만 적은 것도 한 줄에 하나면 받아 준다."""
     found = ES.find_urls(text)
     if not found:
         for line in (text or "").splitlines():
             line = line.strip()
             if re.fullmatch(r"(?:[\w-]+\.)+[a-z]{2,}(?:/\S*)?", line, re.I):
                 found.append("https://" + line)
+            elif m := re.fullmatch(r"(?:doi\s*:?\s*)?(10\.\d{4,9}/\S+)", line, re.I):
+                found.append("https://doi.org/" + m.group(1))
+            elif m := re.fullmatch(r"(?:arxiv\s*:?\s*)?(\d{4}\.\d{4,5}(?:v\d+)?)(?:\s*\[[\w.-]+\])?", line, re.I):
+                found.append("https://arxiv.org/abs/" + m.group(1))
     return list(dict.fromkeys(found))[:MAX_URLS]
 
 
@@ -65,6 +72,9 @@ def to_pdf_url(url: str) -> str:
         (r"https?://huggingface\.co/papers/(\d{4}\.\d{4,5}(?:v\d+)?)/?(?:[?#].*)?", r"https://arxiv.org/pdf/\1"),
         (r"https?://openreview\.net/(?:forum|pdf)\?(?:.*&)?id=([\w\-]+).*", r"https://openreview.net/pdf?id=\1"),
         (r"https?://(?:www\.)?aclanthology\.org/([\w.\-]+?)/?(?:[?#].*)?", None),
+        # GitHub·Hugging Face 의 파일 보기 화면 → 파일
+        (r"(https?://(?:www\.)?github\.com/[\w.-]+/[\w.-]+)/blob/([^?#]+\.pdf)(?:[?#].*)?", r"\1/raw/\2"),
+        (r"(https?://(?:huggingface\.co|hf\.co)/[^?#]+)/blob/([^?#]+\.pdf)(?:[?#].*)?", r"\1/resolve/\2"),
         (r"https?://openaccess\.thecvf\.com/(.+)/html/(.+)\.html", r"https://openaccess.thecvf.com/\1/papers/\2.pdf"),
     )
     for pattern, repl in rules:
@@ -127,6 +137,38 @@ def looks_like_pdf(data: bytes, ctype: str = "") -> bool:
     return b"%PDF-" in data[:1024]
 
 
+def fetch_again(url: str) -> tuple[bytes, str]:
+    """fetch_bytes. 잠깐의 장애(시간 초과·연결 끊김·429·5xx)면 한 번 더 받는다. 거절(403)·없는 주소(404)는 다시 묻지 않는다."""
+    try:
+        return fetch_bytes(url)
+    except OSError as exc:  # HTTPError·URLError·TimeoutError 의 공통 상위
+        code = getattr(exc, "code", None)
+        if code is not None and code != 429 and code < 500:
+            raise
+        print(f"[diag] 논문 다운로드 재시도({code or type(exc).__name__}): {url[:120]}", file=sys.stderr)
+        time.sleep(RETRY_WAIT)
+        return fetch_bytes(url)
+
+
+def is_locked(data: bytes) -> bool:
+    """암호화된 PDF 인지. 열람 암호가 없어도 걸려 있을 수 있어 버리지는 않고, 다른 후보가 있으면 그것을 먼저 쓴다."""
+    return bool(re.search(rb"/Encrypt\s*(?:\d+\s+\d+\s+R|<<)", data))
+
+
+def same_title(asked: str, found: str) -> bool | None:
+    """요청한 제목과 원문의 제목이 같은 논문으로 보이는지. 언어가 다르거나 너무 짧아 견줄 수 없으면 None."""
+    a, b = _norm_title(asked), _norm_title(found)
+    if not a or not b:
+        return None
+    if a in b or b in a:
+        return True
+    words = lambda s: set(re.findall(r"[a-z0-9]{2,}", s)) - {"the", "of", "for", "and", "in", "on", "to", "with", "an", "is", "by", "from", "via"}  # noqa: E731
+    x, y = words(a), words(b)
+    if min(len(x), len(y)) < 3:
+        return None
+    return len(x & y) >= 0.5 * min(len(x), len(y))
+
+
 def _norm_title(s: str) -> str:
     return re.sub(r"[\W_]+", " ", s or "").strip().casefold()
 
@@ -149,10 +191,18 @@ def collect(urls: list[str], attachments: list[str], title: str = "") -> PaperSo
     seen: set[str] = set()
     fetches = 0
     tried_title = False
+    locked: tuple[bytes, str, str] | None = None
+
+    def finish() -> PaperSource:
+        if out.pdf is None and locked:
+            out.pdf, out.pdf_url, out.via = locked
+        out.unused = [u for u in urls if u not in seen and to_pdf_url(u) not in seen] if out.pdf is not None else []
+        return out
+
     while True:
         if not queue:
             if tried_title or not title:
-                return out
+                return finish()
             tried_title = True
             try:
                 found = arxiv_pdf_by_title(title)
@@ -160,7 +210,7 @@ def collect(urls: list[str], attachments: list[str], title: str = "") -> PaperSo
                 print(f"[diag] arXiv 제목 조회 실패({type(exc).__name__})", file=sys.stderr)
                 found = ""
             if not found or found in seen:
-                return out
+                return finish()
             queue.append((found, "같은 제목의 arXiv 공개본"))
         url, via = queue.pop(0)
         if url in seen:
@@ -168,17 +218,20 @@ def collect(urls: list[str], attachments: list[str], title: str = "") -> PaperSo
         seen.add(url)
         fetches += 1
         if fetches > MAX_FETCHES:
-            return out
+            return finish()
         try:
-            data, ctype = fetch_bytes(url)
+            data, ctype = fetch_again(url)
         except Exception as exc:  # noqa: BLE001 - 다음 후보로 진행
             reason = f"HTTP {exc.code}" if getattr(exc, "code", None) else (str(exc)[:80] or type(exc).__name__)
             out.failures.append(f"{url} — {reason}")
             print(f"[diag] 논문 후보 다운로드 실패({reason}): {url[:120]}", file=sys.stderr)
             continue
         if looks_like_pdf(data, ctype):
+            if is_locked(data):
+                locked = locked or (data, url, via)
+                continue
             out.pdf, out.pdf_url, out.via = data, url, via
-            return out
+            return finish()
         if "html" not in ctype and b"<html" not in data[:4000].lower():
             out.failures.append(f"{url} — PDF 가 아닌 파일({ctype.split(';')[0] or '형식 불명'})")
             continue
