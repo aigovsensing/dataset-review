@@ -852,6 +852,33 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(en["badges"], [False, True, False])
         self.assertNotRegex(en["intro"] + en["detail"].replace("요약", ""), "[가-힣]")
 
+    def test_a_paper_already_registered_is_pointed_out_by_title(self) -> None:
+        scenario = """
+          const papers = [{ issue: 33, title: "Deep Residual Learning for Image Recognition", status: "reviewed", url: "https://github.com/o/r/issues/33" },
+                          { issue: 35, title: "<img src=x>Deep Residual Networks", status: "pending" }, { issue: 36, title: "", status: "pending" }];
+          window.fetch = (u, o) => String(u).includes("data/papers.json")
+            ? Promise.resolve(new Response(JSON.stringify({ rows: papers }))) : realFetch(u, o);
+          const box = document.querySelector("#paper-suggest");
+          const type = async (v) => { pick("#paper-title", v, "input"); await wait(); await wait(); await wait(); return box.hidden ? "" : box.innerText; };
+          return { exact: await type("deep residual learning for image-recognition"), start: await type("Deep Residual Lear"), short: await type("Deep"),
+                   other: await type("A Completely Different Paper"), link: (await type("Deep Residual Learning for Image Recognition (CVPR 2016)"), box.querySelector("a").href),
+                   hostile: (await type("img src=x Deep Residual"), box.querySelectorAll("img").length) };"""
+        out = self.open("#paper-request", scenario, ready="#paper-form")
+        for key in ("exact", "start"):
+            self.assertIn("#33", out[key])
+            self.assertIn("검토 완료", out[key])
+        self.assertEqual((out["short"], out["other"], out["link"], out["hostile"]), ("", "", "https://github.com/o/r/issues/33", 0))
+        en = self.open("#paper-request", scenario, ready="#paper-form", lang="en")
+        self.assertNotRegex(en["exact"], "[가-힣]")
+
+    def test_escape_closes_the_share_menu_and_keeps_the_keyboard_position(self) -> None:
+        out = self.open("#how", """
+          const btn = document.querySelector("#share-btn"), menu = document.querySelector("#share-menu");
+          const esc = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          btn.click(); menu.querySelector("button").focus(); const opened = !menu.hidden; esc();
+          return { opened, closed: menu.hidden, back: document.activeElement === btn };""", ready="#share-btn")
+        self.assertEqual(out, {"opened": True, "closed": True, "back": True})
+
     def test_live_issue_with_a_result_is_not_shown_as_failed(self) -> None:
         out = self.open("#how", """
           const issue = (n, ...l) => ({ number: n, title: "t" + n, html_url: "https://github.com/o/r/issues/" + n, state: "open", comments: 1,

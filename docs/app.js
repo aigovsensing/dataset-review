@@ -313,6 +313,12 @@
       if (shareMenu.hidden) return;
       if (!e.target.closest(".share-wrap")) shareMenu.hidden = true;
     });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || shareMenu.hidden) return;
+      const inside = shareMenu.contains(document.activeElement);
+      shareMenu.hidden = true;
+      if (inside) shareBtn.focus(); // 닫힌 메뉴 안에 있던 키보드 위치를 잃지 않게 한다
+    });
   }
 
   // ---- 폼 값 수집 ----
@@ -950,6 +956,37 @@
     paperUrlCheck.hidden = !msg;
   }
   if (paperUrlBox && paperUrlCheck) paperUrlBox.addEventListener("input", checkPaperUrls);
+
+  // 같은 제목의 논문을 이미 검토(또는 요청)했으면 알려준다. 참고 안내라 집계를 못 받으면 아무것도 하지 않는다.
+  const titleKey = (s) => String(s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  const paperTitleBox = $("#paper-title");
+  const paperSuggest = $("#paper-suggest");
+  let paperRowsLoad = null;
+  function suggestPapers() {
+    const typed = paperTitleBox.value, key = titleKey(typed);
+    paperRowsLoad = paperRowsLoad || fetch("data/papers.json", { cache: "no-cache" })
+      .then((res) => { if (!res.ok) throw new Error("papers.json " + res.status); return res.json(); }).then(rowsOf);
+    paperRowsLoad.then((rows) => {
+      if (paperTitleBox.value !== typed) return;
+      // 제목 앞부분만 적어도 찾되, 짧은 낱말 하나에 엉뚱한 논문이 걸리지 않게 한다.
+      const hits = key.length < 8 ? [] : rows.filter((r) => {
+        const title = titleKey(r.title);
+        return title && (title.startsWith(key) || (title.length >= 8 && key.startsWith(title)));
+      }).slice(0, 3);
+      paperSuggest.hidden = !hits.length;
+      paperSuggest.innerHTML = hits.length
+        ? `<p class="dim">같은 제목의 논문이 이미 등록되어 있습니다. 새로 요청하기 전에 결과를 확인하세요.</p>` + hits.map((r) =>
+          `<a class="suggest-row" href="${escapeHtml(r.url || `${repoUrl}/issues/${r.issue}`)}" target="_blank" rel="noopener">` +
+          `<span class="suggest-name">📄 ${escapeHtml(r.title)}</span>` +
+          (r.status === "reviewed" ? '<span class="pbadge ok">✅ 검토 완료</span>' : '<span class="pbadge warn">대기</span>') +
+          `<span class="dim">#${escapeHtml(r.issue)}</span></a>`).join("")
+        : "";
+    }).catch(() => { paperRowsLoad = null; paperSuggest.hidden = true; });
+  }
+  if (paperTitleBox && paperSuggest) {
+    let paperTimer = 0;
+    paperTitleBox.addEventListener("input", () => { clearTimeout(paperTimer); paperTimer = setTimeout(suggestPapers, 200); });
+  }
 
   bindPreview($("#paper-preview-btn"), $("#paper-preview"), paperForm, () => {
       const v = paperValues();

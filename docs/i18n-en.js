@@ -235,6 +235,7 @@ window.I18N_EN = {
   "새 검토 결과를 받아 보는 구독 주소(RSS·Atom)": "Feed address for new review results (RSS/Atom)",
   "이 판정에는 소송 조사가 포함되지 않았습니다. 사용 전에 관련 소송을 따로 확인하세요.": "This verdict does not include a lawsuit check. Look for related lawsuits separately before use.",
   "이미 검토된 비슷한 데이터셋입니다. 누르면 결과를 바로 볼 수 있습니다.": "Similar datasets have already been reviewed. Select one to see its result.",
+  "같은 제목의 논문이 이미 등록되어 있습니다. 새로 요청하기 전에 결과를 확인하세요.": "A paper with this title is already registered. Check its result before requesting a new review.",
   "검토 상태 필터": "Review status filter",
   "상태 전체": "All statuses",
   "이 상태의 검토가 없습니다.": "No reviews with this status.",
