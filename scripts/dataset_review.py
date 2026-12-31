@@ -2062,10 +2062,16 @@ def main() -> int:
         print(result, file=sys.stderr)
         return 1
 
+    # 덧붙이는 확인이므로 실패해도 검토 결과는 그대로 게시한다. 각각 판정 바로 아래에 한 줄을 넣는다.
+    try:
+        import source_check
+        result = source_check.annotate(result)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[diag] source_check 건너뜀({type(exc).__name__})", file=sys.stderr)
     try:
         import license_check
         result = license_check.annotate(result, body)
-    except Exception as exc:  # noqa: BLE001 - 덧붙이는 확인이므로 실패해도 검토 결과는 그대로 게시한다
+    except Exception as exc:  # noqa: BLE001
         print(f"[diag] license_check 건너뜀({type(exc).__name__})", file=sys.stderr)
 
     ko_note = key_rotation_note(failed_vars, active_var)

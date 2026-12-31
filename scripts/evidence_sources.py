@@ -25,6 +25,7 @@ import json
 import os
 import re
 import socket
+import ssl
 import sys
 import urllib.error
 import urllib.parse
@@ -68,6 +69,9 @@ def _check_url(url: str) -> None:
             raise ValueError("내부/예약 주소는 조회하지 않는다")
 
 
+_SSL = ssl.create_default_context()  # 요청마다 인증서 목록을 다시 읽지 않도록 함께 쓴다
+
+
 class _SafeRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D401
         _check_url(newurl)
@@ -79,7 +83,7 @@ def http_get(url: str, headers: dict[str, str] | None = None, max_bytes: int = M
     _check_url(url)
     h = {"User-Agent": UA, "Accept": "*/*"}
     h.update(headers or {})
-    opener = urllib.request.build_opener(_SafeRedirect)
+    opener = urllib.request.build_opener(_SafeRedirect, urllib.request.HTTPSHandler(context=_SSL))
     try:
         with opener.open(urllib.request.Request(url, headers=h), timeout=TIMEOUT) as r:
             raw = r.read(max_bytes + 1)[:max_bytes]

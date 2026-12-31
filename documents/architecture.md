@@ -31,6 +31,7 @@ flowchart LR
 | [`.github/workflows/`](../.github/workflows/dataset-review.yml) | ⚙️ 자동화 | 이슈 감지 → 검토 실행 → 결과 댓글·라벨 처리(무료 쿼터 보호 포함) |
 | [`scripts/dataset_review.py`](../scripts/dataset_review.py) + [`system_prompt_dataset_review.md`](../prompt-book/system_prompt_dataset_review.md) | 🤖 검토 엔진 | Gemini **1회 호출**로 라이선스·수집방식·개인정보·소송 리스크 분석(유료 키: 구글 검색 그라운딩 / 무료 키: 1차 자료 직접 조회 근거) |
 | [`scripts/evidence_sources.py`](../scripts/evidence_sources.py) | 📚 근거 수집 | 그라운딩 불가 시 요청 URL·공개 API(HF·GitHub·arXiv·Zenodo·Crossref·Wikipedia)에서 원문을 직접 조회(SSRF 차단·프롬프트 인젝션 방어 포함) |
+| [`scripts/source_check.py`](../scripts/source_check.py) | 🔗 출처 확인 | 검토에 적힌 링크가 열리는지, 논문 링크가 다른 논문을 가리키지 않는지 확인(집계 때마다 새 링크와 확인할 때가 된 링크만, 실패해도 집계에는 영향 없음) |
 | [`scripts/license_check.py`](../scripts/license_check.py) | 📜 라이선스 대조 | 검토에 적힌 라이선스를 Hugging Face 저장소의 현재 표시와 비교(집계 때마다 실행, 저장소 조회는 하루 1회, 실패해도 집계에는 영향 없음) |
 
 ## 🔄 데이터 흐름 (Data Flow)
@@ -154,6 +155,6 @@ flowchart TD
 | `scripts/dataset_review.py` | Gemini 호출 + 검토 보고서 생성 스크립트 |
 | `scripts/export_dataset_reviews.py` | 검토 결과 이슈를 파싱해 `docs/data/reviews.csv`·`reviews.json` 생성 |
 | `prompt-book/system_prompt_dataset_review.md` | 법적 리스크 검토 에이전트 시스템 프롬프트(검토 지침) |
-| `scripts/evidence_sources.py` | 그라운딩 없이 근거를 모으는 1차 자료 직접 조회(HF·GitHub·arXiv·Zenodo·Crossref·홈페이지·Wikipedia) |
+| `scripts/evidence_sources.py` | 그라운딩 없이 근거를 모으는 1차 자료 직접 조회(HF·GitHub·arXiv·Zenodo·Crossref·홈페이지·Wikipedia). 주소가 없으면 이름이 비슷한 저장소·논문을 찾아 "공식 여부 미확인" 후보로 제공 |
 | `tools/gemini_api_key_test.sh` | Gemini API 키 동작을 curl 로 확인하는 진단 스크립트 |
 | `tools/gemini_capability_probe.py` + `.github/workflows/gemini-probe.yml` | 키×모델별 그라운딩·URL 읽기 가능 여부 실측(수동 실행, 키 값 미출력) |

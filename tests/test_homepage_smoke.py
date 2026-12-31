@@ -71,17 +71,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 @unittest.skipUnless(CHROME, "Chrome 필요")
 class HomepageSmokeTest(unittest.TestCase):
-    def open(self, fragment: str, scenario: str, *, lang: str = "ko", ready: str = "#dash-tbody tr", rows=ROWS, age_days: float = 0, licenses=()) -> dict:
+    def open(self, fragment: str, scenario: str, *, lang: str = "ko", ready: str = "#dash-tbody tr", rows=ROWS, age_days: float = 0, licenses=(), sources=()) -> dict:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             site = Path(tmp) / "site"
             shutil.copytree(DOCS, site)
             if rows is not None:
                 exported = (datetime.now(timezone.utc) - timedelta(days=age_days)).isoformat()
                 (site / "data" / "reviews.json").write_text(json.dumps({"exported_at": exported, "rows": rows}), encoding="utf-8")
-                checks = site / "data" / "licenses.json"
-                checks.unlink(missing_ok=True)  # 실제 기록이 시험용 이슈 번호와 섞이지 않게 한다. None 은 파일이 없는 경우
-                if licenses is not None:
-                    checks.write_text(json.dumps({"rows": list(licenses)}), encoding="utf-8")
+                for name, records in (("licenses", licenses), ("sources", sources)):
+                    checks = site / "data" / f"{name}.json"
+                    checks.unlink(missing_ok=True)  # 실제 기록이 시험용 이슈 번호와 섞이지 않게 한다. None 은 파일이 없는 경우
+                    if records is not None:
+                        checks.write_text(json.dumps({"rows": list(records)}), encoding="utf-8")
             page = (site / "index.html").read_text(encoding="utf-8")
             (site / "plain.html").write_text(page, encoding="utf-8")  # 좁은 화면 확인용(시험 코드가 없는 원본)
             harness = HARNESS % {"lang": lang, "scenario": scenario, "ready": json.dumps(ready)}
@@ -121,6 +122,31 @@ class HomepageSmokeTest(unittest.TestCase):
         seen = self.open("#dashboard", scenario, rows=None)
         self.assertEqual([h for h, ok in seen.items() if not ok], [])
         self.assertEqual(len(seen), 13)
+
+    def test_sources_that_need_checking_are_marked(self) -> None:
+        paper = "https://arxiv.org/abs/2406.04318"
+        rows = [row(9, "VideoPhy", "사용 가능", license_basis=f"([출처]({paper})) ([저장소](https://github.com/a/b))"), row(8, "Fine", "사용 가능")]
+        sources = [{"issue": 9, "problems": [{"url": paper, "kind": "논문 확인 필요", "title": "MRI <b>k-Space</b>"}]}]
+        scenario = """
+          const badge = $$("#dash-tbody .lit-caution").map((e) => e.innerText);
+          document.querySelector("tr.ds-row").click(); await wait();
+          const detail = document.querySelector(".source-check").innerText, marks = $$(".src-bad").map((e) => e.innerText);
+          pick("#dash-evidence", "링크 확인 필요", "change"); await wait();
+          const r = { badge, detail, marks, filtered: names(), hash: decodeURIComponent(location.hash), injected: $$(".source-check b").length };
+          location.hash = "dashboard/stats"; await wait(); await wait();
+          r.tile = $$(".st-risk").map((e) => e.innerText.replace(/\\s+/g, " ")).find((t) => t.includes("🔗")) || "";
+          return r;"""
+        out = self.open("#dashboard/table", scenario, rows=rows, sources=sources)
+        self.assertIn("⚠️ 출처 확인 필요", out["badge"])
+        self.assertIn("실제 제목: MRI <b>k-Space</b>", out["detail"])
+        self.assertEqual((out["marks"], out["filtered"], out["injected"]), (["⚠️ 논문 확인 필요"], ["VideoPhy"], 0))
+        self.assertIn("evidence=링크+확인+필요", out["hash"])
+        self.assertIn("1건 출처 확인 필요", out["tile"])
+        en = self.open("#dashboard/table", scenario, rows=rows, sources=sources, lang="en")
+        self.assertIn("⚠️ Sources need checking", en["badge"])
+        self.assertIn("Actual title:", en["detail"])
+        self.assertEqual(en["marks"], ["⚠️ Check this paper"])
+        self.assertIn("Sources need checking", en["tile"])
 
     def test_table_sorts_filters_and_shares_its_state(self) -> None:
         out = self.open("#dashboard/table", """
@@ -279,7 +305,7 @@ class HomepageSmokeTest(unittest.TestCase):
 
     def test_dashboard_works_without_license_data(self) -> None:
         out = self.open("#dashboard/stats", 'return document.querySelector(\'[data-section-panel="stats"]\').innerText;',
-                        ready='[data-section-panel="stats"] .st-card', licenses=None)
+                        ready='[data-section-panel="stats"] .st-card', licenses=None, sources=None)
         self.assertIn("검토 현황", out)
         self.assertNotIn("라이선스 확인 필요", out)
 

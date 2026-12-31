@@ -157,7 +157,7 @@ class RecheckUnsourcedTest(unittest.TestCase):
         (1, "사용 비권고", "없음", "open"), (2, "사용 가능", "없음", "open"), (3, "사용 가능", "공개 자료", "open"),
         (4, "사용 가능", "없음", "closed"), (5, "추가 검토 필요", "없음", "open"), (6, "사용 가능", "없음", "open"), (7, "", "", "open"))]
 
-    def run_main(self, env: dict, stale=(), checks=None):
+    def run_main(self, env: dict, stale=(), checks=None, sources=None):
         sent, issue = [], {"state": "open", "labels": [{"name": "dataset-review"}, {"name": "reviewed"}], "updated_at": "2026-01-01T00:00:00Z"}
         busy = {**issue, "labels": issue["labels"] + [{"name": "reviewing"}]}
         with tempfile.TemporaryDirectory() as tmp:
@@ -166,7 +166,10 @@ class RecheckUnsourcedTest(unittest.TestCase):
             licenses = Path(tmp) / "licenses.json"
             if checks is not None:
                 licenses.write_text(json.dumps({"rows": [{"issue": n, "result": r} for n, r in checks]}), encoding="utf-8")
-            with mock.patch.object(RU, "LICENSES", licenses), mock.patch.object(RU, "DATA", data), mock.patch.object(RU, "INTERVAL", 0), \
+            links = Path(tmp) / "sources.json"
+            if sources is not None:
+                links.write_text(json.dumps({"rows": [{"issue": n, "problems": [{}]} for n in sources]}), encoding="utf-8")
+            with mock.patch.object(RU, "SOURCES", links), mock.patch.object(RU, "LICENSES", licenses), mock.patch.object(RU, "DATA", data), mock.patch.object(RU, "INTERVAL", 0), \
                     mock.patch.object(RU, "gh_get", lambda url, _t: busy if int(url.rsplit("/", 1)[1]) in stale else issue), \
                     mock.patch.object(RU, "dispatch", lambda _r, w, n, _t: sent.append((w, n))), \
                     mock.patch.dict("os.environ", {"GITHUB_TOKEN": "t", "GITHUB_REPOSITORY": "o/r", **env}):
@@ -185,6 +188,11 @@ class RecheckUnsourcedTest(unittest.TestCase):
         self.assertEqual(self.run_main({**env, "RECHECK_VERDICT": "사용 비권고"}, checks=checks), (0, [1]))
         self.assertEqual(self.run_main(env), (1, []))  # 대조 기록이 아직 없음
         self.assertEqual(self.run_main({"RECHECK_TARGET": "?"}), (2, []))
+
+    def test_reviews_with_bad_sources_can_be_chosen_instead(self) -> None:
+        env = {"RECHECK_TARGET": "출처 링크 문제", "RECHECK_VERDICT": "전체"}
+        self.assertEqual(self.run_main(env, sources=[1, 3, 4]), (0, [3, 1]))
+        self.assertEqual(self.run_main(env), (1, []))  # 확인 기록이 아직 없음
 
     def test_reviews_in_progress_are_skipped_and_dry_run_sends_nothing(self) -> None:
         self.assertEqual(self.run_main({"RECHECK_LIMIT": "1"}, stale=(6,)), (0, [2]))

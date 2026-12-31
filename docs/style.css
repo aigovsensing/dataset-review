@@ -1025,3 +1025,6 @@ table.dash-table tr.ds-row:focus-visible, .th-sort:focus-visible { outline: 2px 
 .url-check.info { color: var(--text-dim); }
 .read-warn { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--warn); border-radius: 4px; background: rgba(210, 153, 34, 0.12); }
 .read-warn a { color: var(--primary-text); }
+.source-check ul { margin: 6px 0 0; padding-left: 18px; }
+.source-check li { margin-top: 4px; overflow-wrap: anywhere; }
+.src-bad { font-size: 0.74rem; color: var(--warn); white-space: nowrap; }

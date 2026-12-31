@@ -341,6 +341,18 @@ window.I18N_EN = {
   "⚠️ 근거 없음": "⚠️ Evidence: none",
   "⚠️ 근거 조회 없음": "⚠️ No sources looked up",
   "근거 조회 없음 <span>(AI 의 기억만으로 작성됨)</span>": "No sources looked up <span>(written from AI memory only)</span>",
+  "🔗 출처 링크 확인 필요": "🔗 Source links need checking",
+  "⚠️ 출처 확인 필요": "⚠️ Sources need checking",
+  "출처 확인 필요 <span>(열리지 않거나 다른 논문일 수 있음)</span>": "Sources need checking <span>(cannot be opened or may be a different paper)</span>",
+  "열리지 않거나 다른 논문일 수 있는 출처가 있습니다. 행을 펼쳐 확인하세요.": "Some sources cannot be opened or may be a different paper. Expand the row to check.",
+  "⚠️ 아래 출처는 그대로 믿지 말고 직접 확인하세요. AI 가 잘못 적은 주소일 수 있습니다.": "⚠️ Do not rely on the sources below without checking them. The AI may have written the wrong address.",
+  "열리지 않음": "Cannot be opened",
+  "논문 확인 필요": "Check this paper",
+  "⚠️ 열리지 않음": "⚠️ Cannot be opened",
+  "⚠️ 논문 확인 필요": "⚠️ Check this paper",
+  "실제 제목:": "Actual title:",
+  "주소가 없거나 비공개입니다.": "The address does not exist or is private.",
+  "논문의 제목·초록에 데이터셋 이름이 없습니다.": "The dataset name does not appear in the paper's title or abstract.",
   "라이선스 대조 필터": "Filter by license check",
   "라이선스 대조 전체": "All license checks",
   "📜 라이선스 확인 필요": "📜 License needs checking",
@@ -401,6 +413,10 @@ window.I18N_EN = {
   [
    "^⚠️ ‘사용 가능’ 판정 중 <strong>(\\d+)건</strong>은 저장소에 표시된 라이선스의 제한이 검토 내용보다 많습니다\\. <a>목록 보기</a>$",
    "⚠️ <strong>$1</strong> “Usable” verdicts state a license less restrictive than the one shown on the repository. <a>View list</a>"
+  ],
+  [
+   "^⚠️ ‘사용 가능’ 판정 중 <strong>(\\d+)건</strong>은 열리지 않거나 다른 논문일 수 있는 출처를 근거로 들었습니다\\. <a>목록 보기</a>$",
+   "⚠️ <strong>$1</strong> ‘Usable’ verdicts cite sources that cannot be opened or may be a different paper. <a>View list</a>"
   ],
   [
    "^⚠️ ‘사용 가능’ 판정 중 <strong>(\\d+)건</strong>은 자료를 조회하지 않은 결과입니다\\. <a>목록 보기</a>$",

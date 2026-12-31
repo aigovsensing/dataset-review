@@ -237,9 +237,9 @@ class SiteHealthTest(unittest.TestCase):
 
     def test_detects_stale_empty_and_broken_data(self) -> None:
         self.assertEqual(H.data_problem(self.data(20), self.NOW), "")
-        self.assertEqual(H.license_warning(b'{"checked_at": "%s"}' % self.NOW.isoformat().encode(), self.NOW), "")
-        self.assertIn("마지막 대조", H.license_warning(b'{"checked_at": "2020-01-01T00:00:00Z"}', self.NOW))
-        self.assertIn("형식", H.license_warning(b"[]", self.NOW))
+        self.assertEqual(H.check_warning(b'{"checked_at": "%s"}' % self.NOW.isoformat().encode(), self.NOW), "")
+        self.assertIn("마지막 확인", H.check_warning(b'{"checked_at": "2020-01-01T00:00:00Z"}', self.NOW))
+        self.assertIn("형식", H.check_warning(b"[]", self.NOW))
         for raw, text in ((self.data(40), "36시간"), (self.data(1, ()), "0건"), (b"<html>", "형식"), (b"[]", "형식"), (b"{}", "형식")):
             self.assertIn(text, H.data_problem(raw, self.NOW))
 

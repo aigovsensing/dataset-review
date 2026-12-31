@@ -338,11 +338,20 @@
       .sort((a, b) => rank(a) - rank(b) || b.issue - a.issue).slice(0, limit);
   }
 
-  // 검토의 라이선스를 저장소 표시와 대조한 기록(data/licenses.json)을 행에 붙인다. 참고 정보라 없거나 늦으면 그냥 진행한다.
-  function fetchLicenseChecks() {
-    const load = fetch("data/licenses.json", { cache: "no-cache" })
-      .then((res) => (res.ok ? res.json() : null)).catch(() => null);
-    return Promise.race([load, new Promise((done) => setTimeout(() => done(null), 5000))]);
+  // 자동 확인 기록(저장소 라이선스 대조 licenses.json, 출처 링크 확인 sources.json)을 행에 붙인다. 참고 정보라 없거나 늦으면 그냥 진행한다.
+  function fetchChecks() {
+    const late = new Promise((done) => setTimeout(() => done(null), 5000));
+    return Promise.all(["licenses", "sources"].map((name) => Promise.race([late,
+      fetch(`data/${name}.json`, { cache: "no-cache" }).then((res) => (res.ok ? res.json() : null)).catch(() => null)])));
+  }
+  function attachChecks(rows, [licenses, sources]) {
+    attachLicenses(rows, licenses);
+    const byIssue = new Map(((sources && sources.rows) || []).map((s) => [s.issue, s.problems]));
+    rows.forEach((r) => {
+      r.badSources = (byIssue.get(r.issue) || []).filter((p) => SOURCE_PROBLEMS[p.kind]);
+      r.source_problems = r.badSources.map((p) => `${p.kind}: ${p.url}${p.title ? ` (${p.title})` : ""}`).join(" | ");
+    });
+    return rows;
   }
   function attachLicenses(rows, checks) {
     const byIssue = new Map(((checks && checks.rows) || []).map((c) => [c.issue, c]));
@@ -360,13 +369,13 @@
   let reviewRowsPromise = null;
   function loadReviewRows(force) {
     if (!reviewRowsPromise || force) {
-      const checks = fetchLicenseChecks();
+      const checks = fetchChecks();
       reviewRowsPromise = fetch("data/reviews.json", { cache: "no-cache" })
         .then((res) => {
           if (!res.ok) throw new Error("reviews.json " + res.status);
           return res.json();
         })
-        .then((data) => checks.then((c) => attachLicenses(Array.isArray(data) ? data : (data && data.rows) || [], c)))
+        .then((data) => checks.then((c) => attachChecks(Array.isArray(data) ? data : (data && data.rows) || [], c)))
         .catch((e) => { reviewRowsPromise = null; throw e; });
     }
     return reviewRowsPromise;
@@ -486,6 +495,7 @@
       `<span class="suggest-name">${escapeHtml(r.dataset)}</span>${verdictBadge(r.verdict)}` +
       `${r.evidence === "없음" ? '<span class="lit-caution">⚠️ 근거 조회 없음</span>' : ""}` +
       `${r.license_match === "더 엄격" ? '<span class="lit-caution">⚠️ 라이선스 확인 필요</span>' : ""}` +
+      `${r.badSources && r.badSources.length ? '<span class="lit-caution">⚠️ 출처 확인 필요</span>' : ""}` +
       `${litigationCaution(r) ? '<span class="lit-caution">⚖️ 소송 미확인</span>' : ""}` +
       `<span class="dim">${r.created_at ? new Date(r.created_at).toLocaleDateString(LOCALE) : ""}</span></a>`
     );
@@ -1413,6 +1423,18 @@
   const LICENSE_ANY = "확인 필요"; // 사람이 확인해야 하는 결과를 한꺼번에 고르는 필터 값
   const needsLicenseCheck = (r) => !!(r.licenseCheck && LICENSE_CHECKS[r.licenseCheck.result].check);
 
+  // 검토에 적힌 출처 링크를 자동으로 열어 본 결과(scripts/source_check.py). 문제가 있는 링크만 기록된다.
+  const SOURCE_PROBLEMS = { "열리지 않음": "주소가 없거나 비공개입니다.", "논문 확인 필요": "논문의 제목·초록에 데이터셋 이름이 없습니다." };
+  const SOURCE_ANY = "링크 확인 필요"; // 근거 필터에서 출처 링크에 문제가 있는 검토를 고르는 값
+  const hasBadSource = (r) => !!(r.badSources && r.badSources.length);
+  function sourceNote(r) {
+    if (!hasBadSource(r)) return "";
+    const items = r.badSources.map((p) =>
+      `<li><strong>${p.kind}</strong> · <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">${escapeHtml(p.url)}</a>` +
+      (p.title ? `<br><span>실제 제목:</span> <span>${escapeHtml(p.title)}</span>` : "") + `</li>`).join("");
+    return `<div class="read-warn source-check"><span>⚠️ 아래 출처는 그대로 믿지 말고 직접 확인하세요. AI 가 잘못 적은 주소일 수 있습니다.</span><ul>${items}</ul></div>`;
+  }
+
   // 표의 라이선스 칸: 검토 내용과 어긋나는 경우에만 저장소의 표시를 함께 보여준다.
   function licenseBadge(r) {
     if (!needsLicenseCheck(r)) return "";
@@ -1453,7 +1475,7 @@
       filter: known(p.get("verdict"), VERDICTS.map((v) => v.key)),
       confidence: known(p.get("confidence"), CONFIDENCE.map((c) => c.key)),
       litigation: known(p.get("litigation"), LITIGATION_VALUES),
-      evidence: known(p.get("evidence"), EVIDENCE.map((e) => e.key)),
+      evidence: known(p.get("evidence"), [SOURCE_ANY, ...EVIDENCE.map((e) => e.key)]),
       license: known(p.get("license"), [LICENSE_ANY, ...Object.keys(LICENSE_CHECKS)]),
       sort: Object.keys(SORT_COLUMNS).includes(key) ? { key, dir: sort[0] === "-" ? -1 : 1 } : null,
     };
@@ -1463,7 +1485,7 @@
     "issue", "dataset", "verdict", "model", "review_confidence", "litigation", "evidence",
     "license_check", "license_judgment", "license_basis",
     "collection_check", "collection_judgment", "collection_basis",
-    "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url", "license_live", "license_match",
+    "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url", "license_live", "license_match", "source_problems",
   ];
   function rowsToCsv(rows) {
     const cell = (v) => {
@@ -1498,7 +1520,7 @@
     if (dashState.loaded && !force) return;
     dashState.loaded = true;
     body.innerHTML = '<p class="dim">불러오는 중…</p>';
-    const checks = fetchLicenseChecks();
+    const checks = fetchChecks();
     fetch("data/reviews.json", { cache: "no-cache" })
       .then((res) => {
         if (!res.ok) throw new Error("reviews.json " + res.status);
@@ -1507,7 +1529,7 @@
       .then((data) => {
         // 구버전(JSON 배열)과 신버전({ exported_at, rows })을 모두 지원한다.
         const rows = Array.isArray(data) ? data : (Array.isArray(data.rows) ? data.rows : []);
-        return checks.then((c) => { attachLicenses(rows, c); return data; });
+        return checks.then((c) => { attachChecks(rows, c); return data; });
       })
       .then((data) => {
         dashState.rows = Array.isArray(data) ? data : (Array.isArray(data.rows) ? data.rows : []);
@@ -1935,6 +1957,9 @@
     const licenseCheck = rows.filter(needsLicenseCheck).length;
     const stricterUsable = rows.filter((r) => r.verdict === "사용 가능" && r.licenseCheck && r.licenseCheck.result === "더 엄격").length;
 
+    const badSource = rows.filter(hasBadSource);
+    const badSourceUsable = badSource.filter((r) => r.verdict === "사용 가능").length;
+
     // ③ 세부 리스크 지표(뜻풀이 포함)
     // where: 숫자를 눌렀을 때 열 목록의 조건. 없으면 숫자만 보여준다.
     const riskTile = (ico, num, label, hint, where) =>
@@ -1951,6 +1976,8 @@
         `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", evidence: "없음" })}">목록 보기</a></p>` : "") +
       (stricterUsable ? `<p class="read-warn">⚠️ ‘사용 가능’ 판정 중 <strong>${stricterUsable}건</strong>은 저장소에 표시된 라이선스의 제한이 검토 내용보다 많습니다. ` +
         `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", license: "더 엄격" })}">목록 보기</a></p>` : "") +
+      (badSourceUsable ? `<p class="read-warn">⚠️ ‘사용 가능’ 판정 중 <strong>${badSourceUsable}건</strong>은 열리지 않거나 다른 논문일 수 있는 출처를 근거로 들었습니다. ` +
+        `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", evidence: SOURCE_ANY })}">목록 보기</a></p>` : "") +
       `<div class="st-bar" role="img" aria-label="판정 분포: 사용 가능 ${counts["사용 가능"]}건, 추가 검토 필요 ${counts["추가 검토 필요"]}건, 사용 비권고 ${counts["사용 비권고"]}건, 미판정 ${counts["미판정"]}건">${segs}</div>` +
       `<div class="st-cards">${cards}</div>` +
       `<div class="st-risks">` +
@@ -1959,6 +1986,7 @@
       riskTile("❔", `${litigUnknown}건`, "소송 여부 확인 불가", "(웹검색 없이 검토됨)", { litigation: "확인 불가" }) +
       riskTile("⚠️", `${unsourced.length}건`, "근거 조회 없음", "(AI 의 기억만으로 작성됨)", { evidence: "없음" }) +
       (rows.some((r) => r.licenseCheck) ? riskTile("📜", `${licenseCheck}건`, "라이선스 확인 필요", "(저장소 표시와 다름)", { license: LICENSE_ANY }) : "") +
+      (badSource.length ? riskTile("🔗", `${badSource.length}건`, "출처 확인 필요", "(열리지 않거나 다른 논문일 수 있음)", { evidence: SOURCE_ANY }) : "") +
       riskTile("📄", `${reviewed}/${total}`, "검토 완료", "(전체 대비 완료 건수)") +
       `</div>` +
       `</div>`
@@ -2188,7 +2216,7 @@
       `<option value="${m.key}">${m.icon} 만족도 ${m.label}</option>`
     ).join("");
 
-    const evidenceOpts = EVIDENCE.map((e) => `<option value="${e.key}">${e.icon} 근거 ${e.key}</option>`).join("");
+    const evidenceOpts = `<option value="${SOURCE_ANY}">🔗 출처 링크 확인 필요</option>` + EVIDENCE.map((e) => `<option value="${e.key}">${e.icon} 근거 ${e.key}</option>`).join("");
     const licenseOpts = [`<option value="${LICENSE_ANY}">📜 라이선스 확인 필요</option>`]
       .concat(Object.keys(LICENSE_CHECKS).map((k) => `<option value="${k}">${LICENSE_CHECKS[k].icon} 라이선스 ${k}</option>`)).join("");
     const litigationOpts = LITIGATION_VALUES.map((v) => `<option value="${v}">소송 ${v}</option>`).join("");
@@ -2232,7 +2260,7 @@
     const q = dashState.search.trim().toLowerCase();
     const rows = dashState.rows.filter((r) => {
       if (dashState.litigation && r.litigation !== dashState.litigation) return false;
-      if (dashState.evidence && r.evidence !== dashState.evidence) return false;
+      if (dashState.evidence === SOURCE_ANY ? !hasBadSource(r) : dashState.evidence && r.evidence !== dashState.evidence) return false;
       if (dashState.license === LICENSE_ANY ? !needsLicenseCheck(r) : dashState.license && r.license_match !== dashState.license) return false;
       if (dashState.filter && verdictMeta(r.verdict).key !== dashState.filter) return false;
       if (dashState.confidence && confidenceMeta(r.review_confidence).key !== dashState.confidence) return false;
@@ -2346,6 +2374,7 @@
         `<td><span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span>` +
         `${change ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(verdictChangeText(change))}</span></div>` : ""}` +
         `${r.evidence === "없음" ? `<div class="lit-caution" title="${EVIDENCE[2].note}">⚠️ 근거 조회 없음</div>` : ""}` +
+        `${hasBadSource(r) ? '<div class="lit-caution" title="열리지 않거나 다른 논문일 수 있는 출처가 있습니다. 행을 펼쳐 확인하세요.">⚠️ 출처 확인 필요</div>' : ""}` +
         `${litigationCaution(r) ? `<div class="lit-caution" title="${LIT_CAUTION}">⚖️ 소송 미확인</div>` : ""}</td>` +
         `<td>${riskCell(r, "license")}${licenseBadge(r)}</td>` +
         `<td>${riskCell(r, "collection")}</td>` +
@@ -2362,7 +2391,7 @@
 
   // 판단 근거의 `[출처 N](url)` 마크다운 링크를 짧은 클릭형 링크로 변환한다.
   // 원문의 초장문 Vertex AI 리다이렉트 URL이 그대로 노출돼 표가 우측으로 잘리던 문제를 해결.
-  function basisCell(v, updatedAt) {
+  function basisCell(v, updatedAt, bad) {
     if (!v || !String(v).trim()) return '<span class="dim">-</span>';
     const s = String(v);
     const re = /\[([^\]]+)\]\(([^)]+)\)/g;
@@ -2376,6 +2405,8 @@
           `${label} · <span>출처 링크 만료</span></span>`;
       } else if (/^https?:\/\//i.test(href)) {
         out += `<a class="src-link" href="${escapeHtml(href)}" target="_blank" rel="noopener">🔗 ${label}</a>`;
+        const p = (bad || []).find((b) => b.url === href.replace(/[.,;:!?]+$/, ""));
+        if (p) out += ` <span class="src-bad" title="${SOURCE_PROBLEMS[p.kind]}">⚠️ ${p.kind}</span>`;
       } else {
         out += escapeHtml(m[0]);
       }
@@ -2397,7 +2428,7 @@
   function detailHtml(r) {
     const vm = verdictMeta(r.verdict);
     const cm = confidenceMeta(r.review_confidence);
-    const cell = (v) => basisCell(v, r.updated_at);
+    const cell = (v) => basisCell(v, r.updated_at, r.badSources);
     const change = dashState.changes.get(r.issue);
     const changeHtml = change
       ? `<p class="di-change">🔁 <a href="${escapeHtml(change.other.url || "#")}" target="_blank" rel="noopener">` +
@@ -2415,6 +2446,7 @@
       `<p class="di-verdict">종합 판정: <span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span></p>` +
       changeHtml +
       evidenceNote(r) +
+      sourceNote(r) +
       licenseNote(r) +
       (litigationCaution(r) ? `<p class="di-change">⚖️ <span>${LIT_CAUTION}</span></p>` : "") +
       `<p class="di-confidence">AI 자동리뷰 결과 만족도: <span class="cbadge ${cm.cls}">${cm.icon} ${cm.label}</span></p>` +

@@ -205,7 +205,8 @@ class MainFlowTest(unittest.TestCase):
         with mock.patch.dict(os.environ, env), \
                 mock.patch.object(R, "collect_api_keys", lambda *a, **k: [("GEMINI_API_KEY", "k")]), \
                 mock.patch.object(module, runner_name, lambda *a, **k: ko_result), \
-                mock.patch.object(RT, "_call_model", translate):
+                mock.patch.object(RT, "_call_model", translate), \
+                mock.patch("evidence_sources.http_get", side_effect=OSError("테스트는 외부에 접속하지 않는다")):
             rc = module.main()
         self.assertEqual(rc, 0)
         return out.read_text(encoding="utf-8")
