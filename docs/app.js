@@ -1870,10 +1870,17 @@
       `<div class="dash-panels">${panels}</div>`;
 
     bindDashSubnav();
+    revealDashMenu();
     bindDashTable();
     bindLitTable();
     bindTrend();
     bindLookup();
+  }
+
+  // 좁은 화면에서 한 줄로 밀어 보는 세부 메뉴를, 지금 열린 메뉴가 보이는 자리까지 옮긴다.
+  function revealDashMenu() {
+    const nav = $(".dash-subnav"), btn = nav && nav.querySelector(".active");
+    if (btn) nav.scrollLeft = btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2;
   }
 
   // 지정한 섹션만 보이고 나머지는 숨긴다(세부 메뉴/딥링크 공통).
@@ -1891,6 +1898,7 @@
       p.hidden = p.getAttribute("data-section-panel") !== key;
     });
     dashState.section = key;
+    revealDashMenu();
     return true;
   }
 
@@ -2524,7 +2532,7 @@
 
     return (
       `<div class="dash-section"><h3>🗂️ 데이터셋별 검토 결과</h3>` +
-      `<div class="dash-filter">${chips}` +
+      `<div class="dash-filter"><div class="chip-row" role="group" aria-label="판정으로 거르기">${chips}</div>` +
       `<input type="search" id="dash-search" class="results-search" placeholder="🔍 이름, @요청자, #번호" ` +
       `value="${escapeHtml(dashState.search)}" aria-label="데이터셋 검색" />` +
       `<select id="dash-confidence" class="dash-select" aria-label="AI 자동리뷰 만족도 필터">` +
@@ -2663,6 +2671,7 @@
 
     if (!total) {
       tbody.innerHTML = `<tr><td colspan="9" class="dim">조건에 맞는 데이터셋이 없습니다.</td></tr>`;
+      dashState.jump = false; // 남겨 두면 검색어를 고쳐 쓰는 중에 화면이 움직인다
       updateDashPager(0, pages);
       return;
     }
@@ -2708,7 +2717,11 @@
     }).join("");
     labelCells(tbody);
     // 검토 하나의 주소로 열었을 때는 검색 조건을 지나 그 검토가 바로 보이게 한다.
-    if (single && dashState.jump) requestAnimationFrame(() => { if (tbody.firstElementChild) tbody.firstElementChild.scrollIntoView({ block: "start" }); });
+    // 위에 붙어 있는 세부 메뉴(좁은 화면에서는 여러 줄)에 이름과 판정이 가려지지 않도록 그만큼 덜 내린다.
+    if (single && dashState.jump) requestAnimationFrame(() => {
+      const row = tbody.firstElementChild, nav = $(".dash-subnav");
+      if (row) window.scrollBy(0, row.getBoundingClientRect().top - (nav ? nav.offsetHeight : 0) - 8);
+    });
     dashState.jump = false;
   }
 

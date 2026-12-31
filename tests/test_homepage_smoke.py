@@ -155,6 +155,7 @@ class HomepageSmokeTest(unittest.TestCase):
           const r = {}, find = async (q) => { const e = document.querySelector("#dash-search"); e.value = q; e.dispatchEvent(new Event("input")); await wait(); return names(); };
           const opened = () => $$("#dash-tbody .detail-row:not([hidden])").length;
           r.link = [names(), opened()];
+          r.gap = Math.round(document.querySelector("#dash-tbody .ds-row").getBoundingClientRect().top - document.querySelector(".dash-subnav").getBoundingClientRect().bottom); r.y = scrollY;
           r.found = [await find("@kim"), await find("#3"), await find("LEE"), await find("alp"), await find("")]; r.closed = opened();
           let printed = 0; window.print = () => { printed++; };
           const sheet = async () => { await wait(); await wait(); const e = document.querySelector("#print-sheet");
@@ -166,6 +167,7 @@ class HomepageSmokeTest(unittest.TestCase):
           return r;"""
         out = self.open("#dashboard/table?q=%2331", scenario, rows=rows)
         self.assertEqual(out["link"], [["Alpha"], 1])
+        self.assertTrue(0 <= out["gap"] < 40 or out["y"] == 0, (out["gap"], out["y"]))  # 위에 붙은 메뉴에 가려지지 않는다
         self.assertEqual(out["found"][:4], [["Alpha", rows[2]["dataset"]], ["Beta kim"], ["Beta kim"], ["Alpha"]])
         self.assertEqual((len(out["found"][4]), out["closed"]), (3, 0))
         self.assertEqual((out["all"]["parts"], out["all"]["rows"], out["all"]["img"], out["all"]["on"]), (3, 3, 0, True))

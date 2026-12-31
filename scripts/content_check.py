@@ -42,7 +42,7 @@ _UPSTREAM = tuple((name, re.compile(rf"(?<![A-Za-z]){find}(?![A-Za-z])", re.I if
 
 _DERIVED_RE = re.compile(r"파생|재구성|재가공|기존[^.\n]{0,24}(?:데이터|벤치마크|온톨로지)|원본\s*데이터|데이터셋[^.\n]{0,12}(?:통합|추출|가공)|데이터[^.\n]{0,8}(?:추출|통합)")
 _NOT_DERIVED_RE = re.compile(r"(?:파생|원본|외부|의존)[^.\n]{0,40}(?:아님|아닌|아니|없)")
-_UNUSED_RE = re.compile(r"[A-Za-z][A-Za-z0-9 _-]*(?:은|는|을|를|데이터)?\s*(?:미사용|(?:사용|포함)하지\s*않)")  # "ImageNet 미사용"
+_UNUSED_RE = re.compile(r"(?<![A-Za-z0-9 _-])[A-Za-z][A-Za-z0-9 _-]{0,80}(?:은|는|을|를|데이터)?\s*(?:미사용|(?:사용|포함)하지\s*않)")  # "ImageNet 미사용"
 _SYNTHETIC_RE = re.compile(r"합성|가상|시뮬레이|생성형|synthetic|simulat", re.I)
 _PATIENT_RE = re.compile(r"환자|임상|병리|의무\s*기록|생체\s*(?:신호|데이터)")
 _VOICE_RE = re.compile(r"음성|발화|화자|목소리|녹음|낭독")

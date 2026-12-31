@@ -244,6 +244,11 @@ def parse_form(body: str, labels: dict[str, str]) -> dict[str, str]:
         if key and key not in fields:
             current = key
             fields[key] = value.strip()
+        elif key and "extra_notes" in fields and list(fields).index(key) > list(fields).index("extra_notes"):
+            # 설명 칸에 옛 요청을 통째로 붙여 넣으면 그 안의 라벨이 진짜 칸보다 먼저 나온다. 뒤에 나온 것이 진짜 칸이다.
+            fields["extra_notes"] += f"\n\n### {heading.strip()}\n\n{fields.pop(key)}"
+            current = key
+            fields[key] = value.strip()
         elif current:
             target = "extra_notes" if current == "system_prompt" else current  # 선택 칸 뒤에 덧붙인 글은 설명으로 본다
             fields[target] = f"{fields.get(target, '')}\n\n### {chunk.strip()}".strip()

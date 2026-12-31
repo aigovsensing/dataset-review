@@ -50,6 +50,7 @@ CSV_FIELDS = [
     "state", "comments",
     # 나중에 추가한 열은 CSV 를 열 순서로 읽는 사용자를 위해 뒤에 둔다.
     *LITIGATION_FIELDS[14:], "web_search", "evidence", "hf_repo", "verdict_gap", "reviewed_at", "concerns", "previous_verdict",
+    "verdict_since",
 ]
 
 CONFIDENCE_LABELS = {
@@ -180,11 +181,26 @@ def latest_review_comment(comments: list[dict]) -> str:
     return latest_review(comments).get("body") or ""
 
 
+def verdict_history(comments: list[dict]) -> list[tuple[str, str]]:
+    """같은 이슈의 검토들의 (판정, 작성 시각). 오래된 것부터."""
+    return [(v, c.get("created_at") or "") for c in comments if is_bot_comment(c) and REVIEW_MARKER in (c.get("body") or "")
+            if (v := parse_review(c["body"])["verdict"])]
+
+
 def previous_verdict(comments: list[dict]) -> str:
     """같은 이슈의 이전 검토 가운데 최신 판정과 다른 가장 최근의 판정. 판정이 바뀐 적 없으면 ''."""
-    verdicts = [v for c in comments if is_bot_comment(c) and REVIEW_MARKER in (c.get("body") or "")
-                if (v := parse_review(c["body"])["verdict"])]
-    return next((v for v in reversed(verdicts) if v != verdicts[-1]), "")
+    history = verdict_history(comments)
+    return next((v for v, _ in reversed(history) if v != history[-1][0]), "")
+
+
+def verdict_since(comments: list[dict]) -> str:
+    """지금 판정이 처음 나온 검토의 작성 시각. reviewed_at 과 같으면 마지막 재검토에서 바뀐 것이다."""
+    since = ""
+    for verdict, at in reversed(history := verdict_history(comments)):
+        if verdict != history[-1][0]:
+            break
+        since = at
+    return since
 
 
 def csv_safe(value: object) -> object:
@@ -611,6 +627,7 @@ def main() -> int:
             "verdict_gap": verdict_gap(parsed),
             "reviewed_at": review.get("created_at", ""),
             "previous_verdict": previous_verdict(comments) if parsed["verdict"] else "",
+            "verdict_since": verdict_since(comments) if parsed["verdict"] else "",
             "unseen_quotes": f"> **{QUOTE_LABEL}**" in body,
         })
     add_concerns(rows)

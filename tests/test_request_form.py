@@ -25,6 +25,15 @@ class FormTest(unittest.TestCase):
         for text in ("앞", "### License", "CC BY", "Y", "### 덧붙임", "끝"):
             self.assertIn(text, fields["extra_notes"])
 
+    def test_an_old_request_pasted_into_the_notes_does_not_replace_the_real_fields(self) -> None:
+        old = "### 데이터셋 명칭\n\nOldSet\n\n### 설명 (Description)\n\n옛 설명\n\n### 데이터셋 저장소 URL\n\nhttps://hf.co/old\n\n### 논문 주소 (URL)\n\nhttps://a.b/old"
+        body = (f"### 데이터셋 명칭\n\nNewSet\n\n### 설명 (Description)\n\n지난 요청:\n{old}\n\n### 논문 주소 (URL)\n\nhttps://a.b/new\n\n"
+                "### 데이터셋 저장소 URL\n\nhttps://hf.co/new")
+        fields = D.parse_issue_body(body)
+        self.assertEqual((fields["dataset_name"], fields["dataset_repo_url"], fields["paper_urls"]), ("NewSet", "https://hf.co/new", "https://a.b/new"))
+        for pasted in ("지난 요청", "OldSet", "옛 설명", "https://hf.co/old", "https://a.b/old"):
+            self.assertIn(pasted, fields["extra_notes"])
+
     def test_paper_form_uses_the_same_rules(self) -> None:
         fields = P.parse_paper_body("### 논문 제목\n\nT\n\n### 설명 (Description)\n\n### 표 1\n값\n\n### 논문 PDF / 웹사이트 URL\n\nhttps://a.b/c.pdf")
         self.assertEqual(fields, {"paper_title": "T", "extra_notes": "### 표 1\n값", "paper_url": "https://a.b/c.pdf"})

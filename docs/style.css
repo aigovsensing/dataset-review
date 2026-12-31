@@ -1064,6 +1064,16 @@ table.detail-table .src-link.expired, .lit-detail .src-link.expired { color: var
 .lookup-note { margin: 4px 0; font-size: 0.88rem; }
 .lookup-note a { color: var(--primary); text-underline-offset: 2px; }
 
+.chip-row { display: contents; }
+/* 좁은 화면: 메뉴와 필터 버튼은 한 줄로 밀어 보게 해 결과가 먼저 보이게 한다. */
+@media screen and (max-width: 640px) {
+  .tagline { display: none; } /* 바로 위의 한 줄 소개와 같은 내용 */
+  .dash-subnav, .chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .dash-subnav { padding: 8px 22px; }
+  .chip-row { display: flex; flex: 1 1 100%; min-width: 0; gap: 8px; padding: 2px; }
+  .dash-navbtn, .chip { flex: 0 0 auto; }
+}
+
 /* 좁은 화면: 옆으로 밀지 않고 읽을 수 있게 표를 카드로 쌓는다(칸 앞의 이름은 app.js 의 labelCells). */
 @media screen and (max-width: 640px) {
   table.dash-table, table.dash-table > :is(thead, tbody), table.dash-table > :is(thead, tbody) > tr, table.dash-table > tbody > tr > td { display: block; }
@@ -1107,6 +1117,9 @@ table.detail-table .src-link.expired, .lit-detail .src-link.expired { color: var
   #print-sheet section { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 12px; }
   #print-sheet .print-summary { margin: 12px 0; }
   #print-sheet .print-summary :is(th, td) { width: auto; }
+  #print-sheet .detail-table th { white-space: normal; }
+  #print-sheet .detail-table :is(th, td):nth-child(1) { width: 17%; }
+  #print-sheet .detail-table :is(th, td):nth-child(4) { width: 53%; }
   #print-sheet .print-url { padding: 0 16px; font-size: 9pt; }
   #print-sheet .lit-caution { display: inline-block; margin-right: 8px; }
 }

@@ -172,6 +172,7 @@ window.I18N_EN = {
   "똘똘이 비글 <span>Beagle</span>": "Smarty <span>Beagle</span>",
   "똘똘이 비글 · 오픈 데이터셋 & 연구논문 법적 리스크 검토": "Smarty Beagle · Open Dataset & Research Paper Legal Risk Review",
   "똘똘이 비글(Beagle) — 오픈 데이터셋과 연구논문의 라이선스·데이터·개인정보·저작권 법적 리스크를 킁킁대며 자동 검토합니다.": "Smarty Beagle — sniffs out legal risks in the license, data, personal information and copyright of open datasets and research papers, and reviews them automatically.",
+  "판정으로 거르기": "Filter by verdict",
   "본문으로 건너뛰기": "Skip to main content",
   "데이터셋 검토 메뉴": "Dataset review menu",
   "논문 검토 메뉴": "Paper review menu",

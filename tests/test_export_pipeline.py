@@ -92,6 +92,11 @@ class PreviousVerdictTest(unittest.TestCase):
                                    ([self.review("사용 비권고", "someone"), ok], "")):
             self.assertEqual(E.previous_verdict(comments), expected)
 
+    def test_when_the_current_verdict_began(self) -> None:
+        ok, more = self.review("사용 가능"), self.review("추가 검토 필요")
+        dated = [{**c, "created_at": f"d{i}"} for i, c in enumerate([ok, more, ok, ok])]
+        self.assertEqual([E.verdict_since(dated[:n]) for n in range(5)], ["", "d0", "d1", "d2", "d2"])
+
 
 class FeedTest(unittest.TestCase):
     NS = {"a": "http://www.w3.org/2005/Atom"}
@@ -108,6 +113,9 @@ class FeedTest(unittest.TestCase):
         rows = [self.row(1), self.row(2, "추가 검토 필요", previous_verdict="사용 가능", license_judgment="**확인** 필요 ([출처](https://x.y/a))"),
                 self.row(3, ""), self.row(4, reviewed_at="")]
         first, second = self.entries(rows)
+        same = self.entries([{**rows[1], "verdict_since": "2025-12-01T00:00:00Z"}])[0]
+        self.assertEqual(same.find("a:title", self.NS).text, "d2: 추가 검토 필요")  # 이번 재검토로 바뀐 것이 아니다
+        self.assertIn("재검토 전: 사용 가능", same.find("a:content", self.NS).text)
         self.assertEqual([e.find("a:title", self.NS).text for e in (first, second)], ["d2: 사용 가능 → 추가 검토 필요", "d1: 사용 가능"])
         self.assertIn("라이선스: 확인 필요\n", first.find("a:content", self.NS).text + "\n")
 
@@ -358,7 +366,8 @@ class PaperFieldsTest(unittest.TestCase):
                                 "문제없음으로 단정할 수 없음": "검토 필요", "검토 필요 없음": "문제없음", "별도 검토 필요치 않음": "문제없음",
                                 "문제없음 — 라이선스 명시, 추가 검토 필요성 없음": "문제없음", "문제없음 (CC BY 4.0 명시, 추가 검토 필요 사항 없음)": "문제없음",
                                 "문제 없음 (라이선스 명시 → 검토 필요성 낮음)": "문제없음", "검토 필요 (문제없음 확인 불가)": "검토 필요",
-                                "라이선스 명시 없음 → 검토 필요": "검토 필요", "저작권 정보 없음": "확인 불가"}),
+                                "라이선스 명시 없음 → 검토 필요": "검토 필요", "저작권 정보 없음": "확인 불가",
+                                "문제없음 (단, 라이선스 명시 없음 → 검토 필요)": "검토 필요", "문제 없음, 단 데이터 라이선스 언급 없어 검토 필요": "검토 필요"}),
             (P.norm_experiment, {"예": "예", "아니오": "아니오", "확인 불가 (예: 코드만 공개)": "확인 불가", "예 (ImageNet 사용)": "예",
                                  "아니오 — 예비 실험": "아니오", "": "확인 불가"}),
         ):

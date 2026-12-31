@@ -65,6 +65,8 @@ def build(rows: list[dict], site: str = SITE_URL) -> bytes:
     for row in done[:MAX_ENTRIES]:
         entry = add(feed, "entry")
         name, previous = text(row.get("dataset")) or f"#{row['issue']}", row.get("previous_verdict")
+        if row.get("verdict_since", row["reviewed_at"]) != row["reviewed_at"]:
+            previous = ""  # 예전에 바뀐 판정이 재검토에서 그대로 유지됐다. 다시 바뀐 것처럼 알리지 않는다
         add(entry, "title", f"{name}: {previous} → {row['verdict']}" if previous else f"{name}: {row['verdict']}")
         add(entry, "id", f"{row['url']}#{row['reviewed_at']}")
         add(entry, "link", rel="alternate", type="text/html", href=text(row["url"]))
