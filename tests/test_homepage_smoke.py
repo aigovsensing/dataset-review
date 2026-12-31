@@ -206,8 +206,60 @@ class HomepageSmokeTest(unittest.TestCase):
           r.stale = await enter("CelebA"); r.exact = decodeURIComponent(await enter("mnist"));
           return r;""", rows=rows)
         self.assertEqual((out["similar"], out["stale"]), ("#dashboard/stats",) * 2)
-        self.assertIn("검토한 적이 없습니다", out["text"])
+        self.assertIn("이름이 같은 검토는 없습니다", out["text"])
         self.assertTrue(out["exact"].endswith("q=#8"), out["exact"])
+
+    def test_lawsuit_is_explained_in_the_detail_and_linked_to_its_case(self) -> None:
+        rows = [row(3, "Suit", "추가 검토 필요", "있음", litigation_kind="소송", litigation_case="A <img src=x> v. B", litigation_status="진행 중"),
+                row(2, "Near", "사용 가능", "있음", litigation_kind="관련 소송", litigation_case="C v. D"), row(1, "Calm", "사용 가능")]
+        scenario = """
+          const r = {}; r.cells = $$("#dash-tbody tr.ds-row").map((tr) => tr.innerText.replace(/\\s+/g, " "));
+          $$("#dash-tbody tr.ds-row").forEach((tr) => tr.click()); await wait();
+          r.notes = $$("tr.detail-row").map((d) => { const n = d.querySelector(".lit-note"); return n ? n.innerText : ""; });
+          r.img = $$(".lit-note img").length;
+          document.querySelectorAll(".lit-note a")[1].click(); await wait(); await wait();
+          r.hash = decodeURIComponent(location.hash); r.search = document.querySelector("#lit-search").value;
+          r.list = document.querySelector('[data-section-panel="litigation"]').innerText;
+          return r;"""
+        out = self.open("#dashboard/table", scenario, rows=rows)
+        self.assertIn("A <img src=x> v. B", out["notes"][0])
+        self.assertIn("진행 중", out["notes"][0])
+        self.assertIn("C v. D", out["notes"][1])
+        self.assertEqual((out["notes"][2], out["img"]), ("", 0))
+        self.assertEqual((out["hash"], out["search"]), ("#dashboard/litigation?q=Near", "Near"))
+        self.assertNotIn("진행 중", out["list"].split("Near")[-1])
+        en = self.open("#dashboard/table", scenario.replace("진행 중", ""), rows=[{**r, "litigation_status": "pending"} for r in rows], lang="en")
+        self.assertNotRegex(" ".join(en["cells"] + en["notes"]), "[가-힣]")
+
+    def test_personal_information_can_be_filtered_and_counted(self) -> None:
+        rows = [row(5, "faces", "사용 가능", privacy_check="얼굴 이미지 포함"), row(4, "none", "사용 가능", privacy_check="미포함"),
+                row(3, "unknown", "사용 가능", privacy_check="확인 불가"), row(2, "likely", "사용 가능", privacy_check="포함 가능성 높음"),
+                {**row(1, "waiting", "", privacy_check="포함"), "status": "pending"}]
+        scenario = """
+          const r = {}, tile = document.querySelector('.st-risk-num a[href*="privacy="]'); r.count = tile.innerText;
+          tile.click(); await wait(); await wait();
+          r.names = names(); r.select = document.querySelector("#dash-privacy").value; r.options = document.querySelector("#dash-privacy").innerText;
+          pick("#dash-privacy", "미포함", "change"); r.none = names(); r.hash = decodeURIComponent(location.hash);
+          document.querySelector("#dash-reset").click(); r.focus = document.activeElement.id; r.all = names().length;
+          return r;"""
+        out = self.open("#dashboard/stats", scenario, rows=rows)
+        self.assertEqual((out["names"], out["select"], out["none"]), (["faces", "likely"], "포함", ["none"]))
+        self.assertTrue(out["count"].startswith("2"), out["count"])
+        self.assertEqual((out["hash"], out["focus"], out["all"]), ("#dashboard/table?privacy=미포함", "dash-search", 5))
+        self.assertNotRegex(self.open("#dashboard/stats", scenario, rows=rows, lang="en")["options"], "[가-힣]")
+
+    def test_shared_link_keeps_the_page_and_a_list_of_numbers(self) -> None:
+        rows = [row(n, f"d{n}", "사용 가능") for n in range(12, 0, -1)]
+        out = self.open("#dashboard/table?page=2&size=5", """
+          const r = { shared: names(), size: document.querySelector("#dash-page-size").value, hash: location.hash };
+          const box = document.querySelector("#dash-search"); box.value = "#3, #11 7"; box.dispatchEvent(new Event("input")); await wait(); await wait();
+          r.numbers = names(); r.after = location.hash;
+          location.hash = "dashboard/table?page=99&size=7"; await wait(); await wait(); r.beyond = names().length;
+          return r;""", rows=rows)
+        self.assertEqual((out["shared"], out["size"], out["hash"]), (["d7", "d6", "d5", "d4", "d3"], "5", "#dashboard/table?page=2&size=5"))
+        self.assertEqual(out["numbers"], ["d11", "d7", "d3"])
+        self.assertNotIn("page=", out["after"])
+        self.assertGreater(out["beyond"], 0)
 
     def test_the_table_finds_names_written_differently(self) -> None:
         rows = [row(9, "LAION-5B", "사용 비권고"), row(8, "GSM8K", "사용 가능", hf_repo="openai/gsm8k"), row(7, "Tiny ImageNet", "사용 가능")]
@@ -319,7 +371,7 @@ class HomepageSmokeTest(unittest.TestCase):
           r.usable = names(); r.hash = decodeURIComponent(location.hash); r.chips = $$(".chip.active").map((e) => e.innerText);
           document.querySelector('.chip[data-verdict=""]').click(); r.all = names(); r.count = document.querySelector("#dash-count").innerText;
           let blob; URL.createObjectURL = (b) => { blob = b; return "blob:x"; }; HTMLAnchorElement.prototype.click = () => {};
-          document.querySelector("#dash-csv").click(); r.csv = (await blob.text()).trim().split("\\r\\n").map((l) => l.split(",").slice(-2)[0]);
+          document.querySelector("#dash-csv").click(); const lines = (await blob.text()).trim().split("\\r\\n").map((l) => l.split(",")); r.csv = lines.map((l) => l[lines[0].indexOf("check_reasons")]);
           document.querySelector("#dash-check").click(); r.off = names().length; r.offHash = location.hash;
           return r;"""
         out = self.open("#dashboard/stats", scenario, rows=rows, licenses=checks, sources=sources)
@@ -752,7 +804,7 @@ class HomepageSmokeTest(unittest.TestCase):
                   {"issue": 2, "repo": "o/same", "result": "일치", "license": "mit"},
                   {"issue": 1, "repo": "o/none", "result": "모르는 값", "license": "mit"}]
         scenario = """
-          const cell = (tr) => tr.children[2].innerText.replace(/\\s+/g, " ");
+          const cell = (tr) => { const c = tr.children[2].cloneNode(true); c.querySelectorAll(".sr-only").forEach((e) => e.remove()); return c.textContent.replace(/\\s+/g, " ").trim(); };
           const r = { cells: $$("#dash-tbody tr.ds-row").map(cell), bold: $$("#dash-tbody td b").length };
           pick("#dash-license", "확인 필요", "change"); r.any = names(); r.hash = decodeURIComponent(location.hash);
           document.querySelectorAll("tr.ds-row")[1].click(); await wait();
@@ -766,7 +818,7 @@ class HomepageSmokeTest(unittest.TestCase):
           r.options = document.querySelector("#dash-license").innerText;
           return r;"""
         out = self.open("#dashboard/table", scenario, rows=rows, licenses=checks)
-        self.assertEqual(out["cells"], ["Apache 2.0 ⚠️ 저장소 표시: cc-by-nc-4.0", "MIT 📜 저장소 표시: <b>x</b>", "- 🚫 저장소를 열 수 없음", "MIT", "-"])
+        self.assertEqual(out["cells"], ["Apache 2.0⚠️ 저장소 표시: cc-by-nc-4.0", "MIT📜 저장소 표시: <b>x</b>", "-🚫 저장소를 열 수 없음", "MIT", "-"])
         self.assertEqual((out["bold"], out["any"], out["linked"], out["select"]), (0, ["star", "diff", "gone"], ["star"], "더 엄격"))
         self.assertEqual(out["tile"], out["any"])
         self.assertIn("license=확인", out["hash"])

@@ -199,7 +199,8 @@
       const wantSub = sub && DASH_SECTIONS.includes(sub) ? sub : null;
       if (wantSub) dashState.section = wantSub; // 첫 렌더 시 이 섹션이 열리도록
       if (query && sub === "lookup") dashState.lookup = new URLSearchParams(query).get("names") || "";
-      else if (query) Object.assign(dashState, parseTableQuery(query), { page: 1, jump: true }); // 공유 링크의 조건 적용
+      else if (query && sub === "litigation") Object.assign(dashState, { litSearch: new URLSearchParams(query).get("q") || "", litKind: "", litPage: 1 });
+      else if (query) Object.assign(dashState, { page: 1 }, parseTableQuery(query), { jump: true }); // 공유 링크의 조건 적용
       const wasLoaded = dashState.loaded;
       // 세부 메뉴가 없는 주소는 지금 화면의 주소로 바꿔 적는다. 그대로 두면 뒤로가기로 돌아왔을 때 화면이 바뀌지 않는다.
       if (!wantSub) history.replaceState(null, "", `#dashboard/${DASH_SECTIONS.includes(dashState.section) ? dashState.section : DASH_SECTIONS[0]}`);
@@ -209,6 +210,11 @@
       // 주소의 조건을 표에 반영하고, 조건을 둔 채 돌아왔으면 주소창에 다시 적는다.
       if (wasLoaded && dashState.section === "table") { syncTableControls(); renderDashTbody(); }
       if (wasLoaded && dashState.section === "lookup") runLookup(dashState.lookup);
+      if (wasLoaded && query && dashState.section === "litigation" && $("#lit-search")) {
+        $("#lit-search").value = dashState.litSearch;
+        if ($("#lit-kind")) $("#lit-kind").value = "";
+        renderLitList();
+      }
       if (wantSub && linked) { if (wasLoaded) showDashSection(); else dashState.reveal = true; }
     }
   }
@@ -393,6 +399,35 @@
   function compactName(s) {
     return normalizeName(s).replace(/[\s_-]+/g, "");
   }
+  // 널리 쓰는 다른 이름(비교용 이름 → 대표 이름)
+  const NAME_ALIASES = { coco: "mscoco", microsoftcoco: "mscoco", commonobjectsincontext: "mscoco", microsoftcommonobjectsincontext: "mscoco" };
+  // 같은 데이터셋을 가리키는 이름들. "MBPP (Mostly Basic Python Programming)" 은 약어와 풀이 어느 쪽으로도 찾는다.
+  // 괄호 안이 풀이나 약어가 아니면("YODAS (subset #1)") 나누지 않는다. 일부만 검토한 것을 전체의 검토로 보지 않게 한다.
+  function nameKeys(s) {
+    const names = [String(s || "").trim()];
+    const m = /^(.{3,}?)\s*\(([^()]{3,})\)$/.exec(names[0]);
+    if (m) {
+      const [base, inner] = [m[1].replace(/^the\s+/i, ""), m[2].replace(/^the\s+/i, "")];
+      const spells = (short, long) => { // 약어의 글자가 풀이에 차례로 나오는가
+        let i = 0;
+        for (const c of long.toLowerCase()) if (c === short[i]) i += 1;
+        return i === short.length && short[0] === long[0].toLowerCase();
+      };
+      const initials = base.split(/\s+/).map((w) => w[0]).join("").toLowerCase();
+      if (/^[A-Za-z]{3,}$/.test(base.replace(/[\s_-]+/g, "")) && inner.length > base.length && spells(compactName(base), inner)) names.push(m[1], inner);
+      else if (inner.length < base.length && initials === inner.toLowerCase()) names.push(m[1], inner);
+    }
+    return [...new Set(names.map(compactName).map((k) => (Object.prototype.hasOwnProperty.call(NAME_ALIASES, k) ? NAME_ALIASES[k] : k)).filter(Boolean))];
+  }
+  function sameName(a, b) {
+    const keys = nameKeys(b);
+    return nameKeys(a).some((k) => keys.includes(k));
+  }
+  // 나중에 작성된 검토가 먼저. 오래된 이슈를 재검토하면 번호가 작아도 그 결과가 최신이다.
+  function newerFirst(a, b) {
+    const at = (r) => String(r.reviewed_at || r.created_at || "");
+    return (at(a) < at(b) ? 1 : at(a) > at(b) ? -1 : 0) || b.issue - a.issue;
+  }
 
   // 입력한 이름과 비슷한, 이미 검토된 데이터셋(정확히 같은 이름 → 앞부분 일치 → 최신순).
   function similarReviews(rows, name, limit) {
@@ -400,13 +435,13 @@
     if (q.length < 2) return [];
     const rank = (r) => {
       const key = compactName(r.dataset);
-      if (key === q) return 0;
+      if (key === q || sameName(r.dataset, name)) return 0;
       if (key.startsWith(q)) return 1;
       // 입력이 더 긴 경우(예: "Anthropic/hh-rlhf")는 짧은 이름이 우연히 걸리지 않게 4자 이상만 본다.
       return key.includes(q) || (key.length >= 4 && q.includes(key)) ? 2 : -1;
     };
     return rows.filter((r) => r.verdict && rank(r) >= 0)
-      .sort((a, b) => rank(a) - rank(b) || b.issue - a.issue).slice(0, limit);
+      .sort((a, b) => rank(a) - rank(b) || newerFirst(a, b)).slice(0, limit);
   }
 
   // 자동 확인 기록(저장소 라이선스 대조 licenses.json, 출처 링크 확인 sources.json)을 행에 붙인다. 참고 정보라 없거나 늦으면 그냥 진행한다.
@@ -484,6 +519,7 @@
       r.previous_verdict && "🔁 재검토로 판정 변경",
       r.concerns && "🔎 내용 점검 필요",
       litigationCaution(r) && "⚖️ 소송 미확인",
+      r.litigation === "있음" && { "소송": "⚖️ 소송 보고", "관련 소송": "⚖️ 관련 소송", "분쟁 이력": "⚖️ 분쟁 이력" }[litKindOf(r)],
     ].filter(Boolean).map((text) => `<span class="lit-caution">${text}</span>`).join("");
   }
 
@@ -509,7 +545,7 @@
     const [entry] = lookupEntries(name);
     const target = compactName(name);
     if (!target || !entry) return null;
-    const isSame = (dataset) => compactName(dataset) === target || (!entry.repo && compactName(dataset) === compactName(entry.name));
+    const isSame = (dataset) => sameName(dataset, name) || (!entry.repo && sameName(dataset, entry.name));
 
     // (1) 라이브 이슈 목록 (state=all: 열림/닫힘 모두 포함)
     try {
@@ -532,8 +568,8 @@
     try {
       const rows = await loadReviewRows();
       const repos = [...hfRepos(repoText), entry.repo].filter(Boolean);
-      const sameName = rows.filter((r) => isSame(r.dataset) || (entry.repo && !r.hf_repo && compactName(r.dataset) === compactName(entry.name)));
-      const byName = sameName.find((r) => r.verdict) || sameName[0];
+      const named = rows.filter((r) => isSame(r.dataset) || (entry.repo && !r.hf_repo && sameName(r.dataset, entry.name))).sort(newerFirst);
+      const byName = named.find((r) => r.verdict) || named[0];
       const hit = byName || rows.find((r) => r.verdict && r.hf_repo && repos.includes(r.hf_repo.toLowerCase()));
       if (hit) {
         return {
@@ -667,7 +703,7 @@
       const more = similarReviews(rows, entry.name, 6).filter((r) => r !== hit);
       box.innerHTML = (hit ? suggestionHtml(hit) : waiting
         ? `<p><span>🕒 요청했지만 아직 결과가 없습니다.</span> <a href="${escapeHtml(waiting.url || `${repoUrl}/issues/${waiting.issue}`)}" target="_blank" rel="noopener">#${waiting.issue}</a></p>`
-        : `<p><span>검토한 적이 없습니다.</span> <a href="${escapeHtml(requestLink(entry.name === entry.url ? "" : entry.name, entry.url))}">검토 요청 →</a></p>`) +
+        : `<p><span>${more.length ? "이름이 같은 검토는 없습니다." : "검토한 적이 없습니다."}</span> <a href="${escapeHtml(requestLink(entry.name === entry.url ? "" : entry.name, entry.url))}">검토 요청 →</a></p>`) +
         (more.length ? `<p class="dim">이름이 비슷한 검토입니다. 같은 데이터셋인지 확인하세요.</p>${more.slice(0, 5).map(suggestionHtml).join("")}` : "");
       if (open && hit) box.querySelector(".suggest-row").click(); // 비슷한 이름은 다른 데이터셋이므로 바로 열지 않는다
     }).catch(() => { box.innerHTML = '<p class="dim">집계 데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.</p>'; });
@@ -1566,6 +1602,7 @@
     const q = term.trim().toLowerCase();
     const by = String(author || "").toLowerCase();
     if (/^#\d+$/.test(q)) return q === "#" + number;
+    if (/^#\d+(?:[\s,]+#?\d+)+$/.test(q)) return q.match(/\d+/g).includes(String(number)); // 골라 놓은 여러 건: "#246, #31"
     if (/^@./.test(q)) return by.startsWith(q.slice(1));
     if (!q || by === q || String(name || "").toLowerCase().includes(q)) return true;
     // 띄어쓰기·하이픈이 다르거나("LAION 5B") 저장소 주소를 붙여 넣어도 찾는다.
@@ -1737,6 +1774,19 @@
     return classifyRisk(j && j.trim() ? j : c);
   }
 
+  // 개인정보 '확인 결과'를 포함/미포함/확인 불가로 나눈다. 리스크 수준(classifyRisk)은 판단 문구라 포함 여부와 다르다.
+  const PRIVACY_VALUES = ["포함", "미포함", "확인 불가"];
+  function privacyOf(r) {
+    const s = String(r.privacy_check || "").replace(/\[[^\]]*\]\([^)]*\)/g, "").trim();
+    if (/^[^가-힣A-Za-z0-9]*포함(?!\s*(?:여부|되지|하지))/.test(s)) return "포함";
+    if (/미포함|불포함|포함(?:되어|돼|하고)?\s*(?:있지|되지|하지)\s*않/.test(s)) return "미포함";
+    if (/포함(?:될|할|되었을|됐을)?\s*(?:가능성|수)[이은]?\s*(?:매우\s*)?(?:높|있|존재)/.test(s)) return "포함";
+    if (!s || /확인\s*(?:불가|되지|필요|할\s*수)|찾을\s*수\s*없|명시(?:되지|되어\s*있지)\s*않|미상|미확인|불명|불분명|알\s*수\s*없|(?:언급|명시|기재|정보)\S*\s*없/.test(s)) return "확인 불가";
+    if (/포함/.test(s)) return "포함";
+    if (/합성|가상|익명화|비식별|synthetic|없음/i.test(s)) return "미포함";
+    return /얼굴|음성|목소리|신체|인물|개인|사람|실명|이름|이메일|전화|PII|생체|화자|사용자/.test(s) ? "포함" : "확인 불가";
+  }
+
   // 같은 이름으로 다시 검토되어 판정이 달라진 이슈를 찾는다. 이슈 번호 → 비교 대상 검토(other).
   //  - 최신 검토: 판정이 다른 가장 최근의 이전 검토  - 이전 검토: 판정이 다른 최신 검토
   function verdictChanges(rows) {
@@ -1749,7 +1799,7 @@
     });
     const out = new Map();
     groups.forEach((list) => {
-      list.sort((a, b) => b.issue - a.issue);
+      list.sort(newerFirst);
       const latest = list[0];
       const previous = list.find((r) => r.verdict !== latest.verdict);
       if (!previous) return;
@@ -1762,7 +1812,9 @@
   }
   // 판정이 바뀐 검토: 같은 이슈를 재검토했거나(집계의 previous_verdict) 같은 이름의 다른 이슈와 판정이 다르다.
   const verdictChanged = (r) => !!r.previous_verdict || dashState.changes.has(r.issue);
-  const reReviewText = (r) => t("재검토 전 판정: {v}", { v: t(r.previous_verdict) });
+  const reReviewText = (r) => (r.verdict_since
+    ? t("재검토 전 판정: {v} ({date} 변경)", { v: t(r.previous_verdict), date: new Date(r.verdict_since).toLocaleDateString(LOCALE) })
+    : t("재검토 전 판정: {v}", { v: t(r.previous_verdict) }));
   function verdictChangeText(change) {
     const params = { v: t(change.other.verdict), n: change.other.issue };
     return change.isLatest ? t("이전 판정: {v} (#{n})", params) : t("최신 판정: {v} (#{n})", params);
@@ -1773,7 +1825,7 @@
   const TEMP_LINK_DAYS = 30;
   // 이슈의 수정일은 댓글·라벨만 바뀌어도 새로워지므로 검토 댓글이 작성된 날짜(reviewed_at)로 판단한다. 없으면 이슈 수정일을 쓴다.
   function isExpiredLink(href, updatedAt, now) {
-    if (!/^https:\/\/vertexaisearch\.cloud\.google\.com\/grounding-api-redirect\//i.test(href)) return false;
+    if (!/^https:\/\/vertexaisearch\.(?:cloud\.)?google\.com\/grounding-api-redirect\//i.test(href)) return false;
     return now - Date.parse(updatedAt || "") > TEMP_LINK_DAYS * 86400000;
   }
 
@@ -1908,7 +1960,14 @@
     if (s.litigation) p.set("litigation", s.litigation);
     if (s.evidence) p.set("evidence", s.evidence);
     if (s.license) p.set("license", s.license);
+    if (s.privacy) p.set("privacy", s.privacy);
     if (s.sort) p.set("sort", (s.sort.dir < 0 ? "-" : "") + s.sort.key);
+    return p.toString();
+  }
+  // 보고 있는 쪽까지 담은 주소. 조건이 없어도 쪽만 적을 수 있어 tableQuery(조건이 있는지 판단하는 데도 쓴다)와 나눈다.
+  function viewQuery(s) {
+    const p = new URLSearchParams(tableQuery(s));
+    if (s.page > 1) { p.set("page", s.page); p.set("size", s.pageSize); }
     return p.toString();
   }
   function parseTableQuery(query) {
@@ -1916,7 +1975,10 @@
     const known = (value, list) => (list.includes(value) ? value : null);
     const sort = p.get("sort") || "";
     const key = sort.replace(/^-/, "");
+    const page = Number(p.get("page")), size = Number(p.get("size"));
     return {
+      ...(Number.isInteger(page) && page > 1 ? { page } : {}),
+      ...(DASH_PAGE_SIZES.includes(size) ? { pageSize: size } : {}),
       search: p.get("q") || "",
       filter: known(p.get("verdict"), VERDICTS.map((v) => v.key)),
       gap: p.get("gap") === "1" || p.get("verdict") === GAP_ANY,
@@ -1926,6 +1988,7 @@
       litigation: known(p.get("litigation"), LITIGATION_VALUES),
       evidence: known(p.get("evidence"), [SOURCE_ANY, ...EVIDENCE.map((e) => e.key)]),
       license: known(p.get("license"), [LICENSE_ANY, ...Object.keys(LICENSE_CHECKS)]),
+      privacy: known(p.get("privacy"), PRIVACY_VALUES),
       sort: Object.keys(SORT_COLUMNS).includes(key) ? { key, dir: sort[0] === "-" ? -1 : 1 } : null,
     };
   }
@@ -1935,6 +1998,7 @@
     "license_check", "license_judgment", "license_basis",
     "collection_check", "collection_judgment", "collection_basis",
     "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url", "license_live", "license_match", "source_problems", "verdict_gap", "concerns", "check_reasons", "previous_verdict",
+    "litigation_kind", "litigation_case",
   ];
   function csvText(lines) {
     const cell = (v) => {
@@ -1971,7 +2035,7 @@
   }
 
   const dashState = {
-    evidence: null, license: null, litigation: null, gap: false, changed: false, check: false, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
+    evidence: null, license: null, litigation: null, privacy: null, gap: false, changed: false, check: false, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
     changes: new Map(), // 재검토로 판정이 달라진 이슈(verdictChanges)
     rows: [], exportedAt: "", filter: null, confidence: null, search: "", loaded: false, page: 1, pageSize: 5,
     section: null, // 대시보드 세부 메뉴(선택된 섹션 key)
@@ -2153,6 +2217,18 @@
     "분쟁 이력": { label: "소송 없음 · 분쟁 이력", cls: "dispute", hint: "소송은 확인되지 않았고, 경고장·삭제 요청·배포 중단 같은 분쟁이 보고되었습니다." },
   };
   const litKindOf = (r) => (Object.prototype.hasOwnProperty.call(LIT_KINDS, r.litigation_kind) ? r.litigation_kind : "소송");
+
+  // 소송·분쟁이 보고된 검토의 상세와 인쇄본에 넣는 안내. 표의 '있음'만으로는 이 데이터셋의 소송인지 알 수 없다.
+  function litigationNote(r) {
+    if (r.litigation !== "있음") return "";
+    const key = litKindOf(r), kind = LIT_KINDS[key];
+    const cell = (v) => basisCell(v, r.reviewed_at || r.updated_at, r.badSources);
+    const line = (label, v) => (String(v || "").trim() ? `<li><span>${label}</span> ${cell(v)}</li>` : "");
+    return `<div class="${key === "소송" ? "read-warn" : "di-change"} lit-note"><p>⚖️ <strong>${kind.label}</strong> <span>${kind.hint}</span>` +
+      (r.web_search === "아니오" ? " <span>웹검색으로 확인되지 않은 내용입니다.</span>" : "") + `</p>` +
+      `<ul>${line("사건:", r.litigation_case)}${line("진행 상태:", r.litigation_status)}${line("내부 판단:", r.litigation_judgment)}</ul>` +
+      `<p class="no-print"><a href="#dashboard/litigation?${new URLSearchParams({ q: r.dataset || "" })}">소송 현황에서 자세히 보기 →</a></p></div>`;
+  }
 
   let litRows = [];
 
@@ -2407,7 +2483,7 @@
     const total = rows.length;
     const counts = { "사용 가능": 0, "추가 검토 필요": 0, "사용 비권고": 0, "미판정": 0 };
     rows.forEach((r) => { counts[verdictMeta(r.verdict).key]++; });
-    const privacyRisk = rows.filter((r) => itemRisk(r, "privacy") === "high").length;
+    const privacyIn = rows.filter((r) => r.verdict && privacyOf(r) === "포함").length;
     const litig = rows.filter((r) => r.litigation === "있음").length;
     const litigUnknown = rows.filter((r) => r.litigation === "확인 불가").length;
     const reviewed = rows.filter((r) => r.status === "reviewed").length;
@@ -2426,13 +2502,13 @@
     const cards = VERDICTS.map((v) => {
       const c = counts[v.key];
       const pct = total ? Math.round((c / total) * 100) : 0;
-      return `<div class="st-card ${v.cls}">` +
+      return `<a class="st-card ${v.cls}" href="#dashboard/table?${tableQuery({ search: "", filter: v.key })}">` +
         `<div class="st-card-top"><span class="st-emoji">${v.icon}</span>` +
         `<span class="st-count">${c}<span class="st-unit">건</span></span>` +
         `<span class="st-pct">${pct}%</span></div>` +
         `<div class="st-name">${v.key}</div>` +
         `<div class="st-mean">${VERDICT_MEANING[v.key]}</div>` +
-        `</div>`;
+        `</a>`;
     }).join("");
 
     const unsourced = rows.filter((r) => r.evidence === "없음");
@@ -2476,13 +2552,13 @@
       `<div class="st-bar" role="img" aria-label="판정 분포: 사용 가능 ${counts["사용 가능"]}건, 추가 검토 필요 ${counts["추가 검토 필요"]}건, 사용 비권고 ${counts["사용 비권고"]}건, 미판정 ${counts["미판정"]}건">${segs}</div>` +
       `<div class="st-cards">${cards}</div>` +
       `<div class="st-risks">` +
-      riskTile("🔒", `${privacyRisk}건`, "개인정보 리스크", "(얼굴·음성 등 식별정보 포함)") +
+      riskTile("🔒", `${privacyIn}건`, "개인정보 포함", "(얼굴·음성 등, 포함 가능성이 높은 것도 셈)", { privacy: "포함" }) +
       riskTile("⚖️", `${litig}건`, "소송·분쟁 보고", "(관련 소송·분쟁 이력 포함)", { litigation: "있음" }) +
       riskTile("❔", `${litigUnknown}건`, "소송 여부 확인 불가", "(웹검색 없이 검토됨)", { litigation: "확인 불가" }) +
       riskTile("⚠️", `${unsourced.length}건`, "근거 조회 없음", "(AI 의 기억만으로 작성됨)", { evidence: "없음" }) +
-      (rows.some((r) => r.licenseCheck) ? riskTile("📜", `${licenseCheck}건`, "라이선스 확인 필요", "(저장소 표시와 다름)", { license: LICENSE_ANY }) : "") +
+      (rows.some((r) => r.licenseCheck) ? riskTile("📜", `${licenseCheck}건`, "라이선스 확인 필요", "(저장소 표시와 다르거나 열 수 없음)", { license: LICENSE_ANY }) : "") +
       (badSource.length ? riskTile("🔗", `${badSource.length}건`, "출처 확인 필요", "(열리지 않거나 다른 논문일 수 있음)", { evidence: SOURCE_ANY }) : "") +
-      (rows.some(verdictChanged) ? riskTile("🔁", `${rows.filter(verdictChanged).length}건`, "판정이 바뀜", "(다시 검토해 결과가 달라짐)", { changed: true }) : "") +
+      (rows.some(verdictChanged) ? riskTile("🔁", `${rows.filter(verdictChanged).length}건`, "판정이 바뀜", "(재검토했거나 같은 이름의 검토와 다름)", { changed: true }) : "") +
       riskTile("📄", `${reviewed}/${total}`, "검토 완료", "(전체 대비 완료 건수)") +
       `</div>` +
       `</div>`
@@ -2736,12 +2812,14 @@
     return (
       `<div class="dash-section"><h3>🗂️ 데이터셋별 검토 결과</h3>` +
       `<div class="dash-filter"><div class="chip-row" role="group" aria-label="판정으로 거르기">${chips}</div>` +
-      `<input type="search" id="dash-search" class="results-search" placeholder="🔍 이름, @요청자, #번호" ` +
+      `<input type="search" id="dash-search" class="results-search" placeholder="🔍 이름, @요청자, #번호" title="여러 건을 골라 보려면 번호를 쉼표로 이어 적으세요. 예) #246, #31" ` +
       `value="${escapeHtml(dashState.search)}" aria-label="데이터셋 검색" />` +
       `<select id="dash-confidence" class="dash-select" aria-label="AI 자동리뷰 만족도 필터">` +
       `<option value="">만족도 전체</option>${confidenceOpts}</select>` +
       `<select id="dash-litigation" class="dash-select" aria-label="소송 여부 필터">` +
       `<option value="">소송 전체</option>${litigationOpts}</select>` +
+      `<select id="dash-privacy" class="dash-select" aria-label="개인정보 포함 여부 필터">` +
+      `<option value="">개인정보 전체</option>${PRIVACY_VALUES.map((v) => `<option value="${v}">개인정보 ${v}</option>`).join("")}</select>` +
       `<select id="dash-evidence" class="dash-select" aria-label="근거 자료 필터">` +
       `<option value="">근거 전체</option>${evidenceOpts}</select>` +
       `<select id="dash-license" class="dash-select" aria-label="라이선스 대조 필터">` +
@@ -2770,6 +2848,7 @@
   function filteredRows() {
     const rows = dashState.rows.filter((r) => {
       if (dashState.litigation && r.litigation !== dashState.litigation) return false;
+      if (dashState.privacy && (!r.verdict || privacyOf(r) !== dashState.privacy)) return false;
       if (dashState.evidence === SOURCE_ANY ? !hasBadSource(r) : dashState.evidence && r.evidence !== dashState.evidence) return false;
       if (dashState.license === LICENSE_ANY ? !needsLicenseCheck(r) : dashState.license && r.license_match !== dashState.license) return false;
       if (dashState.gap && !r.verdict_gap) return false;
@@ -2789,6 +2868,8 @@
     set("#dash-confidence", dashState.confidence || "");
     set("#dash-litigation", dashState.litigation || "");
     set("#dash-evidence", dashState.evidence || "");
+    set("#dash-privacy", dashState.privacy || "");
+    set("#dash-page-size", dashState.pageSize);
     set("#dash-license", dashState.license || "");
     document.querySelectorAll("#dash-body .chip").forEach((c) => {
       const on = c.id === "dash-gap" ? !!dashState.gap : c.id === "dash-changed" ? dashState.changed : c.id === "dash-check" ? !!dashState.check : (c.getAttribute("data-verdict") || "") === (dashState.filter || "");
@@ -2816,7 +2897,8 @@
     });
     const { tab, sub } = parseHash();
     if (tab === "dashboard" && sub === "table") {
-      const hash = "#dashboard/table" + (query ? "?" + query : "");
+      const view = viewQuery(dashState);
+      const hash = "#dashboard/table" + (view ? "?" + view : "");
       if (location.hash !== hash) history.replaceState(null, "", hash);
     }
   }
@@ -2843,7 +2925,7 @@
     const inner = escapeHtml(txt) || "<span class='dim'>-</span>";
     const dataFull = full ? ` data-full="${escapeHtml(full)}"` : "";
     return (
-      `<div class="cell-risk"><span class="risk-dot ${lv}" title="${RISK_META[lv].label}"></span>` +
+      `<div class="cell-risk"><span class="risk-dot ${lv}" title="${RISK_META[lv].label}"></span>${lv === "none" ? "" : `<span class="sr-only">${RISK_META[lv].label}</span> `}` +
       `<span class="cell-text"${dataFull}>${inner}</span></div>`
     );
   }
@@ -2889,7 +2971,7 @@
       const vm = verdictMeta(r.verdict);
       const date = r.created_at ? new Date(r.created_at).toLocaleDateString(LOCALE) : "-";
       const litig = r.litigation === "있음"
-        ? `<span class="vbadge fail">있음</span>`
+        ? (litKindOf(r) === "소송" ? `<span class="vbadge fail">있음</span>` : `<span class="lit-kind ${LIT_KINDS[litKindOf(r)].cls}" title="${LIT_KINDS[litKindOf(r)].hint}">${litKindOf(r)}</span>`)
         : r.litigation === "확인 불가"
           ? `<span class="dim" title="웹검색 없이 검토되어 소송 여부를 조사하지 못했습니다">확인 불가</span>`
           : r.litigation === "미발견"
@@ -2924,7 +3006,10 @@
     // 위에 붙어 있는 세부 메뉴(좁은 화면에서는 여러 줄)에 이름과 판정이 가려지지 않도록 그만큼 덜 내린다.
     if (single && dashState.jump) requestAnimationFrame(() => {
       const row = tbody.firstElementChild, nav = $(".dash-subnav");
-      if (row) window.scrollBy(0, row.getBoundingClientRect().top - (nav ? nav.offsetHeight : 0) - 8);
+      if (!row) return;
+      window.scrollBy(0, row.getBoundingClientRect().top - (nav ? nav.offsetHeight : 0) - 8);
+      const name = row.querySelector(".ds-link");
+      if (name) name.focus({ preventScroll: true }); // 키보드로 이어서 상세를 읽을 수 있게 한다
     });
     dashState.jump = false;
     if (keptView) keptView.open = null;
@@ -3040,6 +3125,7 @@
       evidenceNote(r) +
       sourceNote(r) +
       licenseNote(r) +
+      litigationNote(r) +
       (litigationCaution(r) ? `<p class="di-change">⚖️ <span>${LIT_CAUTION}</span></p>` : "") +
       `<p class="di-confidence">AI 자동리뷰 결과 만족도: <span class="cbadge ${cm.cls}">${cm.icon} ${cm.label}</span></p>` +
       `<table class="detail-table"><thead><tr><th>검토 항목</th><th>확인 결과</th>` +
@@ -3105,6 +3191,12 @@
         renderDashTbody();
       });
     }
+    const privacySel = $("#dash-privacy");
+    if (privacySel) privacySel.addEventListener("change", () => {
+      dashState.privacy = privacySel.value || null;
+      dashState.page = 1;
+      renderDashTbody();
+    });
     const licenseSel = $("#dash-license");
     if (licenseSel) {
       licenseSel.addEventListener("change", () => {
@@ -3136,10 +3228,11 @@
       Object.assign(dashState, parseTableQuery(""), { page: 1 });
       syncTableControls();
       renderDashTbody();
+      if (search) search.focus(); // 이 버튼은 숨으므로 초점을 넘긴다
     });
     const link = $("#dash-link");
     if (link) link.addEventListener("click", () => {
-      const query = tableQuery(dashState);
+      const query = viewQuery(dashState);
       copyLink(link, tabUrl("dashboard", "table") + (query ? "?" + query : ""));
     });
     const csv = $("#dash-csv");
@@ -3180,8 +3273,8 @@
   function lookupOne(rows, e) {
     const repoOf = (r) => String(r.hf_repo || "").toLowerCase();
     const same = rows.filter((r) => (e.repo && repoOf(r) === e.repo) ||
-      ([compactName(e.input), compactName(e.name)].includes(compactName(r.dataset)) && !(e.repo && repoOf(r))));
-    const done = same.filter((r) => r.verdict).sort((a, b) => b.issue - a.issue);
+      ((sameName(r.dataset, e.input) || sameName(r.dataset, e.name)) && !(e.repo && repoOf(r))));
+    const done = same.filter((r) => r.verdict).sort(newerFirst);
     const hit = done[0] || null;
     return { ...e, hit, waiting: hit ? null : same[0] || null,
              others: done.slice(1).filter((r) => r.verdict !== hit.verdict),
@@ -3209,7 +3302,7 @@
         ? `<p class="lookup-note"><span>⚠️ 같은 데이터셋의 다른 검토는 판정이 다릅니다:</span> ${x.others.map((r) => `${issue(r)} ${verdictBadge(r.verdict)}`).join(" ")}</p>` : "")
       : (x.waiting
         ? `<p class="lookup-note"><span>🕒 요청했지만 아직 결과가 없습니다.</span> ${issue(x.waiting)}</p>`
-        : `<p class="lookup-note"><span>검토한 적이 없습니다.</span> <a href="${escapeHtml(ask)}">검토 요청 →</a></p>`) +
+        : `<p class="lookup-note"><span>${x.similar.length ? "이름이 같은 검토는 없습니다." : "검토한 적이 없습니다."}</span> <a href="${escapeHtml(ask)}">검토 요청 →</a></p>`) +
         (x.similar.length ? `<p class="lookup-note dim">이름이 비슷한 검토입니다. 같은 데이터셋인지 확인하세요.</p>${x.similar.map(suggestionHtml).join("")}` : "");
     return `<li class="lookup-row"><strong translate="no">${escapeHtml(x.input)}</strong>${body}</li>`;
   }

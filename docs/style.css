@@ -72,6 +72,7 @@ body {
 .site-header .wrap { position: relative; }
 .skip-link { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 10px 16px; border: 0; border-radius: 0 0 10px 10px; background: var(--surface); color: var(--text); font: inherit; font-weight: 600; }
 .skip-link:focus { top: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 main:focus { outline: none; }
 .site-header h1 { margin: 0; font-size: 1.8rem; }
 
@@ -619,6 +620,8 @@ input[type="text"]:focus, textarea:focus {
   border: 1px solid var(--border); border-top: 4px solid var(--text-dim);
   border-radius: 12px; background: var(--surface-2); padding: 14px 14px 16px;
 }
+a.st-card { color: inherit; text-decoration: none; }
+a.st-card:hover, a.st-card:focus-visible { box-shadow: 0 0 0 2px var(--primary); }
 .st-card.ok   { border-top-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface-2)); }
 .st-card.warn { border-top-color: var(--warn); background: color-mix(in srgb, var(--warn) 11%, var(--surface-2)); }
 .st-card.fail { border-top-color: var(--fail); background: color-mix(in srgb, var(--fail) 11%, var(--surface-2)); }
@@ -920,10 +923,12 @@ table.detail-table .src-link.expired, .lit-detail .src-link.expired { color: var
 .lit-card-head .lbadge { flex: 0 0 auto; }
 
 .lit-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-.lit-kind { font-size: 0.73rem; font-weight: 700; padding: 1px 8px; border-radius: 4px; border: 1px solid currentColor; }
+.lit-kind { white-space: nowrap; font-size: 0.73rem; font-weight: 700; padding: 1px 8px; border-radius: 4px; border: 1px solid currentColor; }
 .lit-kind.suit { color: var(--fail-text); }
 .lit-kind.related { color: var(--warn); }
 .lit-kind.dispute { color: var(--primary); }
+.lit-note p { margin: 0; }
+.lit-note ul { margin: 6px 0; padding-left: 20px; }
 .lit-kind.unverified { color: var(--text-dim); border-style: dashed; }
 
 /* 사건명: 다건 소송 병합 등 긴 경우 최대 2줄까지만 표시(넘치면 …), 나머지는 펼침에서 확인 */
@@ -1109,7 +1114,7 @@ table.detail-table .src-link.expired, .lit-detail .src-link.expired { color: var
 @media print {
   body { background: #fff; font-size: 10.5pt; }
   .site-header, .site-footer, .mode-switch, .tabs, .quick-find, .btn, .chip, .dash-subnav, .dash-filter, .dash-tools, .results-pager,
-  .results-controls, .cell-tip, #login-overlay { display: none !important; }
+  .results-controls, .cell-tip, .no-print, #login-overlay { display: none !important; }
   .card { border: 0; box-shadow: none; padding: 0; }
   .dash-table-wrap { overflow: visible; }
   tr, li, .st-card, .result-row { break-inside: avoid; }
