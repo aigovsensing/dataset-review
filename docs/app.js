@@ -1878,7 +1878,9 @@
         ? `<span class="vbadge fail">있음</span>`
         : r.litigation === "확인 불가"
           ? `<span class="dim" title="웹검색 없이 검토되어 소송 여부를 조사하지 못했습니다">확인 불가</span>`
-          : `<span class="dim">-</span>`;
+          : r.litigation === "미발견"
+            ? `<span class="dim" title="미국 소송 기록(CourtListener)에서 찾지 못했습니다. 그 외 소송은 별도 확인이 필요합니다">미발견</span>`
+            : `<span class="dim">-</span>`;
       const cm = confidenceMeta(r.review_confidence);
       const main =
         `<tr class="ds-row" data-idx="${idx}">` +

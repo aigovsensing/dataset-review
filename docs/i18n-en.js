@@ -169,6 +169,8 @@ window.I18N_EN = {
   "설명 (Description)": "Description",
   "소송": "Lawsuit",
   "소송 여부 확인 불가 <span>(웹검색 없이 검토됨)</span>": "Lawsuit status unverified <span>(reviewed without web search)</span>",
+  "미발견": "Not found",
+  "미국 소송 기록(CourtListener)에서 찾지 못했습니다. 그 외 소송은 별도 확인이 필요합니다": "Not found in U.S. court records (CourtListener). Other lawsuits need a separate check",
   "웹검색 없이 검토되어 소송 여부를 조사하지 못했습니다": "Reviewed without web search, so lawsuit involvement was not investigated",
   "소송 연루 <span>(저작권 침해 소송 대상)</span>": "Lawsuit involvement <span>(subject of a copyright infringement lawsuit)</span>",
   "소송 현황 검색 (데이터셋명·원고·피고·소송번호)": "Search lawsuits (dataset name · plaintiff · defendant · case number)",

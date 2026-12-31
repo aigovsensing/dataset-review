@@ -63,7 +63,9 @@ _MODEL_RES = (
 )
 # 웹검색 없이 생성된 검토(PLAIN). '외부 Google 검색' 보강이 붙은 경우는 제외한다.
 _UNSEARCHED_RE = re.compile(r"\*\*검토 모델 \(PLAIN(?![^)\n]*외부 Google 검색)[^)\n]*\)")
-_LIT_UNVERIFIED_RE = re.compile(r"소송 리스크[^\n]*\n[\s*\-`]*(?:소송 (?:개요|연루 여부)[*\s]*[:：][\s*`]*)?확인 불가 \(웹검색 미수행")
+_LIT_LEAD = r"소송 리스크[^\n]*\n[\s*\-`]*(?:소송 (?:개요|연루 여부)[*\s]*[:：][\s*`]*)?"
+_LIT_UNVERIFIED_RE = re.compile(_LIT_LEAD + r"확인 불가 \((?:웹검색 미수행|CourtListener)")
+_LIT_NOT_FOUND_RE = re.compile(_LIT_LEAD + r"미발견 \(CourtListener")
 _STRENGTH_VALUE_RE = re.compile(r"근거\s*강도\**\s*[:：][\s*`]*([^\n]*)")
 _DATASET_RE = re.compile(r"대상 데이터셋\*\*\s*&nbsp;\s*`([^`]+)`")
 # '1. 요약 결론' 항목 불릿: "- **라벨** — 확인 결과: … / 내부 판단: … / 판단 근거: …"
@@ -160,11 +162,13 @@ def parse_model(body: str) -> str:
 
 
 def litigation_status(body: str) -> str:
-    """소송 여부: '있음' / '확인 불가'(웹검색을 못 해 조사하지 못함) / '해당 없음'(검색했으나 없음).
+    """소송 여부: '있음' / '확인 불가'(조사하지 못함) / '미발견'(CourtListener 만 조회, 없음) / '해당 없음'(웹검색, 없음).
 
     '근거 강도' 가 적혀 있으면 소송이 보고된 것이다. 단 값이 모두 '해당 없음'·'없음' 이면
     양식만 채운 것이므로 소송으로 세지 않는다.
     """
+    if _LIT_NOT_FOUND_RE.search(body):
+        return "미발견"
     values = _STRENGTH_VALUE_RE.findall(body)
     if "근거 강도" in body and not (values and all(re.match(r"(?:해당 )?없음", v) for v in values)):
         # 검색하지 않았고 결론도 '확인 불가' 인데 강도 칸만 채워진 경우는 소송으로 보지 않는다.

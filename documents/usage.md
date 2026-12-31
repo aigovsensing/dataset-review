@@ -102,7 +102,7 @@ Gemini 의 Google 검색 그라운딩이 수행하며, 코드는 그 앞뒤(URL 
 JSON에는 실제 집계 완료 시각인 `exported_at`과 검토 결과 배열 `rows`가 저장됩니다.
 
 **컬럼**: `issue, dataset, verdict(판정), model, status, review_confidence(자동리뷰 만족도), license_check/judgment,
-collection_check/judgment, privacy_check/judgment, litigation(소송 여부: 있음/해당 없음/확인 불가), author, created_at, updated_at, url`
+collection_check/judgment, privacy_check/judgment, litigation(소송 여부: 있음/해당 없음/미발견/확인 불가), author, created_at, updated_at, url`
 
 - **자동 갱신**: [`export-reviews.yml`](../.github/workflows/export-reviews.yml) 워크플로가 **이슈 레이블 변경 시와 매일**(및 수동
   `Run workflow`) 실행되어 CSV 를 커밋합니다.

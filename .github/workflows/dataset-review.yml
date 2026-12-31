@@ -87,6 +87,8 @@ jobs:
           GOOGLE_SEARCH_API_KEY: ${{ secrets.GOOGLE_SEARCH_API_KEY }}
           GOOGLE_SEARCH_ENGINE_ID: ${{ vars.GOOGLE_SEARCH_ENGINE_ID || '' }}
           GOOGLE_SEARCH_MAX_QUERIES: ${{ vars.GOOGLE_SEARCH_MAX_QUERIES || '3' }}
+          # (선택) CourtListener 토큰. 있으면 웹검색 없는 검토에서 미국 소송 기록을 데이터셋 이름으로 조회한다.
+          COURTLISTENER_API_TOKEN: ${{ secrets.COURTLISTENER_API_TOKEN }}
           # 1차 자료 직접 조회(scripts/evidence_sources.py)가 GitHub API 를 호출할 때 쓰는 기본 토큰(읽기 전용).
           # 없으면 비인증 한도(IP당 시간당 60회)라 공유 러너에서 금방 소진된다.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
