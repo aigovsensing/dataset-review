@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-31T12:59:28.150116Z",
+  "exported_at": "2026-12-31T13:23:17.966850Z",
   "rows": [
     {
       "issue": 444,
@@ -46,6 +46,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-21T06:24:02Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-21T06:24:02Z",
       "concerns": ""
     },
     {
@@ -93,6 +94,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-21T04:42:25Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-21T04:42:25Z",
       "concerns": "원본 데이터의 라이선스가 적혀 있지 않음"
     },
     {
@@ -140,6 +142,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-21T02:42:40Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-21T02:42:40Z",
       "concerns": ""
     },
     {
@@ -187,6 +190,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-21T02:41:17Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-21T02:41:17Z",
       "concerns": ""
     },
     {
@@ -234,6 +238,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-21T02:40:40Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-21T02:40:40Z",
       "concerns": ""
     },
     {
@@ -281,6 +286,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-16T09:22:55Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-16T09:22:55Z",
       "concerns": "소송 근거 강도에 비해 소장 인용이 없음"
     },
     {
@@ -328,6 +334,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-16T09:21:25Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-16T09:21:25Z",
       "concerns": ""
     },
     {
@@ -375,6 +382,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-16T07:32:48Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-16T07:32:48Z",
       "concerns": ""
     },
     {
@@ -422,6 +430,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-16T00:08:55Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-16T00:08:55Z",
       "concerns": ""
     },
     {
@@ -469,6 +478,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-16T00:18:03Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-16T00:18:03Z",
       "concerns": ""
     },
     {
@@ -516,6 +526,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-14T04:49:51Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-14T04:49:51Z",
       "concerns": ""
     },
     {
@@ -563,6 +574,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-10T04:27:11Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-10T04:27:11Z",
       "concerns": "개인정보 포함 여부를 확인하지 못함"
     },
     {
@@ -610,6 +622,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-10T03:25:38Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-10T03:25:38Z",
       "concerns": ""
     },
     {
@@ -657,6 +670,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-08T02:05:31Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-08T02:05:31Z",
       "concerns": ""
     },
     {
@@ -704,6 +718,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-02T09:10:10Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-02T09:10:10Z",
       "concerns": ""
     },
     {
@@ -751,6 +766,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-02T09:14:21Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-02T09:14:21Z",
       "concerns": ""
     },
     {
@@ -798,6 +814,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-02T09:03:28Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-02T09:03:28Z",
       "concerns": "환자·의료 데이터인데 개인정보를 ‘미포함’으로 판단함"
     },
     {
@@ -845,6 +862,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T05:47:55Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T05:47:55Z",
       "concerns": ""
     },
     {
@@ -892,6 +910,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T22:19:28Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T22:19:28Z",
       "concerns": ""
     },
     {
@@ -939,6 +958,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T05:24:28Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T04:29:32Z",
       "concerns": ""
     },
     {
@@ -986,6 +1006,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-30T00:34:48Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-30T00:34:48Z",
       "concerns": ""
     },
     {
@@ -1033,6 +1054,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T05:24:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T04:28:49Z",
       "concerns": ""
     },
     {
@@ -1080,6 +1102,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T05:24:51Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T04:29:08Z",
       "concerns": ""
     },
     {
@@ -1127,6 +1150,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T05:24:02Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T04:26:19Z",
       "concerns": "같은 데이터셋의 다른 검토와 판정이 다름: #156(추가 검토 필요)"
     },
     {
@@ -1174,6 +1198,7 @@
       "verdict_gap": "라이선스: 사용 비권고",
       "reviewed_at": "2026-11-27T02:41:12Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T02:41:12Z",
       "concerns": ""
     },
     {
@@ -1221,6 +1246,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T02:27:05Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T02:27:05Z",
       "concerns": ""
     },
     {
@@ -1268,6 +1294,7 @@
       "verdict_gap": "개인정보: 추가 검토 필요",
       "reviewed_at": "2026-11-27T02:19:17Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T02:19:17Z",
       "concerns": ""
     },
     {
@@ -1315,6 +1342,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T02:18:36Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T02:18:36Z",
       "concerns": ""
     },
     {
@@ -1362,6 +1390,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T02:09:19Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T02:09:19Z",
       "concerns": ""
     },
     {
@@ -1409,6 +1438,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T02:08:57Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T02:08:57Z",
       "concerns": "같은 데이터셋의 다른 검토와 판정이 다름: #413(사용 가능)"
     },
     {
@@ -1456,6 +1486,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T02:08:09Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T02:08:09Z",
       "concerns": ""
     },
     {
@@ -1503,6 +1534,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T02:07:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T02:07:15Z",
       "concerns": "같은 데이터셋의 다른 검토와 판정이 다름: #415(추가 검토 필요)"
     },
     {
@@ -1550,6 +1582,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T02:09:00Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T02:09:00Z",
       "concerns": ""
     },
     {
@@ -1597,6 +1630,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T02:07:51Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T02:07:51Z",
       "concerns": ""
     },
     {
@@ -1644,6 +1678,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T01:46:56Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T01:46:56Z",
       "concerns": ""
     },
     {
@@ -1691,6 +1726,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T01:46:10Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T01:46:10Z",
       "concerns": ""
     },
     {
@@ -1738,6 +1774,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-27T01:45:48Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-27T01:45:48Z",
       "concerns": ""
     },
     {
@@ -1785,6 +1822,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-26T23:48:48Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-26T23:48:48Z",
       "concerns": ""
     },
     {
@@ -1832,6 +1870,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-26T23:38:11Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-26T23:38:11Z",
       "concerns": "같은 데이터셋의 다른 검토와 판정이 다름: #157(사용 가능)"
     },
     {
@@ -1879,6 +1918,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-26T22:27:57Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-26T22:27:57Z",
       "concerns": "원본 이용 조건 확인 필요: WebNLG(비상업 조건 포함)"
     },
     {
@@ -1926,6 +1966,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-26T22:28:01Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-26T22:28:01Z",
       "concerns": "원본 이용 조건 확인 필요: UMLS(별도 이용 계약 필요)"
     },
     {
@@ -1973,6 +2014,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-26T22:27:41Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-26T22:27:41Z",
       "concerns": ""
     },
     {
@@ -2020,6 +2062,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-26T22:27:27Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-26T22:27:27Z",
       "concerns": ""
     },
     {
@@ -2067,6 +2110,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-26T22:26:08Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-26T22:26:08Z",
       "concerns": ""
     },
     {
@@ -2114,6 +2158,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-26T22:30:18Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-26T22:30:18Z",
       "concerns": ""
     },
     {
@@ -2161,6 +2206,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-23T09:15:58Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-23T09:15:58Z",
       "concerns": ""
     },
     {
@@ -2208,6 +2254,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-23T09:11:39Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-23T09:11:39Z",
       "concerns": ""
     },
     {
@@ -2255,6 +2302,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-23T09:08:02Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-23T09:08:02Z",
       "concerns": ""
     },
     {
@@ -2302,6 +2350,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-23T08:58:12Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-23T08:58:12Z",
       "concerns": ""
     },
     {
@@ -2349,6 +2398,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-23T08:12:58Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-23T08:12:58Z",
       "concerns": ""
     },
     {
@@ -2396,6 +2446,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-23T08:05:40Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-23T08:05:40Z",
       "concerns": ""
     },
     {
@@ -2443,6 +2494,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-23T06:38:04Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-23T06:38:04Z",
       "concerns": ""
     },
     {
@@ -2490,6 +2542,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-17T04:40:34Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-17T04:40:34Z",
       "concerns": ""
     },
     {
@@ -2537,6 +2590,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-17T04:36:57Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-17T04:36:57Z",
       "concerns": ""
     },
     {
@@ -2584,6 +2638,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-16T09:08:45Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-16T09:08:45Z",
       "concerns": ""
     },
     {
@@ -2631,6 +2686,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-16T06:14:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-16T06:14:15Z",
       "concerns": ""
     },
     {
@@ -2678,6 +2734,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-10T09:34:45Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-10T09:34:45Z",
       "concerns": ""
     },
     {
@@ -2725,6 +2782,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-24T04:50:16Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-24T04:50:16Z",
       "concerns": ""
     },
     {
@@ -2772,6 +2830,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-12T07:31:32Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-12T07:31:32Z",
       "concerns": ""
     },
     {
@@ -2819,6 +2878,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-12T02:56:55Z",
       "previous_verdict": "사용 가능",
+      "verdict_since": "2026-11-12T02:56:55Z",
       "concerns": ""
     },
     {
@@ -2866,6 +2926,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-12T02:14:41Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-12T02:14:41Z",
       "concerns": ""
     },
     {
@@ -2913,6 +2974,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-12T02:13:27Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-12T02:13:27Z",
       "concerns": ""
     },
     {
@@ -2960,6 +3022,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-11T00:16:48Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-11T00:16:48Z",
       "concerns": ""
     },
     {
@@ -3007,6 +3070,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-10T06:17:04Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-10T06:17:04Z",
       "concerns": ""
     },
     {
@@ -3054,6 +3118,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-10T05:21:10Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-10T05:21:10Z",
       "concerns": ""
     },
     {
@@ -3101,6 +3166,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-10T05:21:16Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-10T05:21:16Z",
       "concerns": ""
     },
     {
@@ -3148,6 +3214,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-10T05:20:36Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-10T05:20:36Z",
       "concerns": ""
     },
     {
@@ -3195,6 +3262,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-10T05:19:52Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-10T05:19:52Z",
       "concerns": ""
     },
     {
@@ -3242,6 +3310,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-10T05:19:30Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-10T05:19:30Z",
       "concerns": ""
     },
     {
@@ -3289,6 +3358,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-10T04:55:47Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-10T04:55:47Z",
       "concerns": ""
     },
     {
@@ -3336,6 +3406,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-10T04:44:49Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-10T04:44:49Z",
       "concerns": ""
     },
     {
@@ -3383,6 +3454,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-10T04:22:37Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-10T04:22:37Z",
       "concerns": ""
     },
     {
@@ -3430,6 +3502,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-10T04:22:29Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-10T04:22:29Z",
       "concerns": ""
     },
     {
@@ -3477,6 +3550,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-05T02:16:41Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-05T02:16:41Z",
       "concerns": ""
     },
     {
@@ -3524,6 +3598,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-05T02:02:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-05T02:02:15Z",
       "concerns": ""
     },
     {
@@ -3571,6 +3646,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-05T01:04:43Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-05T01:04:43Z",
       "concerns": ""
     },
     {
@@ -3618,6 +3694,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-04T09:12:03Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-04T09:12:03Z",
       "concerns": "사람의 음성이 있는데 개인정보를 ‘미포함’으로 판단함"
     },
     {
@@ -3665,6 +3742,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-04T06:38:12Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-04T06:38:12Z",
       "concerns": "원본 이용 조건 확인 필요: Wikipedia(동일 조건 공유)"
     },
     {
@@ -3712,6 +3790,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-04T06:37:12Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-04T06:37:12Z",
       "concerns": ""
     },
     {
@@ -3759,6 +3838,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-04T06:35:26Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-04T06:35:26Z",
       "concerns": ""
     },
     {
@@ -3806,6 +3886,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-04T05:37:05Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-04T05:37:05Z",
       "concerns": ""
     },
     {
@@ -3853,6 +3934,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-03T12:06:21Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-03T08:15:24Z",
       "concerns": ""
     },
     {
@@ -3900,6 +3982,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-03T08:14:16Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-03T08:14:16Z",
       "concerns": ""
     },
     {
@@ -3947,6 +4030,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-03T07:56:14Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-03T07:56:14Z",
       "concerns": ""
     },
     {
@@ -3994,6 +4078,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-03T07:55:07Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-03T07:55:07Z",
       "concerns": ""
     },
     {
@@ -4041,6 +4126,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-03T05:01:59Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-03T05:01:59Z",
       "concerns": ""
     },
     {
@@ -4088,6 +4174,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-02T04:49:55Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-02T04:49:55Z",
       "concerns": ""
     },
     {
@@ -4135,6 +4222,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-02T04:49:54Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-02T04:49:54Z",
       "concerns": ""
     },
     {
@@ -4182,6 +4270,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-02T04:33:10Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-02T04:33:10Z",
       "concerns": ""
     },
     {
@@ -4229,6 +4318,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-02T04:31:56Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-02T04:31:56Z",
       "concerns": ""
     },
     {
@@ -4276,6 +4366,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-02T04:31:01Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-02T04:31:01Z",
       "concerns": ""
     },
     {
@@ -4323,6 +4414,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-02T02:55:46Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-02T02:55:46Z",
       "concerns": ""
     },
     {
@@ -4370,6 +4462,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-10T10:40:16Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-10T10:40:16Z",
       "concerns": ""
     },
     {
@@ -4417,6 +4510,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-11-02T01:14:36Z",
       "previous_verdict": "",
+      "verdict_since": "2026-11-02T01:14:36Z",
       "concerns": ""
     },
     {
@@ -4464,6 +4558,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-12-10T10:40:39Z",
       "previous_verdict": "",
+      "verdict_since": "2026-12-10T10:40:39Z",
       "concerns": ""
     },
     {
@@ -4511,6 +4606,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-30T06:45:06Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-30T06:45:06Z",
       "concerns": ""
     },
     {
@@ -4558,6 +4654,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-30T05:59:04Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-30T05:59:04Z",
       "concerns": ""
     },
     {
@@ -4605,6 +4702,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-29T09:35:33Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-29T09:35:33Z",
       "concerns": ""
     },
     {
@@ -4652,6 +4750,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-29T09:34:37Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-29T09:34:37Z",
       "concerns": ""
     },
     {
@@ -4699,6 +4798,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-28T22:27:37Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-28T22:27:37Z",
       "concerns": ""
     },
     {
@@ -4746,6 +4846,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-27T02:36:56Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-27T02:36:56Z",
       "concerns": ""
     },
     {
@@ -4793,6 +4894,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-27T02:22:23Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-27T02:22:23Z",
       "concerns": ""
     },
     {
@@ -4840,6 +4942,7 @@
       "verdict_gap": "개인정보: 추가 검토 필요",
       "reviewed_at": "2026-10-27T02:20:25Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-27T02:20:25Z",
       "concerns": "개인정보 포함 여부를 확인하지 못함"
     },
     {
@@ -4887,6 +4990,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-27T02:19:26Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-27T02:19:26Z",
       "concerns": "원본 이용 조건 확인 필요: Wikipedia(동일 조건 공유)"
     },
     {
@@ -4934,6 +5038,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-26T06:17:03Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-26T06:17:03Z",
       "concerns": ""
     },
     {
@@ -4981,6 +5086,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-26T02:22:44Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-26T02:22:44Z",
       "concerns": ""
     },
     {
@@ -5028,6 +5134,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-22T00:58:28Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-22T00:58:28Z",
       "concerns": ""
     },
     {
@@ -5075,6 +5182,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-21T06:49:43Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-21T06:49:43Z",
       "concerns": ""
     },
     {
@@ -5122,6 +5230,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-21T06:26:18Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-21T06:26:18Z",
       "concerns": ""
     },
     {
@@ -5169,6 +5278,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-21T00:01:45Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-21T00:01:45Z",
       "concerns": ""
     },
     {
@@ -5216,6 +5326,7 @@
       "verdict_gap": "개인정보: 추가 검토 필요",
       "reviewed_at": "2026-10-20T23:18:01Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T23:18:01Z",
       "concerns": "개인정보 포함 여부를 확인하지 못함"
     },
     {
@@ -5263,6 +5374,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T09:36:38Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T09:36:38Z",
       "concerns": ""
     },
     {
@@ -5310,6 +5422,7 @@
       "verdict_gap": "수집·생성: 사용 비권고",
       "reviewed_at": "2026-10-20T09:28:14Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T09:28:14Z",
       "concerns": ""
     },
     {
@@ -5357,6 +5470,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T09:16:23Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T09:16:23Z",
       "concerns": ""
     },
     {
@@ -5404,6 +5518,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T08:56:54Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T08:56:54Z",
       "concerns": ""
     },
     {
@@ -5451,6 +5566,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T08:36:07Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T08:36:07Z",
       "concerns": ""
     },
     {
@@ -5498,6 +5614,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T08:21:00Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T08:21:00Z",
       "concerns": ""
     },
     {
@@ -5545,6 +5662,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T08:07:34Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T08:07:34Z",
       "concerns": ""
     },
     {
@@ -5592,6 +5710,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T07:54:44Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T07:54:44Z",
       "concerns": ""
     },
     {
@@ -5639,6 +5758,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T06:04:25Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T06:04:25Z",
       "concerns": ""
     },
     {
@@ -5686,6 +5806,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T06:01:09Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T06:01:09Z",
       "concerns": ""
     },
     {
@@ -5733,6 +5854,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T05:48:56Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T05:48:56Z",
       "concerns": ""
     },
     {
@@ -5780,6 +5902,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T05:33:45Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T05:33:45Z",
       "concerns": ""
     },
     {
@@ -5827,6 +5950,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T05:19:17Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T05:19:17Z",
       "concerns": ""
     },
     {
@@ -5874,6 +5998,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-20T05:15:07Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-20T05:15:07Z",
       "concerns": "원본 데이터의 라이선스가 적혀 있지 않음"
     },
     {
@@ -5921,6 +6046,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-19T09:09:42Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-19T09:09:42Z",
       "concerns": ""
     },
     {
@@ -5968,6 +6094,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-19T02:13:35Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-19T02:13:35Z",
       "concerns": ""
     },
     {
@@ -6015,6 +6142,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-19T01:39:18Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-19T01:39:18Z",
       "concerns": ""
     },
     {
@@ -6062,6 +6190,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-16T03:44:27Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-16T03:44:27Z",
       "concerns": ""
     },
     {
@@ -6109,6 +6238,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-15T10:45:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-15T10:45:15Z",
       "concerns": ""
     },
     {
@@ -6156,6 +6286,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-15T10:39:49Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-15T10:39:49Z",
       "concerns": ""
     },
     {
@@ -6203,6 +6334,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-15T10:28:08Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-15T10:28:08Z",
       "concerns": ""
     },
     {
@@ -6250,6 +6382,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-15T10:20:32Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-15T10:20:32Z",
       "concerns": ""
     },
     {
@@ -6297,6 +6430,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-15T10:06:30Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-15T10:06:30Z",
       "concerns": ""
     },
     {
@@ -6344,6 +6478,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-15T09:59:09Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-15T09:59:09Z",
       "concerns": ""
     },
     {
@@ -6391,6 +6526,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-15T09:51:05Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-15T09:51:05Z",
       "concerns": ""
     },
     {
@@ -6438,6 +6574,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-15T09:36:14Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-15T09:36:14Z",
       "concerns": ""
     },
     {
@@ -6485,6 +6622,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-14T11:27:01Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-14T11:27:01Z",
       "concerns": ""
     },
     {
@@ -6532,6 +6670,7 @@
       "verdict_gap": "개인정보: 추가 검토 필요",
       "reviewed_at": "2026-10-14T11:16:34Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-14T11:16:34Z",
       "concerns": "원본 데이터의 라이선스가 적혀 있지 않음 | 개인정보 포함 여부를 확인하지 못함"
     },
     {
@@ -6579,6 +6718,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-14T11:08:18Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-14T11:08:18Z",
       "concerns": ""
     },
     {
@@ -6626,6 +6766,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-14T09:32:14Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-14T09:32:14Z",
       "concerns": ""
     },
     {
@@ -6673,6 +6814,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-14T09:28:05Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-14T09:28:05Z",
       "concerns": ""
     },
     {
@@ -6720,6 +6862,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-14T05:25:06Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-14T05:25:06Z",
       "concerns": ""
     },
     {
@@ -6767,6 +6910,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-13T09:44:36Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-13T09:44:36Z",
       "concerns": ""
     },
     {
@@ -6814,6 +6958,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-13T09:41:21Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-13T09:41:21Z",
       "concerns": ""
     },
     {
@@ -6861,6 +7006,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-13T09:40:54Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-13T09:40:54Z",
       "concerns": ""
     },
     {
@@ -6908,6 +7054,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-13T09:40:27Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-13T09:40:27Z",
       "concerns": ""
     },
     {
@@ -6955,6 +7102,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-13T09:39:54Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-13T09:39:54Z",
       "concerns": ""
     },
     {
@@ -7002,6 +7150,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-13T09:38:20Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-13T09:38:20Z",
       "concerns": ""
     },
     {
@@ -7049,6 +7198,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-13T08:21:51Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-13T08:21:51Z",
       "concerns": ""
     },
     {
@@ -7096,6 +7246,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-13T06:25:41Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-13T06:25:41Z",
       "concerns": ""
     },
     {
@@ -7143,6 +7294,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-13T04:53:45Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-13T04:53:45Z",
       "concerns": ""
     },
     {
@@ -7190,6 +7342,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-12T04:38:03Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-12T04:38:03Z",
       "concerns": ""
     },
     {
@@ -7237,6 +7390,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-07T05:33:39Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-07T05:33:39Z",
       "concerns": ""
     },
     {
@@ -7284,6 +7438,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-07T05:07:03Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-07T05:07:03Z",
       "concerns": ""
     },
     {
@@ -7331,6 +7486,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-07T04:12:18Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-07T04:12:18Z",
       "concerns": ""
     },
     {
@@ -7378,6 +7534,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-07T00:42:48Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-07T00:42:48Z",
       "concerns": ""
     },
     {
@@ -7425,6 +7582,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-07T00:30:02Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-07T00:30:02Z",
       "concerns": ""
     },
     {
@@ -7472,6 +7630,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-07T00:17:17Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-07T00:17:17Z",
       "concerns": ""
     },
     {
@@ -7519,6 +7678,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-02T00:09:16Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-02T00:09:16Z",
       "concerns": ""
     },
     {
@@ -7566,6 +7726,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-02T00:08:42Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-02T00:08:42Z",
       "concerns": ""
     },
     {
@@ -7613,6 +7774,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-02T00:08:13Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-02T00:08:13Z",
       "concerns": ""
     },
     {
@@ -7660,6 +7822,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-02T00:07:27Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-02T00:07:27Z",
       "concerns": ""
     },
     {
@@ -7707,6 +7870,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-10-02T00:07:31Z",
       "previous_verdict": "",
+      "verdict_since": "2026-10-02T00:07:31Z",
       "concerns": ""
     },
     {
@@ -7754,6 +7918,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-30T07:59:55Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-30T07:59:55Z",
       "concerns": ""
     },
     {
@@ -7801,6 +7966,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-30T05:14:11Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-30T05:14:11Z",
       "concerns": ""
     },
     {
@@ -7848,6 +8014,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-30T05:08:27Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-30T05:08:27Z",
       "concerns": ""
     },
     {
@@ -7895,6 +8062,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-30T01:29:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-30T01:29:15Z",
       "concerns": ""
     },
     {
@@ -7942,6 +8110,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-30T01:14:19Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-30T01:14:19Z",
       "concerns": ""
     },
     {
@@ -7989,6 +8158,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-30T01:13:21Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-30T01:13:21Z",
       "concerns": ""
     },
     {
@@ -8036,6 +8206,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-30T01:12:04Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-30T01:12:04Z",
       "concerns": ""
     },
     {
@@ -8083,6 +8254,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-30T00:11:38Z",
       "previous_verdict": "추가 검토 필요",
+      "verdict_since": "2026-09-30T00:11:38Z",
       "concerns": ""
     },
     {
@@ -8130,6 +8302,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-30T00:06:32Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-30T00:06:32Z",
       "concerns": ""
     },
     {
@@ -8177,6 +8350,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-29T23:58:27Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-29T23:58:27Z",
       "concerns": ""
     },
     {
@@ -8224,6 +8398,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-29T06:32:03Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-29T06:32:03Z",
       "concerns": ""
     },
     {
@@ -8271,6 +8446,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-28T06:12:52Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-28T06:12:52Z",
       "concerns": ""
     },
     {
@@ -8318,6 +8494,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-28T05:52:26Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-28T05:52:26Z",
       "concerns": ""
     },
     {
@@ -8365,6 +8542,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-28T00:40:47Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-28T00:40:47Z",
       "concerns": ""
     },
     {
@@ -8412,6 +8590,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-20T23:49:50Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-20T23:49:50Z",
       "concerns": ""
     },
     {
@@ -8459,6 +8638,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-18T07:23:29Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-18T07:23:29Z",
       "concerns": ""
     },
     {
@@ -8506,6 +8686,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-18T04:56:43Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-18T04:56:43Z",
       "concerns": ""
     },
     {
@@ -8553,6 +8734,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-18T04:56:16Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-18T04:56:16Z",
       "concerns": ""
     },
     {
@@ -8600,6 +8782,7 @@
       "verdict_gap": "수집·생성: 추가 검토 필요",
       "reviewed_at": "2026-09-18T04:35:39Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-18T04:35:39Z",
       "concerns": ""
     },
     {
@@ -8647,6 +8830,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-18T04:34:51Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-18T04:34:51Z",
       "concerns": ""
     },
     {
@@ -8694,6 +8878,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-18T03:44:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-18T03:44:15Z",
       "concerns": ""
     },
     {
@@ -8741,6 +8926,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-18T03:36:45Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-18T03:36:45Z",
       "concerns": ""
     },
     {
@@ -8788,6 +8974,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-18T03:36:14Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-18T03:36:14Z",
       "concerns": ""
     },
     {
@@ -8835,6 +9022,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-18T03:35:06Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-18T03:35:06Z",
       "concerns": ""
     },
     {
@@ -8882,6 +9070,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-18T03:34:06Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-18T03:34:06Z",
       "concerns": ""
     },
     {
@@ -8929,6 +9118,7 @@
       "verdict_gap": "수집·생성: 사용 비권고",
       "reviewed_at": "2026-09-18T03:27:53Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-18T03:27:53Z",
       "concerns": ""
     },
     {
@@ -8976,6 +9166,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-18T03:26:08Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-18T03:26:08Z",
       "concerns": ""
     },
     {
@@ -9023,6 +9214,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-18T02:24:00Z",
       "previous_verdict": "추가 검토 필요",
+      "verdict_since": "2026-09-18T02:24:00Z",
       "concerns": ""
     },
     {
@@ -9070,6 +9262,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-17T07:18:37Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-17T07:18:37Z",
       "concerns": ""
     },
     {
@@ -9117,6 +9310,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-17T09:11:55Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-17T09:11:55Z",
       "concerns": "원본 데이터의 라이선스가 적혀 있지 않음"
     },
     {
@@ -9164,6 +9358,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-17T05:12:54Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-17T05:12:54Z",
       "concerns": ""
     },
     {
@@ -9211,6 +9406,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-17T05:12:24Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-17T05:12:24Z",
       "concerns": ""
     },
     {
@@ -9258,6 +9454,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-17T05:11:43Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-17T05:11:43Z",
       "concerns": ""
     },
     {
@@ -9305,6 +9502,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-17T05:11:00Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-17T05:11:00Z",
       "concerns": ""
     },
     {
@@ -9352,6 +9550,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-17T05:10:10Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-17T05:10:10Z",
       "concerns": "원본 이용 조건 확인 필요: Clotho(비상업 목적만 허용)"
     },
     {
@@ -9399,6 +9598,7 @@
       "verdict_gap": "수집·생성: 추가 검토 필요",
       "reviewed_at": "2026-09-17T05:09:22Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-17T05:09:22Z",
       "concerns": ""
     },
     {
@@ -9446,6 +9646,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-17T05:07:40Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-17T05:07:40Z",
       "concerns": ""
     },
     {
@@ -9493,6 +9694,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-17T05:07:11Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-17T05:07:11Z",
       "concerns": ""
     },
     {
@@ -9540,6 +9742,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-17T04:36:26Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-17T04:36:26Z",
       "concerns": ""
     },
     {
@@ -9587,6 +9790,7 @@
       "verdict_gap": "수집·생성: 추가 검토 필요",
       "reviewed_at": "2026-09-17T04:26:41Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-17T04:26:41Z",
       "concerns": ""
     },
     {
@@ -9634,6 +9838,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-16T11:15:19Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-16T11:15:19Z",
       "concerns": ""
     },
     {
@@ -9681,6 +9886,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-16T11:06:08Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-16T11:06:08Z",
       "concerns": ""
     },
     {
@@ -9728,6 +9934,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-16T10:59:11Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-16T10:59:11Z",
       "concerns": ""
     },
     {
@@ -9775,6 +9982,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-16T10:50:19Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-16T10:50:19Z",
       "concerns": ""
     },
     {
@@ -9822,6 +10030,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-16T10:39:14Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-16T10:39:14Z",
       "concerns": ""
     },
     {
@@ -9869,6 +10078,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-16T10:07:54Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-16T10:07:54Z",
       "concerns": ""
     },
     {
@@ -9916,6 +10126,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-16T09:57:07Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-16T09:57:07Z",
       "concerns": "환자·의료 데이터인데 개인정보를 ‘미포함’으로 판단함"
     },
     {
@@ -9963,6 +10174,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-16T06:19:23Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-16T06:19:23Z",
       "concerns": ""
     },
     {
@@ -10010,6 +10222,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-15T11:35:59Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-15T11:35:59Z",
       "concerns": ""
     },
     {
@@ -10057,6 +10270,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-15T11:27:14Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-15T11:27:14Z",
       "concerns": ""
     },
     {
@@ -10104,6 +10318,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-15T11:18:59Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-15T11:18:59Z",
       "concerns": ""
     },
     {
@@ -10151,6 +10366,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-15T11:11:13Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-15T11:11:13Z",
       "concerns": ""
     },
     {
@@ -10198,6 +10414,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-15T11:02:21Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-15T11:02:21Z",
       "concerns": ""
     },
     {
@@ -10245,6 +10462,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-15T10:22:36Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-15T10:22:36Z",
       "concerns": ""
     },
     {
@@ -10292,6 +10510,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-15T10:15:21Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-15T10:15:21Z",
       "concerns": ""
     },
     {
@@ -10339,6 +10558,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-15T09:43:58Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-15T09:43:58Z",
       "concerns": ""
     },
     {
@@ -10386,6 +10606,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-15T09:22:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-15T09:22:15Z",
       "concerns": ""
     },
     {
@@ -10433,6 +10654,7 @@
       "verdict_gap": "",
       "reviewed_at": "",
       "previous_verdict": "",
+      "verdict_since": "",
       "concerns": ""
     },
     {
@@ -10480,6 +10702,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-15T05:21:12Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-15T05:21:12Z",
       "concerns": ""
     },
     {
@@ -10527,6 +10750,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-15T01:32:51Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-15T01:32:51Z",
       "concerns": "소송 근거 강도에 비해 소장 인용이 없음"
     },
     {
@@ -10574,6 +10798,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T10:05:59Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T10:05:59Z",
       "concerns": ""
     },
     {
@@ -10621,6 +10846,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T09:52:56Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T09:52:56Z",
       "concerns": ""
     },
     {
@@ -10668,6 +10894,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T09:40:05Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T09:40:05Z",
       "concerns": ""
     },
     {
@@ -10715,6 +10942,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T08:12:13Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T08:12:13Z",
       "concerns": ""
     },
     {
@@ -10762,6 +10990,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T07:59:52Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T07:59:52Z",
       "concerns": ""
     },
     {
@@ -10809,6 +11038,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T07:57:41Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T07:57:41Z",
       "concerns": ""
     },
     {
@@ -10856,6 +11086,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T07:49:28Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T07:49:28Z",
       "concerns": ""
     },
     {
@@ -10903,6 +11134,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T07:29:04Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T07:29:04Z",
       "concerns": ""
     },
     {
@@ -10950,6 +11182,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T07:00:23Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T07:00:23Z",
       "concerns": ""
     },
     {
@@ -10997,6 +11230,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T06:33:09Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T06:33:09Z",
       "concerns": ""
     },
     {
@@ -11044,6 +11278,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T06:21:27Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T06:21:27Z",
       "concerns": ""
     },
     {
@@ -11091,6 +11326,7 @@
       "verdict_gap": "개인정보: 추가 검토 필요",
       "reviewed_at": "2026-09-14T06:06:51Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T06:06:51Z",
       "concerns": "개인정보 포함 여부를 확인하지 못함"
     },
     {
@@ -11138,6 +11374,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T05:57:25Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T05:57:25Z",
       "concerns": ""
     },
     {
@@ -11185,6 +11422,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T05:50:25Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T05:50:25Z",
       "concerns": ""
     },
     {
@@ -11232,6 +11470,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T05:39:07Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T05:39:07Z",
       "concerns": ""
     },
     {
@@ -11279,6 +11518,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-14T05:25:25Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-14T05:25:25Z",
       "concerns": ""
     },
     {
@@ -11326,6 +11566,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-13T23:39:27Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-13T23:39:27Z",
       "concerns": ""
     },
     {
@@ -11373,6 +11614,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T07:59:26Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T07:59:26Z",
       "concerns": ""
     },
     {
@@ -11420,6 +11662,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T07:27:56Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T07:27:56Z",
       "concerns": ""
     },
     {
@@ -11467,6 +11710,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T07:14:22Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T07:14:22Z",
       "concerns": ""
     },
     {
@@ -11514,6 +11758,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T07:01:02Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T07:01:02Z",
       "concerns": ""
     },
     {
@@ -11561,6 +11806,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T06:08:54Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T06:08:54Z",
       "concerns": ""
     },
     {
@@ -11608,6 +11854,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T06:00:08Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T06:00:08Z",
       "concerns": ""
     },
     {
@@ -11655,6 +11902,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T05:57:18Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T05:57:18Z",
       "concerns": ""
     },
     {
@@ -11702,6 +11950,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T05:14:20Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T05:14:20Z",
       "concerns": ""
     },
     {
@@ -11749,6 +11998,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T04:24:50Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T04:24:50Z",
       "concerns": "사람의 음성이 있는데 개인정보를 ‘미포함’으로 판단함"
     },
     {
@@ -11796,6 +12046,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T02:46:57Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T02:46:57Z",
       "concerns": ""
     },
     {
@@ -11843,6 +12094,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T02:46:57Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T02:46:57Z",
       "concerns": ""
     },
     {
@@ -11890,6 +12142,7 @@
       "verdict_gap": "라이선스: 사용 비권고",
       "reviewed_at": "2026-09-11T02:25:56Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T02:25:56Z",
       "concerns": ""
     },
     {
@@ -11937,6 +12190,7 @@
       "verdict_gap": "수집·생성: 사용 비권고",
       "reviewed_at": "2026-09-11T02:25:53Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T02:25:53Z",
       "concerns": ""
     },
     {
@@ -11984,6 +12238,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T02:24:46Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T02:24:46Z",
       "concerns": ""
     },
     {
@@ -12031,6 +12286,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T02:15:07Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T02:15:07Z",
       "concerns": ""
     },
     {
@@ -12078,6 +12334,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T02:13:36Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T02:13:36Z",
       "concerns": ""
     },
     {
@@ -12125,6 +12382,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-11T01:54:16Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-11T01:54:16Z",
       "concerns": ""
     },
     {
@@ -12172,6 +12430,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T23:33:29Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T23:33:29Z",
       "concerns": ""
     },
     {
@@ -12219,6 +12478,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T23:32:51Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T23:32:51Z",
       "concerns": ""
     },
     {
@@ -12266,6 +12526,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T09:10:01Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T09:10:01Z",
       "concerns": ""
     },
     {
@@ -12313,6 +12574,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T09:04:08Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T09:04:08Z",
       "concerns": ""
     },
     {
@@ -12360,6 +12622,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T09:03:14Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T09:03:14Z",
       "concerns": ""
     },
     {
@@ -12407,6 +12670,7 @@
       "verdict_gap": "수집·생성: 사용 비권고",
       "reviewed_at": "2026-09-10T09:01:23Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T09:01:23Z",
       "concerns": ""
     },
     {
@@ -12454,6 +12718,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T08:42:59Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T08:42:59Z",
       "concerns": ""
     },
     {
@@ -12501,6 +12766,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T08:36:59Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T08:36:59Z",
       "concerns": ""
     },
     {
@@ -12548,6 +12814,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T07:51:54Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T07:51:54Z",
       "concerns": ""
     },
     {
@@ -12595,6 +12862,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T07:34:07Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T07:34:07Z",
       "concerns": ""
     },
     {
@@ -12642,6 +12910,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T07:33:23Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T07:33:23Z",
       "concerns": ""
     },
     {
@@ -12689,6 +12958,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T05:08:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T05:08:15Z",
       "concerns": ""
     },
     {
@@ -12736,6 +13006,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T04:23:42Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T04:23:42Z",
       "concerns": "원본 이용 조건 확인 필요: ETT(변경 금지)"
     },
     {
@@ -12783,6 +13054,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T04:23:10Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T04:23:10Z",
       "concerns": "원본 데이터의 라이선스가 적혀 있지 않음"
     },
     {
@@ -12830,6 +13102,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T04:17:26Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T04:17:26Z",
       "concerns": "원본 이용 조건 확인 필요: ETT(변경 금지)"
     },
     {
@@ -12877,6 +13150,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T04:08:52Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T04:08:52Z",
       "concerns": ""
     },
     {
@@ -12924,6 +13198,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T01:30:49Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T01:30:49Z",
       "concerns": ""
     },
     {
@@ -12971,6 +13246,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-10T00:55:49Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-10T00:55:49Z",
       "concerns": ""
     },
     {
@@ -13018,6 +13294,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-09T09:57:05Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-09T09:57:05Z",
       "concerns": ""
     },
     {
@@ -13065,6 +13342,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-09T09:56:20Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-09T09:56:20Z",
       "concerns": ""
     },
     {
@@ -13112,6 +13390,7 @@
       "verdict_gap": "라이선스: 사용 비권고",
       "reviewed_at": "2026-09-09T09:51:32Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-09T09:51:32Z",
       "concerns": ""
     },
     {
@@ -13159,6 +13438,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-09T09:50:56Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-09T09:50:56Z",
       "concerns": ""
     },
     {
@@ -13206,6 +13486,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-09T07:04:12Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-09T07:04:12Z",
       "concerns": ""
     },
     {
@@ -13253,6 +13534,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-09T06:29:02Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-09T06:29:02Z",
       "concerns": ""
     },
     {
@@ -13300,6 +13582,7 @@
       "verdict_gap": "개인정보: 추가 검토 필요",
       "reviewed_at": "2026-09-08T10:48:18Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-08T10:48:18Z",
       "concerns": ""
     },
     {
@@ -13347,6 +13630,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-08T10:47:28Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-08T10:47:28Z",
       "concerns": ""
     },
     {
@@ -13394,6 +13678,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-08T10:19:00Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-08T10:19:00Z",
       "concerns": ""
     },
     {
@@ -13441,6 +13726,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-08T06:51:10Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-08T06:51:10Z",
       "concerns": ""
     },
     {
@@ -13488,6 +13774,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-08T06:47:16Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-08T06:47:16Z",
       "concerns": ""
     },
     {
@@ -13535,6 +13822,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-08T06:42:23Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-08T06:42:23Z",
       "concerns": "같은 데이터셋의 다른 검토와 판정이 다름: #406(추가 검토 필요)"
     },
     {
@@ -13582,6 +13870,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-08T06:40:41Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-08T06:40:41Z",
       "concerns": "같은 데이터셋의 다른 검토와 판정이 다름: #421(사용 가능)"
     },
     {
@@ -13629,6 +13918,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-08T06:31:35Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-08T06:31:35Z",
       "concerns": ""
     },
     {
@@ -13676,6 +13966,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-08T00:30:20Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-08T00:30:20Z",
       "concerns": ""
     },
     {
@@ -13723,6 +14014,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T23:58:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T23:58:15Z",
       "concerns": ""
     },
     {
@@ -13770,6 +14062,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T10:51:45Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T10:51:45Z",
       "concerns": "소송 근거 강도에 비해 소장 인용이 없음"
     },
     {
@@ -13817,6 +14110,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T10:07:12Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T10:07:12Z",
       "concerns": ""
     },
     {
@@ -13864,6 +14158,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T08:27:00Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T08:27:00Z",
       "concerns": ""
     },
     {
@@ -13911,6 +14206,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T07:56:16Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T07:56:16Z",
       "concerns": ""
     },
     {
@@ -13958,6 +14254,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T07:37:42Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T07:37:42Z",
       "concerns": ""
     },
     {
@@ -14005,6 +14302,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T07:31:08Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T07:31:08Z",
       "concerns": ""
     },
     {
@@ -14052,6 +14350,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T07:23:42Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T07:23:42Z",
       "concerns": ""
     },
     {
@@ -14099,6 +14398,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T07:06:38Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T07:06:38Z",
       "concerns": ""
     },
     {
@@ -14146,6 +14446,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T06:54:41Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T06:54:41Z",
       "concerns": ""
     },
     {
@@ -14193,6 +14494,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T06:49:03Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T06:49:03Z",
       "concerns": ""
     },
     {
@@ -14240,6 +14542,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T06:43:30Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T06:43:30Z",
       "concerns": ""
     },
     {
@@ -14287,6 +14590,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T06:32:23Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T06:32:23Z",
       "concerns": ""
     },
     {
@@ -14334,6 +14638,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T05:28:19Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T05:28:19Z",
       "concerns": ""
     },
     {
@@ -14381,6 +14686,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-07T05:26:13Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-07T05:26:13Z",
       "concerns": ""
     },
     {
@@ -14428,6 +14734,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-04T07:27:06Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-04T07:27:06Z",
       "concerns": ""
     },
     {
@@ -14475,6 +14782,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-04T07:26:08Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-04T07:26:08Z",
       "concerns": ""
     },
     {
@@ -14522,6 +14830,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-04T07:14:35Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-04T07:14:35Z",
       "concerns": ""
     },
     {
@@ -14569,6 +14878,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-04T06:44:21Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-04T06:44:21Z",
       "concerns": ""
     },
     {
@@ -14616,6 +14926,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-04T21:54:31Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-04T21:54:31Z",
       "concerns": ""
     },
     {
@@ -14663,6 +14974,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-03T08:21:01Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-03T08:21:01Z",
       "concerns": ""
     },
     {
@@ -14710,6 +15022,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-02T09:20:09Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-02T09:20:09Z",
       "concerns": ""
     },
     {
@@ -14757,6 +15070,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-02T09:20:24Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-02T09:20:24Z",
       "concerns": ""
     },
     {
@@ -14804,6 +15118,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-02T06:04:14Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-02T06:04:14Z",
       "concerns": ""
     },
     {
@@ -14851,6 +15166,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-02T02:39:45Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-02T02:39:45Z",
       "concerns": ""
     },
     {
@@ -14898,6 +15214,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-02T02:14:51Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-02T02:14:51Z",
       "concerns": ""
     },
     {
@@ -14945,6 +15262,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-01T09:06:54Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-01T09:06:54Z",
       "concerns": ""
     },
     {
@@ -14992,6 +15310,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-01T09:05:39Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-01T09:05:39Z",
       "concerns": ""
     },
     {
@@ -15039,6 +15358,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-01T09:05:28Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-01T09:05:28Z",
       "concerns": ""
     },
     {
@@ -15086,6 +15406,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-09-01T09:03:32Z",
       "previous_verdict": "",
+      "verdict_since": "2026-09-01T09:03:32Z",
       "concerns": ""
     },
     {
@@ -15133,6 +15454,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-31T00:44:07Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-31T00:44:07Z",
       "concerns": ""
     },
     {
@@ -15180,6 +15502,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T11:28:21Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-28T11:28:21Z",
       "concerns": ""
     },
     {
@@ -15227,6 +15550,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T11:22:26Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-28T11:22:26Z",
       "concerns": ""
     },
     {
@@ -15274,6 +15598,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T11:19:42Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-28T11:19:42Z",
       "concerns": ""
     },
     {
@@ -15321,6 +15646,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T11:08:57Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-28T11:08:57Z",
       "concerns": ""
     },
     {
@@ -15368,6 +15694,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T10:51:40Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-28T10:51:40Z",
       "concerns": ""
     },
     {
@@ -15415,6 +15742,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T10:34:49Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-28T10:34:49Z",
       "concerns": ""
     },
     {
@@ -15462,6 +15790,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T10:04:52Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-28T10:04:52Z",
       "concerns": ""
     },
     {
@@ -15509,6 +15838,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T09:56:34Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-28T09:56:34Z",
       "concerns": ""
     },
     {
@@ -15556,6 +15886,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T09:47:00Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-28T09:47:00Z",
       "concerns": ""
     },
     {
@@ -15603,6 +15934,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T08:38:32Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-28T08:38:32Z",
       "concerns": ""
     },
     {
@@ -15650,6 +15982,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T07:37:07Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-28T07:37:07Z",
       "concerns": ""
     },
     {
@@ -15697,6 +16030,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T01:36:13Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-28T01:36:13Z",
       "concerns": ""
     },
     {
@@ -15744,6 +16078,7 @@
       "verdict_gap": "라이선스: 사용 비권고",
       "reviewed_at": "2026-08-27T05:56:17Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-27T05:56:17Z",
       "concerns": ""
     },
     {
@@ -15791,6 +16126,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-27T05:14:57Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-27T05:14:57Z",
       "concerns": ""
     },
     {
@@ -15838,6 +16174,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-26T07:25:41Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-26T07:25:41Z",
       "concerns": ""
     },
     {
@@ -15885,6 +16222,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-26T07:16:19Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-26T07:16:19Z",
       "concerns": ""
     },
     {
@@ -15932,6 +16270,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-25T23:41:31Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-25T23:41:31Z",
       "concerns": ""
     },
     {
@@ -15979,6 +16318,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-25T09:49:59Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-25T09:49:59Z",
       "concerns": ""
     },
     {
@@ -16026,6 +16366,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-25T09:34:42Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-25T09:34:42Z",
       "concerns": ""
     },
     {
@@ -16073,6 +16414,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-25T09:09:34Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-25T09:09:34Z",
       "concerns": ""
     },
     {
@@ -16120,6 +16462,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-25T05:27:57Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-25T05:27:57Z",
       "concerns": ""
     },
     {
@@ -16167,6 +16510,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-24T08:50:39Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-24T08:50:39Z",
       "concerns": ""
     },
     {
@@ -16214,6 +16558,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-24T06:01:43Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-24T06:01:43Z",
       "concerns": ""
     },
     {
@@ -16261,6 +16606,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-24T05:36:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-24T05:36:15Z",
       "concerns": ""
     },
     {
@@ -16308,6 +16654,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-24T05:21:14Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-24T05:21:14Z",
       "concerns": ""
     },
     {
@@ -16355,6 +16702,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-18T06:50:03Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-18T06:50:03Z",
       "concerns": ""
     },
     {
@@ -16402,6 +16750,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-18T06:10:10Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-18T06:10:10Z",
       "concerns": ""
     },
     {
@@ -16449,6 +16798,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-18T00:21:14Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-18T00:21:14Z",
       "concerns": ""
     },
     {
@@ -16496,6 +16846,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-19T05:31:58Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-19T05:31:58Z",
       "concerns": ""
     },
     {
@@ -16543,6 +16894,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-19T06:19:32Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-19T06:19:32Z",
       "concerns": ""
     },
     {
@@ -16590,6 +16942,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-19T05:14:14Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-19T05:14:14Z",
       "concerns": ""
     },
     {
@@ -16637,6 +16990,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-28T00:07:40Z",
       "previous_verdict": "추가 검토 필요",
+      "verdict_since": "2026-08-28T00:07:40Z",
       "concerns": ""
     },
     {
@@ -16684,6 +17038,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-14T07:16:47Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-14T07:16:47Z",
       "concerns": ""
     },
     {
@@ -16731,6 +17086,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-26T07:30:06Z",
       "previous_verdict": "추가 검토 필요",
+      "verdict_since": "2026-08-26T07:30:06Z",
       "concerns": ""
     },
     {
@@ -16778,6 +17134,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-14T05:24:40Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-14T05:24:40Z",
       "concerns": ""
     },
     {
@@ -16825,6 +17182,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-14T05:53:47Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-14T05:38:35Z",
       "concerns": ""
     },
     {
@@ -16872,6 +17230,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-14T04:45:05Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-14T04:45:05Z",
       "concerns": ""
     },
     {
@@ -16919,6 +17278,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-14T00:49:08Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-14T00:49:08Z",
       "concerns": ""
     },
     {
@@ -16966,6 +17326,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-14T00:31:18Z",
       "previous_verdict": "추가 검토 필요",
+      "verdict_since": "2026-08-14T00:31:18Z",
       "concerns": ""
     },
     {
@@ -17013,6 +17374,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-14T00:44:19Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-14T00:44:19Z",
       "concerns": ""
     },
     {
@@ -17060,6 +17422,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-13T23:16:28Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-13T23:16:28Z",
       "concerns": ""
     },
     {
@@ -17107,6 +17470,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-13T09:52:30Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-13T09:52:30Z",
       "concerns": ""
     },
     {
@@ -17154,6 +17518,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-13T08:25:26Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-13T08:25:26Z",
       "concerns": ""
     },
     {
@@ -17201,6 +17566,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-13T08:18:43Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-13T08:18:43Z",
       "concerns": ""
     },
     {
@@ -17248,6 +17614,7 @@
       "verdict_gap": "라이선스: 사용 비권고",
       "reviewed_at": "2026-08-13T01:20:25Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-13T01:20:25Z",
       "concerns": ""
     },
     {
@@ -17295,6 +17662,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-13T23:16:36Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-13T01:38:55Z",
       "concerns": ""
     },
     {
@@ -17342,6 +17710,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-12T07:24:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-12T07:24:15Z",
       "concerns": "같은 데이터셋의 다른 검토와 판정이 다름: #65(사용 비권고)"
     },
     {
@@ -17389,6 +17758,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-12T08:16:53Z",
       "previous_verdict": "추가 검토 필요",
+      "verdict_since": "2026-08-12T08:16:53Z",
       "concerns": "같은 데이터셋의 다른 검토와 판정이 다름: #66(추가 검토 필요)"
     },
     {
@@ -17436,6 +17806,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-12T06:53:43Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-12T06:53:43Z",
       "concerns": ""
     },
     {
@@ -17483,6 +17854,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-12T05:34:21Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-12T05:34:21Z",
       "concerns": ""
     },
     {
@@ -17530,6 +17902,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-12T05:10:43Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-12T05:10:43Z",
       "concerns": ""
     },
     {
@@ -17577,6 +17950,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:39:36Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:39:36Z",
       "concerns": ""
     },
     {
@@ -17624,6 +17998,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:38:37Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:38:37Z",
       "concerns": ""
     },
     {
@@ -17671,6 +18046,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:36:06Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:36:06Z",
       "concerns": ""
     },
     {
@@ -17718,6 +18094,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:34:44Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:34:44Z",
       "concerns": ""
     },
     {
@@ -17765,6 +18142,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:33:23Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:33:23Z",
       "concerns": ""
     },
     {
@@ -17812,6 +18190,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:32:42Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:32:42Z",
       "concerns": ""
     },
     {
@@ -17859,6 +18238,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:23:26Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:23:26Z",
       "concerns": ""
     },
     {
@@ -17906,6 +18286,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:20:48Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:20:48Z",
       "concerns": ""
     },
     {
@@ -17953,6 +18334,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:17:52Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:17:52Z",
       "concerns": ""
     },
     {
@@ -18000,6 +18382,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:17:05Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:17:05Z",
       "concerns": ""
     },
     {
@@ -18047,6 +18430,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:15:59Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:15:59Z",
       "concerns": ""
     },
     {
@@ -18094,6 +18478,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:15:08Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:15:08Z",
       "concerns": ""
     },
     {
@@ -18141,6 +18526,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:11:52Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:11:52Z",
       "concerns": ""
     },
     {
@@ -18188,6 +18574,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T09:10:59Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T09:10:59Z",
       "concerns": ""
     },
     {
@@ -18235,6 +18622,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T08:43:48Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T08:43:48Z",
       "concerns": ""
     },
     {
@@ -18282,6 +18670,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T08:42:19Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T08:42:19Z",
       "concerns": ""
     },
     {
@@ -18329,6 +18718,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T08:40:29Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T08:40:29Z",
       "concerns": ""
     },
     {
@@ -18376,6 +18766,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T08:39:07Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T08:39:07Z",
       "concerns": ""
     },
     {
@@ -18423,6 +18814,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T08:37:42Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T08:37:42Z",
       "concerns": "원본 데이터의 라이선스가 적혀 있지 않음"
     },
     {
@@ -18470,6 +18862,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T08:29:28Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T08:29:28Z",
       "concerns": ""
     },
     {
@@ -18517,6 +18910,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T08:26:48Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T08:26:48Z",
       "concerns": ""
     },
     {
@@ -18564,6 +18958,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T08:26:43Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T08:26:43Z",
       "concerns": ""
     },
     {
@@ -18611,6 +19006,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T08:25:30Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T08:25:30Z",
       "concerns": ""
     },
     {
@@ -18658,6 +19054,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T08:25:25Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T08:25:25Z",
       "concerns": ""
     },
     {
@@ -18705,6 +19102,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T08:24:51Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T08:24:51Z",
       "concerns": ""
     },
     {
@@ -18752,6 +19150,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-10T08:22:55Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-10T08:22:55Z",
       "concerns": ""
     },
     {
@@ -18799,6 +19198,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-07T07:42:54Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-07T07:42:54Z",
       "concerns": ""
     },
     {
@@ -18846,6 +19246,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-05T07:19:54Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-05T07:19:54Z",
       "concerns": ""
     },
     {
@@ -18893,6 +19294,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-03T23:26:25Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-03T23:26:25Z",
       "concerns": ""
     },
     {
@@ -18940,6 +19342,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-08-03T05:14:45Z",
       "previous_verdict": "",
+      "verdict_since": "2026-08-03T05:14:45Z",
       "concerns": ""
     },
     {
@@ -18987,6 +19390,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-27T23:49:45Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-27T23:49:45Z",
       "concerns": "같은 데이터셋의 다른 검토와 판정이 다름: #14(사용 가능)"
     },
     {
@@ -19034,6 +19438,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-27T06:38:24Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-27T06:38:24Z",
       "concerns": ""
     },
     {
@@ -19081,6 +19486,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-27T04:35:53Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-27T04:35:53Z",
       "concerns": ""
     },
     {
@@ -19128,6 +19534,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-27T05:43:37Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-27T05:43:37Z",
       "concerns": ""
     },
     {
@@ -19175,6 +19582,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-22T09:50:22Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-22T09:50:22Z",
       "concerns": ""
     },
     {
@@ -19222,6 +19630,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-22T04:55:59Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-22T04:55:59Z",
       "concerns": ""
     },
     {
@@ -19269,6 +19678,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-17T04:04:09Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-17T04:04:09Z",
       "concerns": ""
     },
     {
@@ -19316,6 +19726,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-17T03:32:06Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-17T03:32:06Z",
       "concerns": ""
     },
     {
@@ -19363,6 +19774,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-17T02:35:49Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-17T02:35:49Z",
       "concerns": ""
     },
     {
@@ -19410,6 +19822,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-21T22:56:53Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-16T08:54:21Z",
       "concerns": ""
     },
     {
@@ -19457,6 +19870,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-16T07:40:44Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-16T07:40:44Z",
       "concerns": ""
     },
     {
@@ -19504,6 +19918,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-16T06:44:28Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-16T06:44:28Z",
       "concerns": ""
     },
     {
@@ -19551,6 +19966,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-15T07:49:23Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-15T07:49:23Z",
       "concerns": ""
     },
     {
@@ -19598,6 +20014,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-17T01:32:12Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-16T05:12:32Z",
       "concerns": ""
     },
     {
@@ -19645,6 +20062,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-15T08:51:52Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-15T08:51:52Z",
       "concerns": ""
     },
     {
@@ -19692,6 +20110,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-08T23:05:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-08T23:05:15Z",
       "concerns": "같은 데이터셋의 다른 검토와 판정이 다름: #29(추가 검토 필요)"
     },
     {
@@ -19739,6 +20158,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-21T06:58:29Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-08T10:53:30Z",
       "concerns": ""
     },
     {
@@ -19786,6 +20206,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-20T04:36:54Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-08T10:38:37Z",
       "concerns": ""
     },
     {
@@ -19833,6 +20254,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-08T08:11:19Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-08T08:04:22Z",
       "concerns": ""
     },
     {
@@ -19880,6 +20302,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-15T09:06:15Z",
       "previous_verdict": "",
+      "verdict_since": "",
       "concerns": ""
     },
     {
@@ -19927,6 +20350,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-08T10:31:10Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-07T23:14:30Z",
       "concerns": ""
     },
     {
@@ -19974,6 +20398,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-17T04:17:09Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-07T06:29:15Z",
       "concerns": ""
     },
     {
@@ -20021,6 +20446,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-17T04:43:32Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-07T06:27:19Z",
       "concerns": ""
     },
     {
@@ -20068,6 +20494,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-07T06:19:22Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-07T06:19:22Z",
       "concerns": ""
     },
     {
@@ -20115,6 +20542,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-21T22:51:31Z",
       "previous_verdict": "사용 가능",
+      "verdict_since": "2026-07-21T22:51:31Z",
       "concerns": ""
     },
     {
@@ -20162,6 +20590,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-21T12:35:17Z",
       "previous_verdict": "추가 검토 필요",
+      "verdict_since": "2026-07-21T12:35:17Z",
       "concerns": ""
     },
     {
@@ -20209,6 +20638,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-07T00:23:15Z",
       "previous_verdict": "",
+      "verdict_since": "2026-07-06T23:48:57Z",
       "concerns": ""
     },
     {
@@ -20256,6 +20686,7 @@
       "verdict_gap": "",
       "reviewed_at": "",
       "previous_verdict": "",
+      "verdict_since": "",
       "concerns": ""
     },
     {
@@ -20303,6 +20734,7 @@
       "verdict_gap": "",
       "reviewed_at": "2026-07-16T05:26:30Z",
       "previous_verdict": "사용 가능",
+      "verdict_since": "2026-07-16T05:26:30Z",
       "concerns": ""
     }
   ]
