@@ -47,7 +47,6 @@ PAPER_FIELD_LABELS = {
 # 영어 이슈 양식(.github/ISSUE_TEMPLATE/paper-review-en.yml)의 라벨도 같은 내부 키로 매핑한다.
 PAPER_FIELD_LABELS.update(RT.EN_PAPER_FIELD_LABELS)
 PAPER_FIELD_LABELS["Select system prompt"] = "system_prompt"
-NO_RESPONSE_MARKERS = {"_No response_", "_없음_", "N/A", "없음", ""}
 
 
 def get_paper_prompt_path(fields: dict[str, str]) -> Path:
@@ -71,17 +70,7 @@ INLINE_PDF_CAP = 18 * 1024 * 1024
 
 def parse_paper_body(body: str) -> dict[str, str]:
     """GitHub 이슈 폼이 렌더링한 본문(`### 라벨\\n\\n값`)을 논문 필드 dict로 파싱."""
-    fields: dict[str, str] = {}
-    for chunk in re.split(r"^###\s+", body or "", flags=re.MULTILINE):
-        if not chunk.strip():
-            continue
-        lines = chunk.splitlines()
-        key = PAPER_FIELD_LABELS.get(lines[0].strip())
-        if not key:
-            continue
-        value = "\n".join(lines[1:]).strip()
-        fields[key] = "" if value in NO_RESPONSE_MARKERS else value
-    return fields
+    return R.parse_form(body or "", PAPER_FIELD_LABELS)
 
 
 def derive_paper_title(title: str, fields: dict[str, str]) -> str:
@@ -144,6 +133,7 @@ def build_paper_prompt(name: str, fields: dict[str, str], mode: str, url: str,
         lines.append("- 논문 원문 PDF 가 이 요청에 첨부되어 있다. 첨부 PDF 를 직접 판독하라.")
     if fields.get("extra_notes"):
         lines.append(f"- 설명 (Description): {fields['extra_notes']}")
+        lines.append(R.NOTES_RULE)
     lines += [
         "",
         "[자의적 해석 금지 — 신뢰성 필수] 근거 없는 해석·추리를 사실처럼 쓰지 말 것. 큰따옴표 원문 인용은 "
@@ -472,7 +462,7 @@ def main() -> int:
             result = RT.english_unavailable_notice() + result + ko_note
     else:
         result += ko_note
-    result = R.enforce_length_limit(result)  # 덧붙인 안내까지 합쳐 한도를 넘으면 GitHub 가 댓글 전체를 거절한다
+    result = R.ready_to_post(result)  # 덧붙인 안내까지 합쳐 한도를 넘으면 GitHub 가 댓글 전체를 거절한다
     output_path.write_text(result, encoding="utf-8")
     print(f"논문 검토 결과를 {output_path} 에 저장했습니다 ({len(result)} chars).")
     return 0
