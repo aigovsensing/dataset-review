@@ -49,7 +49,7 @@ CSV_FIELDS = [
     "author", "created_at", "updated_at", "url",
     "state", "comments",
     # 나중에 추가한 열은 CSV 를 열 순서로 읽는 사용자를 위해 뒤에 둔다.
-    *LITIGATION_FIELDS[14:], "web_search", "evidence", "hf_repo", "verdict_gap", "reviewed_at", "concerns",
+    *LITIGATION_FIELDS[14:], "web_search", "evidence", "hf_repo", "verdict_gap", "reviewed_at", "concerns", "previous_verdict",
 ]
 
 CONFIDENCE_LABELS = {
@@ -176,6 +176,13 @@ def latest_review(comments: list[dict]) -> dict:
 
 def latest_review_comment(comments: list[dict]) -> str:
     return latest_review(comments).get("body") or ""
+
+
+def previous_verdict(comments: list[dict]) -> str:
+    """같은 이슈의 이전 검토 가운데 최신 판정과 다른 가장 최근의 판정. 판정이 바뀐 적 없으면 ''."""
+    verdicts = [v for c in comments if is_bot_comment(c) and REVIEW_MARKER in (c.get("body") or "")
+                if (v := parse_review(c["body"])["verdict"])]
+    return next((v for v in reversed(verdicts) if v != verdicts[-1]), "")
 
 
 def csv_safe(value: object) -> object:
@@ -560,7 +567,8 @@ def main() -> int:
     for it in issues:
         num = it["number"]
         labels = [l["name"] for l in it.get("labels", [])]
-        review = latest_review(issue_comments(repo, it, token, grouped))
+        comments = issue_comments(repo, it, token, grouped)
+        review = latest_review(comments)
         body = review.get("body") or ""
         parsed = parse_review(body)
         # 소송 상세는 소송이 확인된('있음') 경우에만 채운다.
@@ -598,6 +606,7 @@ def main() -> int:
             "hf_repo": pick_repo(dataset, it.get("body") or "", body),
             "verdict_gap": verdict_gap(parsed),
             "reviewed_at": review.get("created_at", ""),
+            "previous_verdict": previous_verdict(comments) if parsed["verdict"] else "",
             "unseen_quotes": f"> **{QUOTE_LABEL}**" in body,
         })
     add_concerns(rows)

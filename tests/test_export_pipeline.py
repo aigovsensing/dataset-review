@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timedelta, timezone
 from io import StringIO
@@ -18,6 +19,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import build_feed  # noqa: E402
 import export_dataset_reviews as E  # noqa: E402
 import export_paper_reviews as P  # noqa: E402
 import gemini_health as G  # noqa: E402
@@ -76,6 +78,50 @@ class ReviewDateTest(unittest.TestCase):
         self.assertEqual(E.latest_review(comments)["created_at"], "2026-02-01T00:00:00Z")
         self.assertEqual(E.latest_review(comments[2:]), {})
         self.assertIn("reviewed_at", E.CSV_FIELDS)
+
+
+class PreviousVerdictTest(unittest.TestCase):
+    @staticmethod
+    def review(verdict: str, login: str = "github-actions[bot]") -> dict:
+        return {"user": {"login": login}, "body": f"## {E.REVIEW_MARKER}\n\n- **데이터셋명:** X\n- **종합 판정:** {verdict}\n"}
+
+    def test_last_different_verdict_of_the_same_issue(self) -> None:
+        ok, more, no = map(self.review, ("사용 가능", "추가 검토 필요", "사용 비권고"))
+        note = {"user": {"login": "github-actions[bot]"}, "body": "재검토를 시작합니다"}
+        for comments, expected in (([ok, note, more], "사용 가능"), ([no, ok, more, more], "사용 가능"), ([ok, ok], ""), ([ok], ""), ([], ""),
+                                   ([self.review("사용 비권고", "someone"), ok], "")):
+            self.assertEqual(E.previous_verdict(comments), expected)
+
+
+class FeedTest(unittest.TestCase):
+    NS = {"a": "http://www.w3.org/2005/Atom"}
+
+    @staticmethod
+    def row(issue: int, verdict: str = "사용 가능", **extra: object) -> dict:
+        return {"issue": issue, "dataset": f"d{issue}", "verdict": verdict, "url": f"https://github.com/o/r/issues/{issue}",
+                "reviewed_at": f"2026-01-{issue % 28 + 1:02d}T00:00:00Z", **extra}
+
+    def entries(self, rows: list[dict]) -> list[ET.Element]:
+        return ET.fromstring(build_feed.build(rows)).findall("a:entry", self.NS)
+
+    def test_newest_first_with_the_change_in_the_title(self) -> None:
+        rows = [self.row(1), self.row(2, "추가 검토 필요", previous_verdict="사용 가능", license_judgment="**확인** 필요 ([출처](https://x.y/a))"),
+                self.row(3, ""), self.row(4, reviewed_at="")]
+        first, second = self.entries(rows)
+        self.assertEqual([e.find("a:title", self.NS).text for e in (first, second)], ["d2: 사용 가능 → 추가 검토 필요", "d1: 사용 가능"])
+        self.assertIn("라이선스: 확인 필요\n", first.find("a:content", self.NS).text + "\n")
+
+    def test_a_re_review_is_a_new_entry_and_the_same_data_gives_the_same_file(self) -> None:
+        def ids(rows):
+            return [e.find("a:id", self.NS).text for e in self.entries(rows)]
+        self.assertNotEqual(ids([self.row(1)]), ids([self.row(1, reviewed_at="2026-02-01T00:00:00Z")]))
+        self.assertEqual(build_feed.build([self.row(1), self.row(2)]), build_feed.build([self.row(2), self.row(1)]))
+
+    def test_outside_text_cannot_break_the_feed(self) -> None:
+        rows = [self.row(1, dataset="<b>&\x00\x1b\ud800x</b>", concerns="]]> <script>"), *(self.row(i) for i in range(2, 90))]
+        self.assertEqual(len(self.entries(rows)), build_feed.MAX_ENTRIES)
+        self.assertEqual(self.entries(rows[:1])[0].find("a:title", self.NS).text, "<b>&x</b>: 사용 가능")
+        self.assertEqual(self.entries([]), [])
 
 
 class WriteOutputsTest(unittest.TestCase):
@@ -152,12 +198,13 @@ class CommitDataTest(unittest.TestCase):
     def test_pushes_on_top_of_concurrent_commits(self) -> None:
         (self.runner / "docs/data/reviews.json").write_text("new\n")
         (self.runner / "docs/data/licenses.json").write_text("checks\n")
+        (self.runner / "docs/data/feed.xml").write_text("feed\n")
         self.push_other("code.py", "a")
         self.push_other("code2.py", "b")
         done = self.commit_data()
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual((self.remote("docs/data/reviews.json"), self.remote("code.py"), self.remote("code2.py")), ("new", "a", "b"))
-        self.assertEqual(self.remote("docs/data/licenses.json"), "checks")
+        self.assertEqual((self.remote("docs/data/licenses.json"), self.remote("docs/data/feed.xml")), ("checks", "feed"))
 
     def test_a_network_error_between_attempts_does_not_give_up(self) -> None:
         """푸시가 거절된 직후의 fetch 까지 실패해도 다음 시도로 넘어간다."""

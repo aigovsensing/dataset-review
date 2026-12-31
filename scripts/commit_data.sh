@@ -8,7 +8,7 @@ branch="${1:-main}"
 wait_seconds="${COMMIT_DATA_RETRY_SECONDS:-3}"
 
 git add docs/data/reviews.csv docs/data/reviews.json docs/data/papers.csv docs/data/papers.json
-for extra in docs/data/licenses.json docs/data/sources.json; do
+for extra in docs/data/licenses.json docs/data/sources.json docs/data/feed.xml; do
   if [ -f "$extra" ]; then git add "$extra"; fi
 done
 if git diff --cached --quiet; then

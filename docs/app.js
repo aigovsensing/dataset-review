@@ -441,6 +441,7 @@
       r.license_match === "더 엄격" && "⚠️ 라이선스 확인 필요",
       r.badSources && r.badSources.length && "⚠️ 출처 확인 필요",
       r.verdict_gap && "🔎 항목 판단이 더 엄격",
+      r.previous_verdict && "🔁 재검토로 판정 변경",
       r.concerns && "🔎 내용 점검 필요",
       litigationCaution(r) && "⚖️ 소송 미확인",
     ].filter(Boolean).map((text) => `<span class="lit-caution">${text}</span>`).join("");
@@ -1489,6 +1490,9 @@
     });
     return out;
   }
+  // 판정이 바뀐 검토: 같은 이슈를 재검토했거나(집계의 previous_verdict) 같은 이름의 다른 이슈와 판정이 다르다.
+  const verdictChanged = (r) => !!r.previous_verdict || dashState.changes.has(r.issue);
+  const reReviewText = (r) => t("재검토 전 판정: {v}", { v: t(r.previous_verdict) });
   function verdictChangeText(change) {
     const params = { v: t(change.other.verdict), n: change.other.issue };
     return change.isLatest ? t("이전 판정: {v} (#{n})", params) : t("최신 판정: {v} (#{n})", params);
@@ -1628,6 +1632,7 @@
     if (s.search.trim()) p.set("q", s.search.trim());
     if (s.filter) p.set("verdict", s.filter);
     if (s.gap) p.set("gap", "1");
+    if (s.changed) p.set("changed", "1");
     if (s.check) p.set("check", s.check === true ? "1" : s.check);
     if (s.confidence) p.set("confidence", s.confidence);
     if (s.litigation) p.set("litigation", s.litigation);
@@ -1645,6 +1650,7 @@
       search: p.get("q") || "",
       filter: known(p.get("verdict"), VERDICTS.map((v) => v.key)),
       gap: p.get("gap") === "1" || p.get("verdict") === GAP_ANY,
+      changed: p.get("changed") === "1",
       check: p.get("check") === "1" || known(p.get("check"), [CONCERN]) || false, // true: 이유 전체
       confidence: known(p.get("confidence"), CONFIDENCE.map((c) => c.key)),
       litigation: known(p.get("litigation"), LITIGATION_VALUES),
@@ -1658,7 +1664,7 @@
     "issue", "dataset", "verdict", "model", "review_confidence", "litigation", "evidence",
     "license_check", "license_judgment", "license_basis",
     "collection_check", "collection_judgment", "collection_basis",
-    "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url", "license_live", "license_match", "source_problems", "verdict_gap", "concerns", "check_reasons",
+    "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url", "license_live", "license_match", "source_problems", "verdict_gap", "concerns", "check_reasons", "previous_verdict",
   ];
   function csvText(lines) {
     const cell = (v) => {
@@ -1694,7 +1700,7 @@
   }
 
   const dashState = {
-    evidence: null, license: null, litigation: null, gap: false, check: false, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
+    evidence: null, license: null, litigation: null, gap: false, changed: false, check: false, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
     changes: new Map(), // 재검토로 판정이 달라진 이슈(verdictChanges)
     rows: [], exportedAt: "", filter: null, confidence: null, search: "", loaded: false, page: 1, pageSize: 5,
     section: null, // 대시보드 세부 메뉴(선택된 섹션 key)
@@ -2189,6 +2195,7 @@
       riskTile("⚠️", `${unsourced.length}건`, "근거 조회 없음", "(AI 의 기억만으로 작성됨)", { evidence: "없음" }) +
       (rows.some((r) => r.licenseCheck) ? riskTile("📜", `${licenseCheck}건`, "라이선스 확인 필요", "(저장소 표시와 다름)", { license: LICENSE_ANY }) : "") +
       (badSource.length ? riskTile("🔗", `${badSource.length}건`, "출처 확인 필요", "(열리지 않거나 다른 논문일 수 있음)", { evidence: SOURCE_ANY }) : "") +
+      (rows.some(verdictChanged) ? riskTile("🔁", `${rows.filter(verdictChanged).length}건`, "판정이 바뀜", "(다시 검토해 결과가 달라짐)", { changed: true }) : "") +
       riskTile("📄", `${reviewed}/${total}`, "검토 완료", "(전체 대비 완료 건수)") +
       `</div>` +
       `</div>`
@@ -2417,7 +2424,9 @@
         const val = c.key === null ? "" : c.key;
         return `<button class="chip${active}" type="button" aria-pressed="${!!active}" data-verdict="${escapeHtml(val)}">${c.label}</button>`;
       }).join("") + (dashState.rows.some((r) => r.verdict_gap)
-        ? `<button id="dash-gap" class="chip${dashState.gap ? " active" : ""}" type="button" aria-pressed="${!!dashState.gap}">🔎 항목 판단이 더 엄격</button>` : "") + (dashState.rows.some((r) => checkReasons(r).length)
+        ? `<button id="dash-gap" class="chip${dashState.gap ? " active" : ""}" type="button" aria-pressed="${!!dashState.gap}">🔎 항목 판단이 더 엄격</button>` : "") + (dashState.rows.some(verdictChanged)
+        ? `<button id="dash-changed" class="chip${dashState.changed ? " active" : ""}" type="button" aria-pressed="${!!dashState.changed}" ` +
+          `title="재검토했거나 같은 이름으로 다시 검토해 판정이 달라진 결과입니다.">🔁 판정이 바뀜</button>` : "") + (dashState.rows.some((r) => checkReasons(r).length)
         ? `<button id="dash-check" class="chip${dashState.check ? " active" : ""}" type="button" aria-pressed="${!!dashState.check}" ` +
           `title="근거·출처·라이선스·항목 판단 중 사람이 확인할 것이 있는 검토를 급한 순서로 보여줍니다.">🚩 사용 전 확인 필요</button>` : "");
 
@@ -2475,6 +2484,7 @@
       if (dashState.evidence === SOURCE_ANY ? !hasBadSource(r) : dashState.evidence && r.evidence !== dashState.evidence) return false;
       if (dashState.license === LICENSE_ANY ? !needsLicenseCheck(r) : dashState.license && r.license_match !== dashState.license) return false;
       if (dashState.gap && !r.verdict_gap) return false;
+      if (dashState.changed && !verdictChanged(r)) return false;
       if (dashState.check === true ? !checkReasons(r).length : dashState.check && !checkReasons(r).includes(dashState.check)) return false;
       if (dashState.filter && verdictMeta(r.verdict).key !== dashState.filter) return false;
       if (dashState.confidence && confidenceMeta(r.review_confidence).key !== dashState.confidence) return false;
@@ -2493,7 +2503,7 @@
     set("#dash-evidence", dashState.evidence || "");
     set("#dash-license", dashState.license || "");
     document.querySelectorAll("#dash-body .chip").forEach((c) => {
-      const on = c.id === "dash-gap" ? !!dashState.gap : c.id === "dash-check" ? !!dashState.check : (c.getAttribute("data-verdict") || "") === (dashState.filter || "");
+      const on = c.id === "dash-gap" ? !!dashState.gap : c.id === "dash-changed" ? dashState.changed : c.id === "dash-check" ? !!dashState.check : (c.getAttribute("data-verdict") || "") === (dashState.filter || "");
       c.classList.toggle("active", on);
       c.setAttribute("aria-pressed", String(on));
     });
@@ -2594,6 +2604,7 @@
         `<tr class="ds-row" data-idx="${idx}" tabindex="0" aria-expanded="false">` +
         `<td><span class="ds-link">${escapeHtml(r.dataset || ("#" + r.issue))}</span></td>` +
         `<td><span class="vbadge ${vm.cls}">${vm.icon} ${escapeHtml(r.verdict || "미판정")}</span>` +
+        `${r.previous_verdict ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(reReviewText(r))}</span></div>` : ""}` +
         `${change ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(verdictChangeText(change))}</span></div>` : ""}` +
         `${r.evidence === "없음" ? `<div class="lit-caution" title="${EVIDENCE[2].note}">⚠️ 근거 조회 없음</div>` : ""}` +
         `${r.verdict_gap ? '<div class="lit-caution" title="종합 판정보다 엄격하게 판단된 항목이 있습니다. 행을 펼쳐 확인하세요.">🔎 항목 판단이 더 엄격</div>' : ""}` +
@@ -2659,6 +2670,10 @@
         `${escapeHtml(verdictChangeText(change))}</a> ` +
         `<span class="dim">같은 이름의 다른 검토와 판정이 다릅니다. 두 검토의 근거를 비교하세요.</span></p>`
       : "";
+    const reReview = r.previous_verdict
+      ? `<p class="di-change">🔁 <span>${escapeHtml(reReviewText(r))}</span> ` +
+        `<span class="dim">같은 이슈를 재검토해 판정이 바뀌었습니다. 이전 검토는 이슈의 댓글에 남아 있습니다.</span></p>`
+      : "";
     const rowsHtml = ITEMS.map((it) =>
       `<tr><td>${it.label}</td>` +
       `<td>${cell(r[it.key + "_check"])}</td>` +
@@ -2668,6 +2683,7 @@
     return (
       `<div class="detail-inner">` +
       `<p class="di-verdict">종합 판정: <span class="vbadge ${vm.cls}">${vm.icon} ${escapeHtml(r.verdict || "미판정")}</span></p>` +
+      reReview +
       changeHtml +
       gapNote(r) +
       concernNote(r) +
@@ -2689,6 +2705,7 @@
     document.querySelectorAll("#dash-body .chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         if (chip.id === "dash-gap") dashState.gap = !dashState.gap;
+        else if (chip.id === "dash-changed") dashState.changed = !dashState.changed;
         else if (chip.id === "dash-check") dashState.check = !dashState.check;
         else dashState.filter = chip.getAttribute("data-verdict") || null;
         dashState.page = 1;

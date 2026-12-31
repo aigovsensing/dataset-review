@@ -148,6 +148,25 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(en["marks"], ["⚠️ Check this paper"])
         self.assertIn("Sources need checking", en["tile"])
 
+    def test_a_verdict_changed_by_a_re_review_is_shown(self) -> None:
+        rows = [row(9, "Changed", "추가 검토 필요", previous_verdict="사용 가능"), row(8, "Same", "사용 가능"),
+                row(7, "Twice", "사용 비권고"), row(6, "twice", "사용 가능")]
+        scenario = """
+          const badge = $$("#dash-tbody .verdict-change")[0].innerText;
+          document.querySelector("tr.ds-row").click(); await wait();
+          const detail = document.querySelector(".di-change").innerText;
+          location.hash = "dashboard/stats"; await wait(); await wait();
+          const tile = $$(".st-risk").find((e) => e.querySelector('a[href*="changed="]')), text = tile.innerText;
+          tile.querySelector("a").click(); await wait(); await wait();
+          return { badge, detail, text, listed: names(), hash: location.hash, chip: $$(".chip.active").map((e) => e.innerText) };"""
+        out = self.open("#dashboard/table", scenario, rows=rows)
+        self.assertIn("재검토 전 판정: 사용 가능", out["badge"])
+        self.assertIn("이전 검토는 이슈의 댓글에", out["detail"])
+        self.assertEqual((out["listed"], out["chip"]), (["Changed", "Twice", "twice"], ["전체", "🔁 판정이 바뀜"]))
+        self.assertIn("changed=1", out["hash"])
+        en = self.open("#dashboard/table", scenario, rows=rows, lang="en")
+        self.assertNotRegex(en["badge"] + en["detail"] + en["text"] + " ".join(en["chip"]), "[가-힣]")
+
     def test_items_stricter_than_the_verdict_are_marked(self) -> None:
         rows = [row(9, "Gap", "사용 가능", verdict_gap="개인정보: 추가 검토 필요"), row(8, "Fine", "사용 가능"),
                 row(7, "Strict", "추가 검토 필요", verdict_gap="라이선스: 사용 비권고")]
@@ -182,7 +201,7 @@ class HomepageSmokeTest(unittest.TestCase):
           r.usable = names(); r.hash = decodeURIComponent(location.hash); r.chips = $$(".chip.active").map((e) => e.innerText);
           document.querySelector('.chip[data-verdict=""]').click(); r.all = names(); r.count = document.querySelector("#dash-count").innerText;
           let blob; URL.createObjectURL = (b) => { blob = b; return "blob:x"; }; HTMLAnchorElement.prototype.click = () => {};
-          document.querySelector("#dash-csv").click(); r.csv = (await blob.text()).trim().split("\\r\\n").map((l) => l.split(",").pop());
+          document.querySelector("#dash-csv").click(); r.csv = (await blob.text()).trim().split("\\r\\n").map((l) => l.split(",").slice(-2)[0]);
           document.querySelector("#dash-check").click(); r.off = names().length; r.offHash = location.hash;
           return r;"""
         out = self.open("#dashboard/stats", scenario, rows=rows, licenses=checks, sources=sources)

@@ -6,6 +6,7 @@
   <title>똘똘이 비글 · 오픈 데이터셋 & 연구논문 법적 리스크 검토</title>
   <meta name="description" content="똘똘이 비글(Beagle) — 오픈 데이터셋과 연구논문의 라이선스·데이터·개인정보·저작권 법적 리스크를 킁킁대며 자동 검토합니다." />
   <link rel="icon" type="image/svg+xml" href="beagle.svg" />
+  <link rel="alternate" type="application/atom+xml" title="데이터셋 검토 결과" href="data/feed.xml" />
   <link rel="stylesheet" href="style.css" />
   <script src="i18n-en.js"></script>
   <script src="i18n.js"></script>
@@ -223,6 +224,8 @@
           <div class="results-actions">
             <a id="csv-link" class="btn ghost small" href="data/reviews.csv" download="reviews.csv"
                title="검토 결과 전체를 CSV로 내려받기 (매일 자동 갱신)">⬇️ CSV</a>
+            <a class="btn ghost small" href="data/feed.xml" target="_blank" rel="noopener"
+               title="새 검토 결과를 받아 보는 구독 주소(RSS·Atom)">📡 구독</a>
             <button id="auth-btn" class="btn ghost small" type="button">🔑 인증</button>
             <button id="refresh-btn" class="btn ghost small" type="button">새로고침</button>
           </div>

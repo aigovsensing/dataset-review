@@ -23,6 +23,7 @@ on:
       - "scripts/license_check.py"
       - "scripts/content_check.py"
       - "scripts/source_check.py"
+      - "scripts/build_feed.py"
       - "scripts/commit_data.sh"
       - ".github/workflows/export-reviews.yml"
   issues:
@@ -79,6 +80,11 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: python scripts/source_check.py
+
+      - name: 구독용 피드(Atom) 생성
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python scripts/build_feed.py
 
       - name: 논문 검토 결과 내보내기 (CSV/JSON 생성)
         if: ${{ !cancelled() }} # 데이터셋 집계가 실패해도 논문 집계는 진행(실패한 쪽은 기존 파일 유지)

@@ -210,6 +210,10 @@ collection_check/judgment, privacy_check/judgment, litigation(소송 여부: 있
 - **조건별 다운로드·공유**: 대시보드 **데이터셋별 결과** 표에서 검색·판정·만족도·소송 여부·근거·라이선스 대조로 거르고 열 제목을 눌러 정렬한 뒤,
   **⬇️ 이 목록 CSV**(보이는 쪽이 아닌 조건에 맞는 전체)나 **🔗 이 화면 링크 복사**(같은 조건으로 열리는 주소)를 사용하세요.
 - **다운로드**: 홈페이지 **검토 결과** 탭의 **⬇️ CSV** 버튼(= `data/reviews.csv`) 또는 저장소에서 직접 받습니다.
+- **판정이 바뀐 검토**: 재검토로 판정이 달라지면 이전 판정을 `previous_verdict` 열에 남기고, 대시보드에 **🔁 재검토 전 판정**으로 표시합니다.
+  표 위의 **🔁 판정이 바뀜** 버튼을 누르면 해당 검토만 볼 수 있습니다.
+- **구독(RSS·Atom)**: 새 검토 결과를 받아 보려면 `https://aigovsensing.github.io/dataset-review/data/feed.xml` 을 피드 리더나 메신저의 RSS 연동에
+  등록하세요(**검토 결과** 탭의 **📡 구독**). 최근 50건이 들어 있고, 재검토하면 새 글로 다시 나타나며 판정이 바뀌었으면 제목에 `이전 → 최신` 으로 적힙니다.
 - **로컬 실행**:
   ```bash
   GITHUB_TOKEN=$(gh auth token) GITHUB_REPOSITORY=<owner>/<repo> python scripts/export_dataset_reviews.py
