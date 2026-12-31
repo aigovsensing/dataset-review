@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-31T10:44:03.885697Z",
+  "exported_at": "2026-12-31T11:10:43.395908Z",
   "rows": [
     {
       "issue": 444,
@@ -8442,7 +8442,7 @@
       "dataset": "RoboTwin 2.0",
       "verdict": "사용 가능",
       "model": "gemini-3-flash-preview",
-      "status": "review-failed",
+      "status": "reviewed",
       "review_confidence": "",
       "license_check": "`MIT License`",
       "license_judgment": "리스크 없음",
