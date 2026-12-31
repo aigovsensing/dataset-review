@@ -8,6 +8,7 @@ branch="${1:-main}"
 wait_seconds="${COMMIT_DATA_RETRY_SECONDS:-3}"
 
 git add docs/data/reviews.csv docs/data/reviews.json docs/data/papers.csv docs/data/papers.json
+if [ -f docs/data/licenses.json ]; then git add docs/data/licenses.json; fi
 if git diff --cached --quiet; then
   echo "변경 없음 — 커밋 생략"
   exit 0

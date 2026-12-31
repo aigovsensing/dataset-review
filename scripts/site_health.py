@@ -16,6 +16,7 @@ SITE_URL = "https://aigovsensing.github.io/dataset-review/"
 MAX_AGE = timedelta(hours=36)  # 집계는 매일 돈다. 예약 실행이 몇 시간 늦어지는 것은 정상이다.
 ASSETS = ("", "app.js", "i18n.js", "i18n-en.js", "config.js", "style.css")
 DATA = ("data/reviews.json", "data/papers.json")
+LICENSES = "data/licenses.json"  # 참고 정보라 문제가 있어도 경고만 한다
 
 
 def fetch(url: str, attempts: int = 3) -> bytes:
@@ -44,6 +45,14 @@ def data_problem(raw: bytes, now: datetime) -> str:
     return ""
 
 
+def license_warning(raw: bytes, now: datetime) -> str:
+    try:
+        checked = datetime.fromisoformat(json.loads(raw)["checked_at"].replace("Z", "+00:00"))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return "형식이 올바르지 않습니다"
+    return f"마지막 대조가 {checked:%Y-%m-%d %H:%M} UTC 입니다" if now - checked > MAX_AGE else ""
+
+
 def main() -> int:
     site = os.environ.get("SITE_URL") or SITE_URL
     problems: list[str] = []
@@ -56,6 +65,12 @@ def main() -> int:
         problem = data_problem(raw, datetime.now(timezone.utc)) if path in DATA else ("" if raw.strip() else "내용이 비어 있습니다")
         if problem:
             problems.append(f"{path or 'index.html'}: {problem}")
+    try:
+        warning = license_warning(fetch(site + LICENSES), datetime.now(timezone.utc))
+    except Exception as exc:  # noqa: BLE001
+        warning = f"열 수 없습니다({type(exc).__name__})"
+    if warning:
+        print(f"::warning::{LICENSES}: {warning}")
     for problem in problems:
         print(f"::error::{problem}")
     print("점검 결과: " + (f"문제 {len(problems)}건" if problems else "정상"))

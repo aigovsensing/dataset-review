@@ -2062,6 +2062,12 @@ def main() -> int:
         print(result, file=sys.stderr)
         return 1
 
+    try:
+        import license_check
+        result = license_check.annotate(result, body)
+    except Exception as exc:  # noqa: BLE001 - 덧붙이는 확인이므로 실패해도 검토 결과는 그대로 게시한다
+        print(f"[diag] license_check 건너뜀({type(exc).__name__})", file=sys.stderr)
+
     ko_note = key_rotation_note(failed_vars, active_var)
     if RT.wants_english(body):
         # 영어 요청: 한국어 정본을 영어로 번역해 위에 두고, 한국어 원문은 접어서 함께 게시한다

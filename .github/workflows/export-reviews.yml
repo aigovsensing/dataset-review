@@ -20,6 +20,7 @@ on:
     paths:
       - "scripts/export_dataset_reviews.py"
       - "scripts/export_paper_reviews.py"
+      - "scripts/license_check.py"
       - "scripts/commit_data.sh"
       - ".github/workflows/export-reviews.yml"
   issues:
@@ -61,6 +62,13 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           EXPORT_ALLOW_SHRINK: ${{ inputs.allow_shrink && '1' || '' }}
         run: python scripts/export_dataset_reviews.py
+
+      # 참고 정보이므로 실패해도 집계는 그대로 저장한다(이전 대조 결과가 남는다).
+      - name: 라이선스를 Hugging Face 표시와 대조
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python scripts/license_check.py
 
       - name: 논문 검토 결과 내보내기 (CSV/JSON 생성)
         if: ${{ !cancelled() }} # 데이터셋 집계가 실패해도 논문 집계는 진행(실패한 쪽은 기존 파일 유지)

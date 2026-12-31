@@ -71,13 +71,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 @unittest.skipUnless(CHROME, "Chrome 필요")
 class HomepageSmokeTest(unittest.TestCase):
-    def open(self, fragment: str, scenario: str, *, lang: str = "ko", ready: str = "#dash-tbody tr", rows=ROWS, age_days: float = 0) -> dict:
+    def open(self, fragment: str, scenario: str, *, lang: str = "ko", ready: str = "#dash-tbody tr", rows=ROWS, age_days: float = 0, licenses=()) -> dict:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             site = Path(tmp) / "site"
             shutil.copytree(DOCS, site)
             if rows is not None:
                 exported = (datetime.now(timezone.utc) - timedelta(days=age_days)).isoformat()
                 (site / "data" / "reviews.json").write_text(json.dumps({"exported_at": exported, "rows": rows}), encoding="utf-8")
+                checks = site / "data" / "licenses.json"
+                checks.unlink(missing_ok=True)  # 실제 기록이 시험용 이슈 번호와 섞이지 않게 한다. None 은 파일이 없는 경우
+                if licenses is not None:
+                    checks.write_text(json.dumps({"rows": list(licenses)}), encoding="utf-8")
             page = (site / "index.html").read_text(encoding="utf-8")
             harness = HARNESS % {"lang": lang, "scenario": scenario, "ready": json.dumps(ready)}
             (site / "index.html").write_text(page.replace("<head>", "<head>" + harness, 1), encoding="utf-8")
@@ -238,6 +242,45 @@ class HomepageSmokeTest(unittest.TestCase):
         en = self.open("#dashboard/table", scenario.replace("FLAG", '"No sources looked up"'), rows=rows, lang="en")
         self.assertEqual((en["flags"], en["linked"]), ([True, False, True], ["none"]))
         self.assertNotRegex(en["stats"] + en["detail"], "[가-힣]")
+
+    def test_license_differences_from_the_repository_are_shown(self) -> None:
+        rows = [row(5, "star", "사용 가능", license_check="Apache 2.0"), row(4, "diff", "사용 가능", license_check="MIT"),
+                row(3, "gone", "추가 검토 필요"), row(2, "same", "사용 가능", license_check="MIT"), row(1, "none", "사용 가능")]
+        checks = [{"issue": 5, "repo": "o/star", "result": "더 엄격", "license": "cc-by-nc-4.0"},
+                  {"issue": 4, "repo": "o/diff", "result": "다름", "license": "<b>x</b>", "previous": "mit", "changed_at": "2026-02-01T00:00:00Z"},
+                  {"issue": 3, "repo": "o/gone", "result": "열 수 없음", "license": None},
+                  {"issue": 2, "repo": "o/same", "result": "일치", "license": "mit"},
+                  {"issue": 1, "repo": "o/none", "result": "모르는 값", "license": "mit"}]
+        scenario = """
+          const cell = (tr) => tr.children[2].innerText.replace(/\\s+/g, " ");
+          const r = { cells: $$("#dash-tbody tr.ds-row").map(cell), bold: $$("#dash-tbody td b").length };
+          pick("#dash-license", "확인 필요", "change"); r.any = names(); r.hash = decodeURIComponent(location.hash);
+          document.querySelectorAll("tr.ds-row")[1].click(); await wait();
+          r.detail = document.querySelectorAll("tr.detail-row")[1].innerText;
+          location.hash = "dashboard/stats"; await wait(); await wait();
+          const box = document.querySelector('[data-section-panel="stats"]'); r.stats = box.innerText;
+          box.querySelector('.read-warn a[href*="license="]').click(); await wait(); await wait();
+          r.linked = names(); r.select = document.querySelector("#dash-license").value;
+          location.hash = "dashboard/stats"; await wait(); await wait();
+          document.querySelector('[data-section-panel="stats"] .st-risk-num a[href*="license="]').click(); await wait(); await wait(); r.tile = names();
+          r.options = document.querySelector("#dash-license").innerText;
+          return r;"""
+        out = self.open("#dashboard/table", scenario, rows=rows, licenses=checks)
+        self.assertEqual(out["cells"], ["Apache 2.0 ⚠️ 저장소 표시: cc-by-nc-4.0", "MIT 📜 저장소 표시: <b>x</b>", "- 🚫 저장소를 열 수 없음", "MIT", "-"])
+        self.assertEqual((out["bold"], out["any"], out["linked"], out["select"]), (0, ["star", "diff", "gone"], ["star"], "더 엄격"))
+        self.assertEqual(out["tile"], out["any"])
+        self.assertIn("license=확인", out["hash"])
+        self.assertIn("mit 에서 바뀌었습니다", out["detail"])
+        self.assertIn("1건은 저장소에 표시된 라이선스의 제한이", out["stats"])
+        en = self.open("#dashboard/table", scenario, rows=rows, licenses=checks, lang="en")
+        self.assertEqual(en["linked"], ["star"])
+        self.assertNotRegex(" ".join(en["cells"]) + en["stats"] + en["detail"] + en["options"], "[가-힣]")
+
+    def test_dashboard_works_without_license_data(self) -> None:
+        out = self.open("#dashboard/stats", 'return document.querySelector(\'[data-section-panel="stats"]\').innerText;',
+                        ready='[data-section-panel="stats"] .st-card', licenses=None)
+        self.assertIn("검토 현황", out)
+        self.assertNotIn("라이선스 확인 필요", out)
 
     def test_paper_list_falls_back_to_exported_data(self) -> None:
         out = self.open("#how", """

@@ -973,6 +973,9 @@ table.detail-table .src-link.expired, .lit-detail .src-link.expired { color: var
 }
 .lit-caution { display: inline-block; margin-top: 4px; font-size: 0.74rem; color: var(--warn); white-space: nowrap; }
 .result-badges { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.lic-live { margin-top: 4px; font-size: 0.74rem; overflow-wrap: anywhere; }
+.lic-live span { white-space: nowrap; }
+.st-risk-num a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .result-badges .lit-caution, .suggest-row .lit-caution { margin-top: 0; }
 .name-suggest { margin: -6px 0 16px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
 .name-suggest[hidden] { display: none; }

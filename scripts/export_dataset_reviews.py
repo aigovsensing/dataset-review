@@ -21,6 +21,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from license_check import pick_repo
+
 API = "https://api.github.com"
 REVIEW_MARKER = "오픈 데이터셋 법적 리스크 검토 결과"  # 검토 결과 댓글 식별용
 OUT_DIR = Path(__file__).resolve().parent.parent / "docs" / "data"
@@ -46,7 +48,7 @@ CSV_FIELDS = [
     "author", "created_at", "updated_at", "url",
     "state", "comments",
     # 나중에 추가한 열은 CSV 를 열 순서로 읽는 사용자를 위해 뒤에 둔다.
-    *LITIGATION_FIELDS[14:], "web_search", "evidence",
+    *LITIGATION_FIELDS[14:], "web_search", "evidence", "hf_repo",
 ]
 
 CONFIDENCE_LABELS = {
@@ -557,6 +559,7 @@ def main() -> int:
             "comments": it.get("comments", 0),
             "web_search": web_search(body),
             "evidence": evidence_level(body),
+            "hf_repo": pick_repo(dataset, it.get("body") or "", body),
         })
 
     return 0 if write_outputs("reviews", CSV_FIELDS, rows, "verdict") else 1

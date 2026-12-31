@@ -31,6 +31,7 @@ flowchart LR
 | [`.github/workflows/`](../.github/workflows/dataset-review.yml) | ⚙️ 자동화 | 이슈 감지 → 검토 실행 → 결과 댓글·라벨 처리(무료 쿼터 보호 포함) |
 | [`scripts/dataset_review.py`](../scripts/dataset_review.py) + [`system_prompt_dataset_review.md`](../prompt-book/system_prompt_dataset_review.md) | 🤖 검토 엔진 | Gemini **1회 호출**로 라이선스·수집방식·개인정보·소송 리스크 분석(유료 키: 구글 검색 그라운딩 / 무료 키: 1차 자료 직접 조회 근거) |
 | [`scripts/evidence_sources.py`](../scripts/evidence_sources.py) | 📚 근거 수집 | 그라운딩 불가 시 요청 URL·공개 API(HF·GitHub·arXiv·Zenodo·Crossref·Wikipedia)에서 원문을 직접 조회(SSRF 차단·프롬프트 인젝션 방어 포함) |
+| [`scripts/license_check.py`](../scripts/license_check.py) | 📜 라이선스 대조 | 검토에 적힌 라이선스를 Hugging Face 저장소의 현재 표시와 비교(집계 때마다 실행, 저장소 조회는 하루 1회, 실패해도 집계에는 영향 없음) |
 
 ## 🔄 데이터 흐름 (Data Flow)
 

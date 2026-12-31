@@ -131,11 +131,13 @@ class CommitDataTest(unittest.TestCase):
 
     def test_pushes_on_top_of_concurrent_commits(self) -> None:
         (self.runner / "docs/data/reviews.json").write_text("new\n")
+        (self.runner / "docs/data/licenses.json").write_text("checks\n")
         self.push_other("code.py", "a")
         self.push_other("code2.py", "b")
         done = self.commit_data()
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual((self.remote("docs/data/reviews.json"), self.remote("code.py"), self.remote("code2.py")), ("new", "a", "b"))
+        self.assertEqual(self.remote("docs/data/licenses.json"), "checks")
 
     def test_conflicting_data_uses_the_latest_export(self) -> None:
         (self.runner / "docs/data/reviews.json").write_text("new\n")
@@ -210,6 +212,9 @@ class SiteHealthTest(unittest.TestCase):
 
     def test_detects_stale_empty_and_broken_data(self) -> None:
         self.assertEqual(H.data_problem(self.data(20), self.NOW), "")
+        self.assertEqual(H.license_warning(b'{"checked_at": "%s"}' % self.NOW.isoformat().encode(), self.NOW), "")
+        self.assertIn("마지막 대조", H.license_warning(b'{"checked_at": "2020-01-01T00:00:00Z"}', self.NOW))
+        self.assertIn("형식", H.license_warning(b"[]", self.NOW))
         for raw, text in ((self.data(40), "36시간"), (self.data(1, ()), "0건"), (b"<html>", "형식"), (b"[]", "형식"), (b"{}", "형식")):
             self.assertIn(text, H.data_problem(raw, self.NOW))
 

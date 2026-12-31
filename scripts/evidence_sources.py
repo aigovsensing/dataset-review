@@ -206,9 +206,15 @@ def jsonld_facts(blocks: list[str]) -> str:
 
 
 # ───────────────────────── 원천별 조회 ─────────────────────────
+def hf_api_url(repo_id: str) -> str:
+    """메타데이터 주소. 기본 응답에는 파일 목록이 들어 있어 큰 저장소는 응답 상한을 넘으므로 필요한 항목만 요청한다."""
+    fields = ("cardData", "tags", "gated", "author", "lastModified", "downloads", "description")
+    return f"https://huggingface.co/api/datasets/{repo_id}?" + "&".join(f"expand[]={f}" for f in fields)
+
+
 def hf_dataset(repo_id: str, with_readme: bool = True, candidate: bool = False) -> list[Evidence]:
     page = f"https://huggingface.co/datasets/{repo_id}"
-    status, _, body = http_get(f"https://huggingface.co/api/datasets/{repo_id}")
+    status, _, body = http_get(hf_api_url(repo_id))
     if status != 200:
         return []
     d = json.loads(body)
