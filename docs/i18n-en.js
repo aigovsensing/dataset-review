@@ -341,6 +341,9 @@ window.I18N_EN = {
   "⚠️ 근거 없음": "⚠️ Evidence: none",
   "⚠️ 근거 조회 없음": "⚠️ No sources looked up",
   "근거 조회 없음 <span>(AI 의 기억만으로 작성됨)</span>": "No sources looked up <span>(written from AI memory only)</span>",
+  "🔎 항목 판단이 더 엄격": "🔎 An item is judged more strictly",
+  "종합 판정보다 엄격하게 판단된 항목이 있습니다. 행을 펼쳐 확인하세요.": "An item is judged more strictly than the overall verdict. Expand the row to check.",
+  "⚠️ 종합 판정보다 엄격하게 판단된 항목이 있습니다. 사용 전에 해당 항목을 직접 확인하세요.": "⚠️ An item is judged more strictly than the overall verdict. Check that item yourself before use.",
   "🔗 출처 링크 확인 필요": "🔗 Source links need checking",
   "⚠️ 출처 확인 필요": "⚠️ Sources need checking",
   "출처 확인 필요 <span>(열리지 않거나 다른 논문일 수 있음)</span>": "Sources need checking <span>(cannot be opened or may be a different paper)</span>",
@@ -417,6 +420,10 @@ window.I18N_EN = {
   [
    "^⚠️ ‘사용 가능’ 판정 중 <strong>(\\d+)건</strong>은 열리지 않거나 다른 논문일 수 있는 출처를 근거로 들었습니다\\. <a>목록 보기</a>$",
    "⚠️ <strong>$1</strong> ‘Usable’ verdicts cite sources that cannot be opened or may be a different paper. <a>View list</a>"
+  ],
+  [
+   "^⚠️ ‘사용 가능’ 판정 중 <strong>(\\d+)건</strong>은 일부 항목이 더 엄격하게 판단됐습니다\\. <a>목록 보기</a>$",
+   "⚠️ <strong>$1</strong> ‘Usable’ verdicts have an item judged more strictly. <a>View list</a>"
   ],
   [
    "^⚠️ ‘사용 가능’ 판정 중 <strong>(\\d+)건</strong>은 자료를 조회하지 않은 결과입니다\\. <a>목록 보기</a>$",

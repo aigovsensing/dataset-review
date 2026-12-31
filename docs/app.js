@@ -1435,6 +1435,17 @@
     return `<div class="read-warn source-check"><span>⚠️ 아래 출처는 그대로 믿지 말고 직접 확인하세요. AI 가 잘못 적은 주소일 수 있습니다.</span><ul>${items}</ul></div>`;
   }
 
+  // 종합 판정보다 엄격하게 판단된 항목(집계의 verdict_gap: "개인정보: 추가 검토 필요 | …"). 판정은 그대로 두고 알리기만 한다.
+  const GAP_ANY = "항목이 더 엄격"; // 판정 필터에서 이런 검토만 고르는 값
+  function gapNote(r) {
+    if (!r.verdict_gap) return "";
+    const items = r.verdict_gap.split(" | ").map((s) => {
+      const [label, level] = s.split(": ");
+      return `<li><strong>${escapeHtml(label)}</strong> · <span>${escapeHtml(level || "")}</span></li>`;
+    }).join("");
+    return `<div class="read-warn source-check"><span>⚠️ 종합 판정보다 엄격하게 판단된 항목이 있습니다. 사용 전에 해당 항목을 직접 확인하세요.</span><ul>${items}</ul></div>`;
+  }
+
   // 표의 라이선스 칸: 검토 내용과 어긋나는 경우에만 저장소의 표시를 함께 보여준다.
   function licenseBadge(r) {
     if (!needsLicenseCheck(r)) return "";
@@ -1472,7 +1483,7 @@
     const key = sort.replace(/^-/, "");
     return {
       search: p.get("q") || "",
-      filter: known(p.get("verdict"), VERDICTS.map((v) => v.key)),
+      filter: known(p.get("verdict"), [GAP_ANY, ...VERDICTS.map((v) => v.key)]),
       confidence: known(p.get("confidence"), CONFIDENCE.map((c) => c.key)),
       litigation: known(p.get("litigation"), LITIGATION_VALUES),
       evidence: known(p.get("evidence"), [SOURCE_ANY, ...EVIDENCE.map((e) => e.key)]),
@@ -1485,7 +1496,7 @@
     "issue", "dataset", "verdict", "model", "review_confidence", "litigation", "evidence",
     "license_check", "license_judgment", "license_basis",
     "collection_check", "collection_judgment", "collection_basis",
-    "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url", "license_live", "license_match", "source_problems",
+    "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url", "license_live", "license_match", "source_problems", "verdict_gap",
   ];
   function rowsToCsv(rows) {
     const cell = (v) => {
@@ -1957,6 +1968,7 @@
     const licenseCheck = rows.filter(needsLicenseCheck).length;
     const stricterUsable = rows.filter((r) => r.verdict === "사용 가능" && r.licenseCheck && r.licenseCheck.result === "더 엄격").length;
 
+    const gapUsable = rows.filter((r) => r.verdict === "사용 가능" && r.verdict_gap).length;
     const badSource = rows.filter(hasBadSource);
     const badSourceUsable = badSource.filter((r) => r.verdict === "사용 가능").length;
 
@@ -1978,6 +1990,8 @@
         `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", license: "더 엄격" })}">목록 보기</a></p>` : "") +
       (badSourceUsable ? `<p class="read-warn">⚠️ ‘사용 가능’ 판정 중 <strong>${badSourceUsable}건</strong>은 열리지 않거나 다른 논문일 수 있는 출처를 근거로 들었습니다. ` +
         `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", evidence: SOURCE_ANY })}">목록 보기</a></p>` : "") +
+      (gapUsable ? `<p class="read-warn">⚠️ ‘사용 가능’ 판정 중 <strong>${gapUsable}건</strong>은 일부 항목이 더 엄격하게 판단됐습니다. ` +
+        `<a href="#dashboard/table?${tableQuery({ search: "", filter: GAP_ANY })}">목록 보기</a></p>` : "") +
       `<div class="st-bar" role="img" aria-label="판정 분포: 사용 가능 ${counts["사용 가능"]}건, 추가 검토 필요 ${counts["추가 검토 필요"]}건, 사용 비권고 ${counts["사용 비권고"]}건, 미판정 ${counts["미판정"]}건">${segs}</div>` +
       `<div class="st-cards">${cards}</div>` +
       `<div class="st-risks">` +
@@ -2203,6 +2217,7 @@
   function tableSection() {
     const chips = [{ key: null, label: "전체" }]
       .concat(VERDICTS.map((v) => ({ key: v.key, label: `${v.icon} ${v.key}` })))
+      .concat(dashState.rows.some((r) => r.verdict_gap) ? [{ key: GAP_ANY, label: "🔎 항목 판단이 더 엄격" }] : [])
       .map((c) => {
         const active = dashState.filter === c.key ? " active" : "";
         const val = c.key === null ? "" : c.key;
@@ -2262,7 +2277,7 @@
       if (dashState.litigation && r.litigation !== dashState.litigation) return false;
       if (dashState.evidence === SOURCE_ANY ? !hasBadSource(r) : dashState.evidence && r.evidence !== dashState.evidence) return false;
       if (dashState.license === LICENSE_ANY ? !needsLicenseCheck(r) : dashState.license && r.license_match !== dashState.license) return false;
-      if (dashState.filter && verdictMeta(r.verdict).key !== dashState.filter) return false;
+      if (dashState.filter === GAP_ANY ? !r.verdict_gap : dashState.filter && verdictMeta(r.verdict).key !== dashState.filter) return false;
       if (dashState.confidence && confidenceMeta(r.review_confidence).key !== dashState.confidence) return false;
       if (q && !String(r.dataset || "").toLowerCase().includes(q)) return false;
       return true;
@@ -2374,6 +2389,7 @@
         `<td><span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span>` +
         `${change ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(verdictChangeText(change))}</span></div>` : ""}` +
         `${r.evidence === "없음" ? `<div class="lit-caution" title="${EVIDENCE[2].note}">⚠️ 근거 조회 없음</div>` : ""}` +
+        `${r.verdict_gap ? '<div class="lit-caution" title="종합 판정보다 엄격하게 판단된 항목이 있습니다. 행을 펼쳐 확인하세요.">🔎 항목 판단이 더 엄격</div>' : ""}` +
         `${hasBadSource(r) ? '<div class="lit-caution" title="열리지 않거나 다른 논문일 수 있는 출처가 있습니다. 행을 펼쳐 확인하세요.">⚠️ 출처 확인 필요</div>' : ""}` +
         `${litigationCaution(r) ? `<div class="lit-caution" title="${LIT_CAUTION}">⚖️ 소송 미확인</div>` : ""}</td>` +
         `<td>${riskCell(r, "license")}${licenseBadge(r)}</td>` +
@@ -2445,6 +2461,7 @@
       `<div class="detail-inner">` +
       `<p class="di-verdict">종합 판정: <span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span></p>` +
       changeHtml +
+      gapNote(r) +
       evidenceNote(r) +
       sourceNote(r) +
       licenseNote(r) +

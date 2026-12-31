@@ -99,9 +99,27 @@ class LawsuitDetailTest(unittest.TestCase):
         self.assertEqual([XD.web_search(b) for b in ("", PLAIN, PRIMARY, GOOGLE, GROUNDED)], ["", "아니오", "아니오", "예", "예"])
 
     def test_new_columns_follow_the_existing_ones(self) -> None:
-        self.assertEqual(XD.CSV_FIELDS[-7:], ["state", "comments", "litigation_overview", "litigation_kind", "web_search", "evidence", "hf_repo"])
+        self.assertEqual(XD.CSV_FIELDS[-8:], ["state", "comments", "litigation_overview", "litigation_kind", "web_search", "evidence", "hf_repo", "verdict_gap"])
         self.assertEqual([XD.evidence_level(b) for b in ("", PLAIN, PRIMARY, GOOGLE, GROUNDED)], ["", "없음", "공개 자료", "웹검색", "웹검색"])
         self.assertEqual(len(XD.CSV_FIELDS), len(set(XD.CSV_FIELDS)))
+
+    def test_items_judged_more_strictly_than_the_verdict(self) -> None:
+        def gap(verdict: str, privacy: str, license_: str = "사용 가능") -> str:
+            return XD.verdict_gap({"verdict": verdict, "license_judgment": license_, "collection_judgment": "", "privacy_judgment": privacy})
+        self.assertEqual(gap("사용 가능", "동의 범위 추가 검토 필요"), "개인정보: 추가 검토 필요")
+        self.assertEqual(gap("추가 검토 필요", "추가 검토 필요", "사용 비권고(상업적 이용 불가)"), "라이선스: 사용 비권고")
+        self.assertEqual(gap("사용 가능", "추가 검토 필요", "사용 비권고"), "라이선스: 사용 비권고 | 개인정보: 추가 검토 필요")
+        for verdict, privacy in (("사용 가능", "추가 검토 불필요"), ("사용 비권고", "추가 검토 필요"), ("", "추가 검토 필요")):
+            self.assertEqual(gap(verdict, privacy), "", (verdict, privacy))
+
+    def test_gap_note_goes_under_the_verdict_and_keeps_the_export(self) -> None:
+        review = ("> **내부 검토 결과** &nbsp;✅ **사용 가능**\n\n| 검토 항목 | 확인 결과 | 내부 판단 | 판단 근거 |\n| :-- | :-- | :-- | :-- |\n"
+                  "| 🔐 **개인정보 포함 여부** | 확인 불가 | 추가 검토 필요 | 문서 없음 |\n")
+        out = XD.annotate_gap(review)
+        self.assertTrue(out.splitlines()[1].startswith("> **판정 확인**"), out)
+        self.assertEqual(XD.parse_review(out), XD.parse_review(review))
+        self.assertEqual(XD.parse_review(out)["verdict"], "사용 가능")
+        self.assertEqual(XD.annotate_gap(review.replace("추가 검토 필요", "문제 없음")), review.replace("추가 검토 필요", "문제 없음"))
 
 
 class MarkUnverifiedTest(unittest.TestCase):

@@ -148,6 +148,25 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(en["marks"], ["⚠️ Check this paper"])
         self.assertIn("Sources need checking", en["tile"])
 
+    def test_items_stricter_than_the_verdict_are_marked(self) -> None:
+        rows = [row(9, "Gap", "사용 가능", verdict_gap="개인정보: 추가 검토 필요"), row(8, "Fine", "사용 가능")]
+        scenario = """
+          const badge = $$("#dash-tbody .lit-caution").map((e) => e.innerText);
+          document.querySelector("tr.ds-row").click(); await wait();
+          const detail = document.querySelector(".source-check").innerText.replace(/\\s+/g, " ");
+          location.hash = "dashboard/stats"; await wait(); await wait();
+          const warn = $$(".read-warn").find((e) => e.querySelector('a[href*="verdict="]')), text = warn.innerText;
+          warn.querySelector("a").click(); await wait(); await wait();
+          return { badge, detail, text, listed: names(), hash: decodeURIComponent(location.hash), chip: $$(".chip.active").map((e) => e.innerText) };"""
+        out = self.open("#dashboard/table", scenario, rows=rows)
+        self.assertEqual((out["badge"], out["listed"], out["chip"]), (["🔎 항목 판단이 더 엄격"], ["Gap"], ["🔎 항목 판단이 더 엄격"]))
+        self.assertIn("개인정보 · 추가 검토 필요", out["detail"])
+        self.assertIn("1건은 일부 항목이", out["text"])
+        self.assertIn("verdict=항목이+더+엄격", out["hash"])
+        en = self.open("#dashboard/table", scenario, rows=rows, lang="en")
+        self.assertIn("Needs further review", en["detail"])
+        self.assertNotRegex(" ".join(en["badge"] + en["chip"]) + en["detail"] + en["text"], "[가-힣]")
+
     def test_table_sorts_filters_and_shares_its_state(self) -> None:
         out = self.open("#dashboard/table", """
           const r = { first: names(), changed: $$("#dash-tbody .verdict-change").length };

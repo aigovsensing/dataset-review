@@ -48,7 +48,7 @@ CSV_FIELDS = [
     "author", "created_at", "updated_at", "url",
     "state", "comments",
     # 나중에 추가한 열은 CSV 를 열 순서로 읽는 사용자를 위해 뒤에 둔다.
-    *LITIGATION_FIELDS[14:], "web_search", "evidence", "hf_repo",
+    *LITIGATION_FIELDS[14:], "web_search", "evidence", "hf_repo", "verdict_gap",
 ]
 
 CONFIDENCE_LABELS = {
@@ -289,6 +289,33 @@ def evidence_level(body: str) -> str:
     if web_search(body) != "아니오":
         return "웹검색" if body else ""
     return "공개 자료" if re.search(r"\*\*검토 모델 \(PLAIN[^)\n]*1차 자료 직접 조회", body) else "없음"
+
+
+# 판정의 엄격한 정도. "추가 검토 불필요" 같은 부정형은 세지 않는다.
+_STRICTNESS = (("사용 비권고", re.compile(r"비권고")), ("추가 검토 필요", re.compile(r"추가\s*검토[가는]?\s*필요")), ("사용 가능", None))
+GAP_ITEMS = (("license", "라이선스"), ("collection", "수집·생성"), ("privacy", "개인정보"))
+
+
+def verdict_gap(parsed: dict) -> str:
+    """종합 판정보다 엄격하게 판단된 항목: '개인정보: 추가 검토 필요' 형태(여럿이면 ' | '). 없으면 ''."""
+    levels = [name for name, _ in _STRICTNESS]
+    if parsed["verdict"] not in levels:
+        return ""
+    out = []
+    for key, label in GAP_ITEMS:
+        level = next((name for name, pattern in _STRICTNESS if pattern and pattern.search(parsed[f"{key}_judgment"])), None)
+        if level and levels.index(level) < levels.index(parsed["verdict"]):
+            out.append(f"{label}: {level}")
+    return " | ".join(out)
+
+
+def annotate_gap(review: str) -> str:
+    """새 검토 댓글: 항목 판단이 종합 판정보다 엄격하면 판정 아래에 알린다. 판정 자체는 바꾸지 않는다."""
+    gap = verdict_gap(parse_review(review))
+    if not gap:
+        return review
+    note = f"\n> **판정 확인** &nbsp;⚠️ 종합 판정보다 엄격하게 판단된 항목이 있습니다({gap.replace(' | ', ', ')}). 사용 전에 해당 항목을 직접 확인하세요."
+    return re.sub(r"^> \*\*내부 검토 결과\*\*.*$", lambda m: m.group(0) + note, review, count=1, flags=re.M)
 
 
 def parse_review(body: str) -> dict:
@@ -560,6 +587,7 @@ def main() -> int:
             "web_search": web_search(body),
             "evidence": evidence_level(body),
             "hf_repo": pick_repo(dataset, it.get("body") or "", body),
+            "verdict_gap": verdict_gap(parsed),
         })
 
     return 0 if write_outputs("reviews", CSV_FIELDS, rows, "verdict") else 1
