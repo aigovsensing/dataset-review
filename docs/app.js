@@ -180,7 +180,10 @@
       p.classList.toggle("active", p.id === `tab-${target}`);
     });
     if (target === "request" && query) prefillRequest(new URLSearchParams(query));
-    if (target === "results") loadResults();
+    if (target === "results") {
+      if (query) restoreResultsQuery(new URLSearchParams(query)); else writeResultsQuery();
+      loadResults();
+    }
     if (target === "paper-results") loadPaperResults();
     if (target === "paper-dashboard") loadPaperDashboard();
     if (target === "dashboard") {
@@ -1376,6 +1379,24 @@
     return !q || String(name || "").toLowerCase().includes(q) || by === q;
   }
 
+  // 검색어·상태를 주소에 남긴다. "#results?q=@계정" 을 즐겨찾기하면 내가 요청한 검토만 바로 열 수 있다.
+  function writeResultsQuery() {
+    if (parseHash().tab !== "results") return;
+    const p = new URLSearchParams();
+    if (searchTerm.trim()) p.set("q", searchTerm.trim());
+    if (statusFilter) p.set("status", statusFilter);
+    const hash = "#results" + (p.toString() ? "?" + p : "");
+    if (location.hash !== hash) history.replaceState(null, "", hash);
+  }
+  function restoreResultsQuery(p) {
+    const search = $("#results-search"), status = $("#results-status");
+    searchTerm = p.get("q") || "";
+    if (search) search.value = searchTerm;
+    if (status) { status.value = p.get("status") || ""; if (status.selectedIndex < 0) status.value = ""; statusFilter = status.value; }
+    currentPage = 1;
+    if (allIssues.length) applyView();
+  }
+
   function getFiltered() {
     return allIssues.filter((i) =>
       matchesSearch(searchTerm, { name: i.title, author: i.user && i.user.login, number: i.number }) &&
@@ -1430,6 +1451,7 @@
     searchEl.addEventListener("input", () => {
       searchTerm = searchEl.value;
       currentPage = 1;
+      writeResultsQuery();
       applyView();
     });
   }
@@ -1437,6 +1459,7 @@
   if (statusEl) statusEl.addEventListener("change", () => {
     statusFilter = statusEl.value;
     currentPage = 1;
+    writeResultsQuery();
     applyView();
   });
   const pageSizeEl = $("#page-size");

@@ -564,15 +564,20 @@ class HomepageSmokeTest(unittest.TestCase):
 
     def test_results_list_shows_verdicts_and_filters_by_status(self) -> None:
         # 가짜 API 가 빈 목록을 주므로 실패 응답으로 바꿔 집계 JSON 폴백 경로를 확인한다.
-        rows = [row(3, "a", "사용 비권고"), row(2, "b", "", status="review-failed"), row(1, "c", "", status="pending")]
+        rows = [row(3, "a", "사용 비권고"), row(2, "b", "", status="review-failed", author="kim"), row(1, "c", "", status="pending")]
         out = self.open("#how", """
           window.fetch = (u, o) => String(u).includes("api.github.com") ? Promise.resolve(new Response("{}", { status: 403 })) : realFetch(u, o);
           location.hash = "results"; await wait(); await wait(); await wait();
           const titles = () => $$("#results-list .result-title").map((e) => e.textContent.slice(0, 2));
           const r = { all: titles(), verdicts: $$("#results-list .vbadge").map((e) => e.textContent) };
           pick("#results-status", "review-failed", "change"); r.failed = titles();
-          pick("#results-status", "reviewing", "change"); r.empty = document.querySelector("#results-list").innerText;
+          pick("#results-status", "reviewing", "change"); r.empty = document.querySelector("#results-list").innerText; r.hash = location.hash;
+          location.hash = "results?q=%40kim&status=x"; await wait(); r.mine = titles(); r.fixed = location.hash;
+          location.hash = "how"; await wait(); location.hash = "results"; await wait(); r.back = [titles(), location.hash];
+          pick("#results-search", "", "input"); r.clear = location.hash;
           return r;""", ready=".tab", rows=rows)
+        self.assertEqual((out["hash"], out["mine"], out["clear"]), ("#results?status=reviewing", ["#2"], "#results"))
+        self.assertEqual(out["back"], [["#2"], "#results?q=%40kim"])  # 다른 메뉴에 다녀와도 조건과 주소가 맞는다
         self.assertEqual(out["all"], ["#3", "#2", "#1"])
         self.assertEqual(out["verdicts"], ["⛔ 사용 비권고"])
         self.assertEqual(out["failed"], ["#2"])
