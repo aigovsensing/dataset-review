@@ -40,6 +40,32 @@ jobs:
       - name: 홈페이지와 집계 데이터 점검
         run: python scripts/site_health.py
 
+  # 쓸 수 있는 키나 모델이 하나도 없으면 실패한다. 일부 문제는 실행 화면에 경고로 표시된다.
+  gemini:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v5
+
+      - name: Python 설정
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Gemini 키와 모델 점검
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_AIGOVSENSING: ${{ secrets.GEMINI_API_KEY_AIGOVSENSING }}
+          GEMINI_API_KEY_AITSEC2025: ${{ secrets.GEMINI_API_KEY_AITSEC2025 }}
+          GEMINI_API_KEY_GEUNSIKLIM: ${{ secrets.GEMINI_API_KEY_GEUNSIKLIM }}
+          GEMINI_API_KEY_LEEMGS: ${{ secrets.GEMINI_API_KEY_LEEMGS }}
+          GEMINI_DEFAULT_MODEL: ${{ vars.GEMINI_DEFAULT_MODEL || 'gemini-flash-latest' }}
+          GEMINI_WRITER_MODEL: ${{ vars.GEMINI_WRITER_MODEL || '' }}
+        run: python scripts/gemini_health.py
+
   retry:
     runs-on: ubuntu-latest
     timeout-minutes: 10

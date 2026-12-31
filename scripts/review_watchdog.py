@@ -6,6 +6,7 @@
 
 무한 반복 방지: 만든 지 MAX_AGE 가 지나지 않은 이슈만 다루므로 이슈당 재시도는 많아야 3회이고,
 한 번에 MAX_PER_RUN 건까지만 실행한다. 다시 시도해도 결과가 같은 실패(입력 누락)는 제외한다.
+한 번도 시작되지 않은 이슈(라벨도 봇 댓글도 없음)는 오래됐어도 다룬다. 실행되면 댓글이 남아 다음에는 제외된다.
 
 환경 변수: GITHUB_TOKEN(필수), GITHUB_REPOSITORY(필수), WATCHDOG_DRY_RUN=1(대상만 출력)
 """
@@ -17,7 +18,7 @@ import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-from export_dataset_reviews import API, gh_get
+from export_dataset_reviews import API, gh_get, is_bot_comment
 
 WORKFLOWS = {"dataset-review": "dataset-review.yml", "paper-review": "paper-review.yml"}
 MAX_AGE = timedelta(days=3)
@@ -30,19 +31,34 @@ def _time(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+def is_recent(issue: dict, now: datetime) -> bool:
+    return now - _time(issue["created_at"]) < MAX_AGE
+
+
 def needs_retry(issue: dict, now: datetime) -> bool:
-    """검토 결과가 없는(미실행·중단·실패) 최근 이슈인가."""
+    """검토 결과가 없는 최근 이슈이거나, 상태 라벨이 하나도 없는(시작되지 않은 것으로 보이는) 이슈인가."""
     labels = {label["name"] for label in issue.get("labels", [])}
     return (
         "pull_request" not in issue
         and "reviewed" not in labels
-        and now - _time(issue["created_at"]) < MAX_AGE
+        and (is_recent(issue, now) or not labels & {"reviewing", "review-failed"})
         and now - _time(issue["updated_at"]) > MIN_IDLE
     )
 
 
+def list_open_issues(repo: str, label: str, token: str) -> list[dict]:
+    issues: list[dict] = []
+    for page in range(1, 51):
+        batch = gh_get(
+            f"{API}/repos/{repo}/issues?labels={label}&state=open&per_page=100&page={page}&sort=created&direction=desc", token)
+        issues += batch
+        if len(batch) < 100:
+            break
+    return issues
+
+
 def is_permanent_failure(comments: list[dict]) -> bool:
-    """마지막 실패 댓글이 입력 누락이면 True. 그 뒤 이슈 본문을 고쳤다면 사용자가 rerun-review 로 재검토한다."""
+    """마지막 실패 댓글이 입력 누락이면 True. 그 뒤 이슈 본문을 고쳤다면 사용자가 /재검토 댓글로 다시 검토한다."""
     failures = [c["body"] for c in comments if "검토 실패" in (c.get("body") or "")]
     return bool(failures) and any(text in failures[-1] for text in PERMANENT_FAILURES)
 
@@ -70,12 +86,12 @@ def main() -> int:
     now = datetime.now(timezone.utc)
     targets: list[tuple[str, int]] = []
     for label, workflow in WORKFLOWS.items():
-        # 최신순 100건이면 최근 3일치 이슈를 충분히 덮는다.
-        issues = gh_get(f"{API}/repos/{repo}/issues?labels={label}&state=open&per_page=100&sort=created&direction=desc", token)
-        for issue in issues:
+        for issue in list_open_issues(repo, label, token):
             if not needs_retry(issue, now):
                 continue
             comments = gh_get(f"{API}/repos/{repo}/issues/{issue['number']}/comments?per_page=100", token)
+            if not is_recent(issue, now) and any(map(is_bot_comment, comments)):
+                continue
             if not is_permanent_failure(comments):
                 targets.append((workflow, issue["number"]))
 

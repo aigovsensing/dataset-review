@@ -13,6 +13,7 @@ WORKFLOWS = (
     ROOT / ".github" / "workflows" / "dataset-review.yml",
     ROOT / ".github" / "workflows" / "paper-review.yml",
 )
+KEY_WORKFLOWS = (*WORKFLOWS, ROOT / ".github" / "workflows" / "review-watchdog.yml")  # 키 점검(gemini_health.py)도 모든 키를 봐야 한다
 ORDER_FILE = ROOT / "prompt-book" / "gemini-api-keys.json"
 
 
@@ -44,7 +45,7 @@ class ReviewWorkflowTest(unittest.TestCase):
 
     def test_gemini_secrets_are_explicitly_mapped(self) -> None:
         """Whole-context serialization causes runs with no jobs/action_required."""
-        for path in WORKFLOWS:
+        for path in KEY_WORKFLOWS:
             text = path.read_text(encoding="utf-8")
             with self.subTest(workflow=path.name):
                 self.assertNotRegex(text, r"toJson\(\s*secrets\s*\)")
@@ -75,7 +76,7 @@ class ReviewWorkflowTest(unittest.TestCase):
         order = json.loads(ORDER_FILE.read_text(encoding="utf-8"))["order"]
         self.assertEqual(len(order), len(set(order)), "order 목록에 중복 이름이 있다")
         order_set = set(order)
-        for path in WORKFLOWS:
+        for path in KEY_WORKFLOWS:
             with self.subTest(workflow=path.name):
                 mapped = _mapped_secret_names(path.read_text(encoding="utf-8"))
                 self.assertEqual(

@@ -1,0 +1,156 @@
+"""어떤 이벤트가 어떤 워크플로를 실행시키는지, 워크플로 파일의 실제 조건식을 계산해 검증한다.
+
+GitHub 표현식 중 이 저장소가 쓰는 문법만 지원한다. 지원하지 않는 함수가 조건식에 새로 쓰이면 오류로 드러난다.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+try:
+    import yaml
+except ImportError:  # 로컬에 PyYAML 이 없으면 건너뛴다(CI 에는 설치한다)
+    yaml = None
+
+WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+TOKEN = re.compile(r"\s*(?:('(?:[^']|'')*')|(&&|\|\||==|!=|!|[(),])|([A-Za-z_][\w.*-]*))")
+FUNCTIONS = {
+    "contains": lambda haystack, needle: needle in haystack,
+    "startsWith": lambda text, prefix: str(text).startswith(prefix),
+    "fromJSON": json.loads,
+}
+
+
+def lookup(context: dict, path: str):
+    """없는 값은 GitHub 처럼 빈 값으로 본다."""
+    value = context
+    parts = path.split(".")
+    for i, part in enumerate(parts):
+        if part == "*":
+            return [lookup(item, ".".join(parts[i + 1:])) for item in value or []]
+        value = value.get(part) if isinstance(value, dict) else None
+    return "" if value is None else value
+
+
+def evaluate(expression: str, context: dict):
+    code, at = [], 0
+    expression = expression.strip()
+    while at < len(expression):
+        m = TOKEN.match(expression, at)
+        if not m:
+            raise ValueError(f"해석할 수 없는 표현식: {expression[at:at + 40]}")
+        text, op, name = m.groups()
+        at = m.end()
+        if text:
+            code.append(repr(text[1:-1].replace("''", "'")))
+        elif op:
+            code.append({"&&": " and ", "||": " or ", "!": " not "}.get(op, op))
+        elif expression[at:].lstrip().startswith("("):
+            code.append(f"F[{name!r}]")
+        else:
+            code.append(f"V({name!r})")
+    return eval("".join(code), {"F": FUNCTIONS, "V": lambda path: lookup(context, path)})  # noqa: S307 - 저장소 파일만 입력
+
+
+def render(template: str, context: dict) -> str:
+    return re.sub(r"\$\{\{(.*?)\}\}", lambda m: str(evaluate(m.group(1), context)), template, flags=re.S)
+
+
+def load(name: str) -> dict:
+    return yaml.safe_load((WORKFLOWS / f"{name}.yml").read_text(encoding="utf-8"))
+
+
+def issue_event(name: str, *, labels=(), author="requester", **event) -> dict:
+    return {"github": {"event_name": name, "run_id": "R1", "event": {
+        "issue": {"number": 7, "user": {"login": author}, "labels": [{"name": n} for n in labels]}, **event}}}
+
+
+def comment_event(body: str, *, by="requester", association="NONE", labels=("dataset-review",), pull=False) -> dict:
+    ctx = issue_event("issue_comment", labels=labels, action="created",
+                      comment={"body": body, "user": {"login": by}, "author_association": association})
+    if pull:
+        ctx["github"]["event"]["issue"]["pull_request"] = {"url": "x"}
+    return ctx
+
+
+@unittest.skipUnless(yaml, "PyYAML 필요")
+class ReviewTriggerTest(unittest.TestCase):
+    def cases(self, label: str, other: str):
+        opened = lambda *labels: issue_event("issues", labels=labels, action="opened")  # noqa: E731
+        labeled = lambda name, *labels: issue_event("issues", labels=(*labels, name), action="labeled", label={"name": name})  # noqa: E731
+        comment = lambda body, **kw: comment_event(body, **{"labels": (label,), **kw})  # noqa: E731
+        return (
+            ("새 이슈", True, opened(label)),
+            ("다른 종류의 이슈", False, opened(other)),
+            ("라벨 없는 이슈", False, opened()),
+            ("이미 검토된 채로 열린 이슈", False, opened(label, "reviewed")),
+            ("이슈 생성 때 함께 오는 라벨 이벤트", False, labeled(label)),
+            ("재검토 라벨", True, labeled("rerun-review", label, "reviewed")),
+            ("다른 종류 이슈의 재검토 라벨", False, labeled("rerun-review", other)),
+            ("만족도 라벨", False, labeled("ai-review-confidence-high", label, "reviewed")),
+            ("번호를 지정한 실행", True, {"github": {"event_name": "workflow_dispatch", "run_id": "R1"}, "inputs": {"issue_number": "7"}}),
+            ("작성자의 /재검토", True, comment("/재검토")),
+            ("작성자의 /rerun 과 설명", True, comment("/rerun\nfixed the URL")),
+            ("검토가 끝난 이슈의 /재검토", True, comment("/재검토", labels=(label, "reviewed"))),
+            ("구성원의 /재검토", True, comment("/재검토", by="staff", association="MEMBER")),
+            ("남의 이슈에 단 /재검토", False, comment("/재검토", by="stranger")),
+            ("기여 이력만 있는 사람의 /재검토", False, comment("/재검토", by="stranger", association="CONTRIBUTOR")),
+            ("일반 댓글", False, comment("감사합니다. /재검토 는 필요 없습니다")),
+            ("다른 종류 이슈의 /재검토", False, comment("/재검토", labels=(other,))),
+            ("PR 의 /재검토", False, comment("/재검토", pull=True)),
+        )
+
+    def test_each_event_runs_exactly_the_intended_reviews(self) -> None:
+        for name, other in (("dataset-review", "paper-review"), ("paper-review", "dataset-review")):
+            workflow = load(name)
+            for title, runs, context in self.cases(name, other):
+                with self.subTest(workflow=name, event=title):
+                    self.assertIs(bool(evaluate(workflow["jobs"]["review"]["if"], context)), runs)
+                    group = render(workflow["concurrency"]["group"], context)
+                    if runs:
+                        self.assertEqual(group, f"{name}-7-review")  # 같은 이슈의 검토는 차례로
+
+    def test_irrelevant_events_never_wait_in_the_review_group(self) -> None:
+        """검토를 하지 않는 흔한 이벤트가 검토 그룹에 들어가면 대기 중인 검토를 밀어낸다."""
+        harmless = {"이슈 생성 때 함께 오는 라벨 이벤트", "만족도 라벨", "일반 댓글", "남의 이슈에 단 /재검토", "기여 이력만 있는 사람의 /재검토"}
+        for name, other in (("dataset-review", "paper-review"), ("paper-review", "dataset-review")):
+            group = load(name)["concurrency"]["group"]
+            for title, _runs, context in self.cases(name, other):
+                if title in harmless:
+                    self.assertEqual(render(group, context), f"{name}-7-R1", title)
+
+    def test_every_used_event_is_subscribed(self) -> None:
+        for name in ("dataset-review", "paper-review"):
+            triggers = load(name)[True]  # YAML 1.1 에서 키 `on` 은 True 로 읽힌다
+            self.assertEqual(set(triggers), {"issues", "issue_comment", "workflow_dispatch"})
+            self.assertEqual(triggers["issue_comment"], {"types": ["created"]})
+            self.assertIn("issue_number", triggers["workflow_dispatch"]["inputs"])
+
+
+@unittest.skipUnless(yaml, "PyYAML 필요")
+class ExportTriggerTest(unittest.TestCase):
+    def test_export_runs_after_reviews_but_not_after_skipped_ones(self) -> None:
+        workflow = load("export-reviews")
+        finished = lambda conclusion: {"github": {"event_name": "workflow_run", "run_id": "R1", "event": {  # noqa: E731
+            "workflow_run": {"conclusion": conclusion}}}}
+        for context, runs in ((finished("success"), True), (finished("failure"), True), (finished("skipped"), False),
+                              ({"github": {"event_name": "schedule", "run_id": "R1"}}, True),
+                              (issue_event("issues", action="labeled"), True)):
+            self.assertIs(bool(evaluate(workflow["jobs"]["export"]["if"], context)), runs)
+            self.assertEqual(render(workflow["concurrency"]["group"], context), "export-reviews-" + ("main" if runs else "R1"))
+
+
+class EvaluatorTest(unittest.TestCase):
+    def test_unknown_syntax_is_an_error(self) -> None:
+        for bad in ("unknown(github.x)", "github.x > 1"):
+            with self.assertRaises((ValueError, KeyError)):
+                evaluate(bad, {})
+        self.assertEqual(evaluate("inputs.a && '1' || ''", {"inputs": {"a": True}}), "1")
+        self.assertEqual(evaluate("github.event.issue.number || inputs.n", {"inputs": {"n": "3"}}), "3")
+
+
+if __name__ == "__main__":
+    unittest.main()

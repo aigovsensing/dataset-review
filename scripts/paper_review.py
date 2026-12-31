@@ -262,7 +262,7 @@ def _generate(client, model: str, contents, config, config_min):
     if not text:
         raise RuntimeError(
             f"Gemini 응답이 비어 있습니다 (finish_reason={finish_reason or '알 수 없음'}). "
-            "폴백 체인의 모든 모델이 답변 없이 종료했습니다. 잠시 후 'rerun-review' 라벨로 재시도하세요."
+            "폴백 체인의 모든 모델이 답변 없이 종료했습니다. 잠시 후 '/재검토' 댓글로 재시도하세요."
         )
     return response, text, used_model, finish_reason
 
@@ -285,7 +285,7 @@ def run_paper_review(title: str, body: str, api_key: str) -> str:
         raise RuntimeError(
             "검토할 논문 URL 이 없습니다 (논문 PDF 링크·웹페이지 URL·첨부 PDF 모두 없음). "
             "Gemini API 를 호출하지 않고 종료했습니다. 이슈 폼을 채우거나 PDF 를 첨부한 뒤 "
-            "'rerun-review' 로 재시도하세요."
+            "'/재검토' 댓글로 재시도하세요."
         )
 
     client = genai.Client(api_key=api_key)
@@ -344,7 +344,7 @@ def run_paper_review(title: str, body: str, api_key: str) -> str:
         if not url:
             raise RuntimeError(
                 "첨부/링크에서 PDF 를 확인하지 못했습니다. 논문 PDF 직접 링크를 넣거나, "
-                "이슈 작성 화면에서 논문 PDF 파일을 드래그&드롭으로 첨부한 뒤 'rerun-review' 로 재시도하세요."
+                "이슈 작성 화면에서 논문 PDF 파일을 드래그&드롭으로 첨부한 뒤 '/재검토' 댓글로 재시도하세요."
             )
         if is_blocked_host(url):
             print(f"[diag] 봇 차단 가능 호스트: {url}", file=sys.stderr)
@@ -412,7 +412,7 @@ def run_paper_review(title: str, body: str, api_key: str) -> str:
     if truncated:
         parts.append(
             "\n> ⚠️ 모델 출력이 토큰 한도로 중간에 잘렸을 수 있습니다. "
-            "`rerun-review` 라벨로 재검토하세요."
+            "`/재검토` 댓글로 다시 검토하세요."
         )
     parts.append(
         "\n---\n"

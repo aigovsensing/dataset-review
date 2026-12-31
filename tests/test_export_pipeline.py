@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import export_dataset_reviews as E  # noqa: E402
+import export_paper_reviews as P  # noqa: E402
+import gemini_health as G  # noqa: E402
 import review_watchdog as W  # noqa: E402
 import site_health as H  # noqa: E402
 
@@ -46,6 +48,22 @@ class BulkCommentsTest(unittest.TestCase):
             self.assertEqual(E.issue_comments("o/r", {"number": 1, "comments": 1}, "t", {1: ["one"]}), ["one"])
             self.assertEqual(E.issue_comments("o/r", {"number": 2, "comments": 0}, "t", {}), [])
             self.assertEqual(get.call_count, 2)
+
+
+class ResultSelectionTest(unittest.TestCase):
+    def test_a_valid_result_outranks_a_failed_run(self) -> None:
+        for labels, status in ((["reviewed", "review-failed"], "reviewed"), (["review-failed"], "review-failed"), (["reviewing"], "reviewing"),
+                               (["reviewed", "reviewing"], "reviewed"), (["review-failed", "reviewing"], "review-failed"), ([], "pending")):
+            self.assertEqual(E.status_from_labels(["dataset-review", *labels]), status)
+        self.assertIs(P.status_from_labels, E.status_from_labels)
+
+    def test_only_the_workflow_can_publish_a_result(self) -> None:
+        def by(login, body):
+            return {"user": {"login": login}, "body": body}
+        for module, pick, marker in ((E, E.latest_review_comment, E.REVIEW_MARKER), (P, P.latest_result_comment, "종합의견")):
+            real, fake = by("github-actions[bot]", f"{marker} 진짜"), by("someone", f"{marker} 가짜")
+            self.assertEqual(pick([real, fake]), real["body"], module.__name__)
+            self.assertEqual(pick([fake, {"user": None, "body": marker}]), "")
 
 
 class WriteOutputsTest(unittest.TestCase):
@@ -143,7 +161,8 @@ class WatchdogTest(unittest.TestCase):
         for expected, issue in (
             (True, self.issue()), (True, self.issue(labels=("review-failed",))), (True, self.issue(labels=("reviewing",))),
             (False, self.issue(labels=("reviewed",))), (False, self.issue(labels=("reviewed", "review-failed"))),
-            (False, self.issue(created_h=80)), (False, self.issue(idle_h=1)), (False, self.issue(pull_request={})),
+            (False, self.issue(created_h=80, labels=("review-failed",))), (False, self.issue(idle_h=1)), (False, self.issue(pull_request={})),
+            (True, self.issue(created_h=9000, idle_h=9000, labels=("dataset-review",))),  # 한 번도 시작되지 않은 이슈는 오래돼도 챙긴다
         ):
             self.assertIs(W.needs_retry(issue, self.NOW), expected, issue)
 
@@ -154,11 +173,16 @@ class WatchdogTest(unittest.TestCase):
         self.assertFalse(W.is_permanent_failure([{"body": "## 검토 실패\n429"}]))
         self.assertFalse(W.is_permanent_failure([]))
 
-    def run_main(self, count: int, **env) -> mock.Mock:
+    def run_main(self, count: int, comments=(), created_h: float = 24, **env) -> mock.Mock:
         now = datetime.now(timezone.utc)
         self.NOW = now
-        issues = [self.issue(n) for n in range(count)]
-        get = lambda url, _t: [] if "/comments" in url or "paper-review" in url else issues  # noqa: E731
+        issues = [self.issue(n, created_h=created_h) for n in range(count)]
+
+        def get(url: str, _token: str) -> list:
+            if "/comments" in url:
+                return list(comments)
+            page = int(url.split("&page=")[1].split("&")[0])
+            return [] if "paper-review" in url else issues[(page - 1) * 100:page * 100]
         with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "t", "GITHUB_REPOSITORY": "o/r", **env}), \
                 mock.patch.object(W, "gh_get", side_effect=get), mock.patch.object(W, "dispatch") as dispatch, redirect_stdout(StringIO()):
             self.assertEqual(W.main(), 0)
@@ -167,6 +191,15 @@ class WatchdogTest(unittest.TestCase):
     def test_retries_are_capped_and_dry_run_starts_nothing(self) -> None:
         self.assertEqual(self.run_main(9).call_count, W.MAX_PER_RUN)
         self.assertEqual(self.run_main(9, WATCHDOG_DRY_RUN="1").call_count, 0)
+
+    def test_old_issue_is_started_once_and_found_beyond_the_first_page(self) -> None:
+        started = {"user": {"login": "github-actions[bot]"}, "body": "검토를 시작합니다"}
+        question = {"user": {"login": "someone"}, "body": "언제 되나요?"}
+        self.assertEqual(self.run_main(1, comments=[question], created_h=9000).call_count, 1)
+        self.assertEqual(self.run_main(1, comments=[question, started], created_h=9000).call_count, 0)
+        self.assertEqual(self.run_main(1, comments=[started], created_h=24).call_count, 1)  # 최근 이슈는 중단된 뒤에도 다시 시도
+        with mock.patch.object(W, "gh_get", side_effect=[[{}] * 100, [{}] * 3]):
+            self.assertEqual(len(W.list_open_issues("o/r", "dataset-review", "t")), 103)
 
 
 class SiteHealthTest(unittest.TestCase):
@@ -192,6 +225,47 @@ class SiteHealthTest(unittest.TestCase):
         self.assertIn("app.js: 열 수 없습니다", out.getvalue())
         with mock.patch.object(H, "fetch", return_value=fresh), redirect_stdout(StringIO()):
             self.assertEqual(H.main(), 0)
+
+
+class GeminiHealthTest(unittest.TestCase):
+    KEYS = [("GEMINI_API_KEY", "secret-a"), ("GEMINI_API_KEY_B", "secret-b")]
+    CHAINS = {"검색": ["new", "old"], "예비": ["old"], "작성": []}
+
+    def check(self, codes: dict, keys=KEYS) -> tuple[list[str], list[str]]:
+        """codes: (경로 조각, 키) 또는 경로 조각 → 상태 코드. 없으면 200."""
+        def probe(path: str, key: str) -> int:
+            name = "key" if path.startswith("models?") else path.split("/")[1]
+            return codes.get((name, key), codes.get(name, 200))
+        with mock.patch.object(G, "probe", side_effect=probe):
+            return G.check(keys, self.CHAINS)
+
+    def test_healthy(self) -> None:
+        self.assertEqual(self.check({}), ([], []))
+
+    def test_partial_problems_only_warn(self) -> None:
+        errors, warnings = self.check({("key", "secret-a"): 401, ("old", "secret-b"): 503})
+        self.assertEqual((errors, len(warnings)), ([], 1))
+        self.assertIn("GEMINI_API_KEY:", warnings[0])
+        self.assertNotIn("secret", "".join(warnings))
+        self.assertEqual(self.check({("old", "secret-a"): 404}), ([], []))  # 다른 키에서는 쓸 수 있다
+        self.assertEqual(self.check({"key": 0})[0], [])  # 접속 장애는 고장으로 단정하지 않는다
+
+    def test_unusable_states_fail(self) -> None:
+        self.assertEqual(len(self.check({"key": 401})[0]), 1)
+        self.assertEqual(len(self.check({}, keys=[])[0]), 1)
+        errors, warnings = self.check({"old": 404})
+        self.assertEqual((len(errors), len(warnings)), (1, 1))
+        self.assertIn("예비", errors[0])
+
+    def test_probe_never_leaks_the_key(self) -> None:
+        def boom(request, timeout):
+            self.assertNotIn("secret", request.full_url)
+            raise OSError("secret-a")
+        out = StringIO()
+        with mock.patch.object(G.urllib.request, "urlopen", side_effect=boom), mock.patch.object(G.time, "sleep"), \
+                redirect_stdout(out), redirect_stderr(out):
+            self.assertEqual(G.probe("models/x", "secret-a"), 0)
+        self.assertEqual(out.getvalue(), "")
 
 
 if __name__ == "__main__":

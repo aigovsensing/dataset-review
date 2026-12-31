@@ -17,7 +17,7 @@ import re
 import sys
 
 from export_dataset_reviews import (
-    API, gh_get, issue_comments, list_comments_by_issue, parse_model, write_outputs,
+    API, gh_get, is_bot_comment, issue_comments, list_comments_by_issue, parse_model, status_from_labels, write_outputs,
 )
 
 CSV_FIELDS = [
@@ -51,16 +51,9 @@ def latest_result_comment(comments: list[dict]) -> str:
     body = ""
     for c in comments:
         b = c.get("body") or ""
-        if "종합의견" in b:
+        if is_bot_comment(c) and "종합의견" in b:
             body = b  # 마지막(최신) 결과 댓글 사용
     return body
-
-
-def status_from_labels(labels: list[str]) -> str:
-    for name in ("review-failed", "reviewed", "reviewing"):
-        if name in labels:
-            return name
-    return "pending"
 
 
 def _field(body: str, key_regex: str) -> str:

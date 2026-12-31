@@ -3,6 +3,9 @@ name: 오픈 데이터셋 법적 리스크 검토
 on:
   issues:
     types: [opened, labeled]
+  # 라벨을 붙일 권한이 없는 요청자도 이슈에 '/재검토'(또는 '/rerun') 댓글을 달아 다시 검토할 수 있다.
+  issue_comment:
+    types: [created]
   # 이슈 번호를 지정해 다시 실행한다. 수동 실행과 자동 재시도(review-watchdog.yml)가 함께 쓴다.
   workflow_dispatch:
     inputs:
@@ -19,12 +22,16 @@ on:
 #     되어 이중 호출 위험이 없으므로 취소가 불필요하다. false 로 두어 opened run 이
 #     끝까지 검토를 마치도록 한다.
 concurrency:
-  # 검토를 실행하지 않는 라벨 이벤트는 run_id 로 별도 그룹에 둔다. 한 그룹에서 대기할 수 있는 실행은 하나뿐이라,
+  # 검토를 실행하지 않는 라벨·댓글 이벤트는 run_id 로 별도 그룹에 둔다. 한 그룹에서 대기할 수 있는 실행은 하나뿐이라,
   # 같은 그룹이면 곧 skip 될 라벨 이벤트가 대기 중이던 opened 실행을 밀어내 취소시킬 수 있다.
   group: >-
     dataset-review-${{ github.event.issue.number || inputs.issue_number }}-${{
     (github.event_name == 'workflow_dispatch' || github.event.action == 'opened' ||
-    github.event.label.name == 'rerun-review') && 'review' || github.run_id }}
+    github.event.label.name == 'rerun-review' ||
+    ((startsWith(github.event.comment.body, '/재검토') || startsWith(github.event.comment.body, '/rerun')) &&
+    (github.event.comment.user.login == github.event.issue.user.login ||
+    contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)))) &&
+    'review' || github.run_id }}
   cancel-in-progress: false
 
 permissions:
@@ -43,14 +50,20 @@ jobs:
     #     - opened: 신규 이슈이고 아직 'reviewed' 가 아닐 때 1회.
     #     - labeled: 'rerun-review'(재검토)가 새로 붙었을 때만 실행. (워크플로 자신이
     #       붙이는 reviewing/reviewed 라벨은 제외되어 자기 재트리거를 막는다.)
-    #  4) workflow_dispatch: 이슈 번호를 지정한 실행(라벨 확인은 '이슈 불러오기' 단계에서 한다).
+    #  4) issue_comment: 이슈 작성자나 저장소 구성원이 '/재검토' 또는 '/rerun' 댓글을 달았을 때.
+    #     아무나 남의 이슈를 반복 실행해 쿼터를 소진하지 못하게 작성자·구성원으로 제한한다.
+    #  5) workflow_dispatch: 이슈 번호를 지정한 실행(라벨 확인은 '이슈 불러오기' 단계에서 한다).
     if: >
       github.event_name == 'workflow_dispatch' ||
       ( contains(github.event.issue.labels.*.name, 'dataset-review') &&
       ( ( github.event.action == 'opened' &&
           !contains(github.event.issue.labels.*.name, 'reviewed') ) ||
         ( github.event.action == 'labeled' &&
-          github.event.label.name == 'rerun-review' ) ) )
+          github.event.label.name == 'rerun-review' ) ||
+        ( github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+          ( startsWith(github.event.comment.body, '/재검토') || startsWith(github.event.comment.body, '/rerun') ) &&
+          ( github.event.comment.user.login == github.event.issue.user.login ||
+            contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) ) ) ) )
     runs-on: ubuntu-latest
     # 실측 최장 22분(중앙값 1분 미만). 멈춘 실행이 기본 제한 6시간 동안 이슈를 '검토 중'으로 잡아 두지 않게 한다.
     timeout-minutes: 60
@@ -168,7 +181,7 @@ jobs:
             printf '%s\n\n%s\n\n%s\n' \
               "## ⚠️ 자동 법적 리스크 검토 실패" \
               "검토가 결과를 만들지 못하고 중단되었습니다(시간 초과 또는 실행 환경 오류). [실행 기록]($RUN_URL)에서 원인을 확인할 수 있습니다." \
-              "잠시 후 \`rerun-review\` 라벨을 추가하면 다시 검토합니다. 새로 요청된 이슈는 며칠 동안 하루 한 번 자동으로 재시도합니다." > review.md
+              "잠시 후 이 이슈에 \`/재검토\` 라고 댓글을 달면 다시 검토합니다. 새로 요청된 이슈는 며칠 동안 하루 한 번 자동으로 재시도합니다." > review.md
           fi
 
       - name: 검토 결과 이슈 댓글 등록

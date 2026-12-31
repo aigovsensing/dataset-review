@@ -190,7 +190,7 @@ def compose_bilingual(en: str, ko: str, limit: int = 64000) -> str:
 def english_unavailable_notice() -> str:
     return (
         "> ℹ️ **English translation was unavailable this time**, so the original Korean review is shown below. "
-        "Add the `rerun-review` label to retry.\n\n"
+        "Comment `/rerun` on this issue to retry.\n\n"
     )
 
 
@@ -219,6 +219,6 @@ def english_failure_notice(exc: Exception) -> str:
     return (
         "## ⚠️ Automated legal-risk review failed\n\n"
         f"{cause}\n\n"
-        "After fixing the cause, add the `rerun-review` label to this issue to run the review again. "
+        "After fixing the cause, comment `/rerun` on this issue to run the review again. "
         "(The original Korean error details follow.)\n\n---\n\n"
     )

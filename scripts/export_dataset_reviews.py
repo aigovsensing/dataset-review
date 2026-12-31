@@ -158,10 +158,15 @@ def issue_comments(repo: str, issue: dict, token: str, grouped: dict[int, list[d
     return gh_get(f"{API}/repos/{repo}/issues/{number}/comments?per_page=100", token)
 
 
+def is_bot_comment(comment: dict) -> bool:
+    """검토 워크플로가 등록한 댓글인가. 누구나 댓글을 달 수 있으므로, 사람이 결과 양식을 흉내 낸 댓글은 집계하지 않는다."""
+    return (comment.get("user") or {}).get("login") == "github-actions[bot]"
+
+
 def latest_review_comment(comments: list[dict]) -> str:
     body = ""
     for c in comments:
-        if REVIEW_MARKER in (c.get("body") or ""):
+        if is_bot_comment(c) and REVIEW_MARKER in (c.get("body") or ""):
             body = c["body"]  # 마지막(최신) 검토 댓글을 사용
     return body
 
@@ -224,7 +229,11 @@ def clean(cell: str) -> str:
 
 
 def status_from_labels(labels: list[str]) -> str:
-    for name in ("review-failed", "reviewed", "reviewing"):
+    """이슈 라벨을 상태 하나로 줄인다(논문 집계와 공용).
+
+    reviewed 와 review-failed 가 함께 있으면 유효한 결과가 있고 그 전후의 다른 실행만 실패한 것이므로 완료로 본다.
+    """
+    for name in ("reviewed", "review-failed", "reviewing"):
         if name in labels:
             return name
     return "pending"

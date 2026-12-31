@@ -71,8 +71,8 @@ gh label create rerun-review   --repo $R --color 5319e7 --description "Force a r
 
 ### 4. Request a review
 Open the homepage, switch to **English**, fill in the *Request Review* tab and press the button. A GitHub issue form opens
-pre-filled; click *Submit new issue* and a report is posted within **1–3 minutes**. To review again, add the
-`rerun-review` label to the issue.
+pre-filled; click *Submit new issue* and a report is posted within **1–3 minutes**. To review again, comment
+`/rerun` on the issue (the person who opened it and repository members can do this).
 
 ### Run it locally once
 

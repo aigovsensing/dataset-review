@@ -57,12 +57,12 @@ sequenceDiagram
         G->>I: ⑦′ 실패 안내 댓글 + review-failed 라벨
     end
     U->>I: ⑧ 결과 열람 (홈페이지 게시판 또는 이슈 댓글)
-    Note over U,I: 재검토가 필요하면 rerun-review 라벨을 붙여 다시 실행
+    Note over U,I: 재검토가 필요하면 /재검토 댓글을 달아 다시 실행
 ```
 
 > **핵심 원칙**: *검토는 자동, 최종 판단의 책임은 사람.* 본 검토는 참고 자료이며 법률 자문을
 > 대체하지 않습니다. 무료 티어 보호를 위해 검토 1건당 Gemini 호출은 **정확히 1회**이고, 실패는
-> `review-failed` 라벨로 명확히 표시되며 재검토는 `rerun-review` 라벨로만 실행됩니다.
+> `review-failed` 라벨로 명확히 표시되며 재검토는 `/재검토` 댓글이나 `rerun-review` 라벨로만 실행됩니다.
 
 ## ⚙️ 동작 흐름 (Operation Flow)
 
@@ -87,14 +87,14 @@ flowchart TD
     J --> K(["홈페이지·이슈 열람 · CSV 집계"])
 ```
 
-- **트리거 판정(누구나 사용 가능)**: ① `dataset-review` 라벨 + ② `opened`(신규)·`rerun-review` 이벤트
+- **트리거 판정(누구나 사용 가능)**: ① `dataset-review` 라벨 + ② `opened`(신규)·`rerun-review` 라벨·`/재검토` 댓글(작성자·구성원) 이벤트
   — **둘 다 충족**하면 작성자 권한과 무관하게 검토를 실행합니다. 작성자 권한(`author_association`)
   검사는 하지 않으므로 외부인 이슈도 자동 검토됩니다.
 - **모델 폴백**: `gemini-flash-latest` → `gemini-3.7-flash` → `gemini-3.6-flash` → `gemini-3.5-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-2.5-flash` → `gemini-2.5-flash-lite` (품질 우선 → 안정성 하강).
   `429`(쿼터 소진)·사용 불가면 다음 모델로 자동 폴백합니다. 별칭 호출이 실패해도 **최신 세대(`gemini-3.7-flash`/`gemini-3.6-flash`)를 명시적으로 시도**해 2.5 로 내려가기 전 최신 세대를 최대한 유지합니다. 무료 티어에서 **3.x 로 결과를 받으려면** → [하이브리드 2패스](models-and-quota.md#무료로-3x-결과-받기--하이브리드-2패스-gemini_writer_model).
 - **잘림 대응**: 출력이 `MAX_TOKENS`로 잘리면 같은 모델로 **1회 재생성**합니다.
 - **결과 분기**: 성공 → `reviewed` 라벨 + 검토 보고서 댓글 / 실패(모든 모델 쿼터 소진 등) →
-  `review-failed` 라벨 + 실패 댓글(`rerun-review`로 재시도).
+  `review-failed` 라벨 + 실패 댓글(`/재검토` 댓글로 재시도).
 
 ### 설계 특징
 
@@ -145,6 +145,7 @@ flowchart TD
 | `.github/workflows/dataset-review.yml` | 이슈 생성 시 검토를 실행하는 GitHub Actions 워크플로 |
 | `.github/workflows/export-reviews.yml` | 검토 결과를 CSV/JSON 으로 집계·커밋하는 워크플로(검토 완료 시·라벨 변경 시·매일·수동) |
 | `.github/workflows/review-watchdog.yml` + `scripts/review_watchdog.py` | 실행되지 않았거나 실패한 최근 이슈를 하루 한 번 자동 재시도 |
+| `scripts/gemini_health.py` | Gemini 키가 유효하고 검토용 모델이 아직 제공되는지 매일 점검(`review-watchdog.yml`). 생성 쿼터를 쓰지 않음 |
 | `scripts/site_health.py` | 홈페이지가 열리고 집계가 36시간 이내인지 매일 점검(`review-watchdog.yml`). 문제가 있으면 실행이 실패로 표시됨 |
 | `scripts/commit_data.sh` | 집계 파일만 커밋·푸시(다른 커밋과 겹치면 그 위에 다시 얹어 재시도) |
 | `scripts/dataset_review.py` | Gemini 호출 + 검토 보고서 생성 스크립트 |

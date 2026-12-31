@@ -103,7 +103,7 @@ class ReviewStepsTest(unittest.TestCase):
                 ok, log = self.run_job(name, **kwargs)
                 self.assertFalse(ok)
                 self.assertIn("검토가 결과를 만들지 못하고 중단되었습니다", log)
-                self.assertIn("`rerun-review`", log)
+                self.assertIn("`/재검토`", log)
                 self.assertIn("--remove-label reviewing", log)
                 self.assertIn("--add-label review-failed", log)
 

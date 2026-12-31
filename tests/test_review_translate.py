@@ -268,7 +268,7 @@ class NoticeTest(unittest.TestCase):
         self.assertIn("quota", RT.english_failure_notice(E(429, "RESOURCE_EXHAUSTED")))
         self.assertIn("authentication", RT.english_failure_notice(E(403, "PERMISSION_DENIED")))
         self.assertIn("overload", RT.english_failure_notice(E(503, "UNAVAILABLE")))
-        self.assertIn("rerun-review", RT.english_failure_notice(RuntimeError("x")))
+        self.assertIn("/rerun", RT.english_failure_notice(RuntimeError("x")))
 
 
 if __name__ == "__main__":

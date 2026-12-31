@@ -1236,7 +1236,7 @@ def run_review(title: str, body: str, api_key: str) -> str:
         raise RuntimeError(
             "검토할 데이터셋 정보가 없습니다 (명칭·URL 모두 미입력). "
             "Gemini API 를 호출하지 않고 종료했습니다. "
-            "이슈 폼 항목을 채워 이슈를 수정한 뒤 'rerun-review' 라벨을 붙여 재시도하세요."
+            "이슈 폼 항목을 채워 이슈를 수정한 뒤 '/재검토' 댓글을 달아 재시도하세요."
         )
 
     user_prompt = build_user_prompt(title, fields)
@@ -1362,7 +1362,7 @@ def run_review(title: str, body: str, api_key: str) -> str:
         raise RuntimeError(
             f"Gemini 응답이 비어 있습니다 (finish_reason={finish_reason or '알 수 없음'}). "
             "폴백 체인의 모든 모델이 답변 없이 종료했습니다(대개 thinking 예산 소진). "
-            "잠시 후 'rerun-review' 라벨로 재시도하세요."
+            "잠시 후 '/재검토' 댓글로 재시도하세요."
         )
 
     truncated = "MAX_TOKENS" in finish_reason
@@ -1468,7 +1468,7 @@ def run_review(title: str, body: str, api_key: str) -> str:
     if truncated:
         parts.append(
             "\n> ⚠️ 모델 출력이 토큰 한도로 중간에 잘렸을 수 있습니다. "
-            "`rerun-review` 라벨로 재검토하거나 입력 범위를 좁혀 다시 시도하세요."
+            "`/재검토` 댓글로 다시 검토하거나 입력 범위를 좁혀 다시 시도하세요."
         )
     if final_used:
         gen_note = (
@@ -1838,7 +1838,7 @@ def classify_failure(exc: Exception, api_key: str = "", var_name: str = "") -> s
         base_msg = (
             "**원인: Gemini 서버의 일시적 과부하(503/500).** API 키·쿼터 문제가 아니라 "
             "구글 측 일시 장애로, 자동 재시도와 폴백 모델까지 모두 소진된 상태입니다. "
-            "보통 몇 분 뒤 회복되므로 잠시 후 `rerun-review` 라벨로 재시도하세요. "
+            "보통 몇 분 뒤 회복되므로 잠시 후 `/재검토` 댓글로 재시도하세요. "
             "지속되면 [Google Cloud/AI 상태 페이지](https://status.cloud.google.com/)를 확인하거나, "
             "저장소 변수 `GEMINI_DEFAULT_MODEL`/`GEMINI_DEFAULT_FALLBACKS` 를 안정 버전(GA) 모델로 바꿔 보세요."
         )
@@ -1849,7 +1849,7 @@ def classify_failure(exc: Exception, api_key: str = "", var_name: str = "") -> s
         base_msg = (
             "**원인: 인증/권한 오류(401/403).** `GEMINI_API_KEY` Secret 이 없거나 잘못됐거나 "
             "권한이 없습니다. 저장소 Settings → Secrets → Actions 에서 키를 재확인·재발급한 뒤 "
-            "`rerun-review` 라벨로 재시도하세요."
+            "`/재검토` 댓글로 재시도하세요."
         )
         return base_msg + key_note
     if code == 429 or any(m in msg for m in ("resource_exhausted", "quota", "rate limit")):
@@ -1857,18 +1857,18 @@ def classify_failure(exc: Exception, api_key: str = "", var_name: str = "") -> s
             base_msg = (
                 "**원인: 선불 크레딧 소진(429).** 연결된 프로젝트의 선불 크레딧(Prepayment credits)이 "
                 "모두 소진되었습니다. AI Studio(https://ai.studio/projects)에서 결제 상태를 확인하고 "
-                "크레딧을 충전한 뒤 `rerun-review` 라벨로 재시도하세요."
+                "크레딧을 충전한 뒤 `/재검토` 댓글로 재시도하세요."
             )
             return base_msg + key_note
         base_msg = (
             "**원인: 쿼터/레이트리밋 초과(429).** 폴백 모델들의 무료 일일 쿼터까지 모두 "
             "소진됐을 수 있습니다. 쿼터가 회복되는 다음 날 재시도하거나, 유료 티어/다른 키로 "
-            "전환한 뒤 `rerun-review` 라벨로 재시도하세요."
+            "전환한 뒤 `/재검토` 댓글로 재시도하세요."
         )
         return base_msg + key_note
     base_msg = (
         "관리자에게 문의하거나, 저장소 설정(GEMINI_API_KEY Secret, API 쿼터)을 확인 후 "
-        "`rerun-review` 라벨을 추가해 재시도하세요."
+        "`/재검토` 댓글을 달아 재시도하세요."
     )
     return base_msg + key_note
 

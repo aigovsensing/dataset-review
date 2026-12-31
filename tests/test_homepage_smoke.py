@@ -218,6 +218,27 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(out["failed"], ["#2"])
         self.assertIn("이 상태의 검토가 없습니다", out["empty"])
 
+    def test_paper_list_falls_back_to_exported_data(self) -> None:
+        out = self.open("#how", """
+          window.fetch = (u, o) => String(u).includes("api.github.com") ? Promise.resolve(new Response("{}", { status: 403 })) : realFetch(u, o);
+          location.hash = "paper-results"; await wait(); await wait(); await wait();
+          return { items: $$("#tab-paper-results .paper-item").length, done: $$("#tab-paper-results .pbadge.ok").length,
+                   text: document.querySelector("#tab-paper-results").innerText };""", ready=".tab")
+        papers = json.loads((DOCS / "data" / "papers.json").read_text(encoding="utf-8"))["rows"]
+        self.assertEqual(out["items"], len(papers))
+        self.assertEqual(out["done"], sum(p["status"] == "reviewed" for p in papers))
+        self.assertIn("자동 집계 데이터로 표시합니다", out["text"])
+
+    def test_live_issue_with_a_result_is_not_shown_as_failed(self) -> None:
+        out = self.open("#how", """
+          const issue = (n, ...l) => ({ number: n, title: "t" + n, html_url: "https://github.com/o/r/issues/" + n, state: "open", comments: 1,
+            created_at: "2026-01-01T00:00:00Z", labels: l.map((name) => ({ name })) });
+          window.fetch = (u, o) => String(u).includes("api.github.com") ? Promise.resolve(new Response(JSON.stringify(
+            [issue(2, "review-failed", "reviewed"), issue(1, "review-failed")]), { status: 200 })) : realFetch(u, o);
+          location.hash = "results"; await wait(); await wait(); await wait();
+          return $$("#results-list .badge").map((e) => e.className);""", ready=".tab")
+        self.assertEqual(out, ["badge done", "badge fail"])
+
     def test_english_table_controls_are_translated(self) -> None:
         out = self.open("#dashboard/table", """await wait(); return $$(".dash-tools, .dash-filter, .dash-table thead, .dash-stale, .lit-caution, #results-status")
           .map((e) => e.innerText).join("\\n");""", lang="en", age_days=5, rows=[row(1, "a", "사용 가능", "확인 불가")])

@@ -419,7 +419,7 @@
   }
 
   // 이미 검토된 데이터셋일 때: 신규 이슈를 만들지 않고, 기존 이슈 주소와
-  // rerun-review(재검토) 라벨 안내를 보여준다.
+  // 재검토 방법을 보여준다.
   function showDuplicateNotice(existing, values) {
     const el = $("#request-notice");
     if (!el) return;
@@ -433,10 +433,10 @@
       `<p class="dup-issue">📌 등록된 이슈: ` +
       `<a href="${url}" target="_blank" rel="noopener">#${existing.number} ${title}</a></p>` +
       `<div id="dup-verdict"></div>` +
-      `<p>다시 검토하려면 위 이슈로 이동한 뒤 <code>rerun-review</code> 라벨을 추가(체크)하세요. ` +
-      `라벨이 붙는 즉시 재검토가 자동으로 실행됩니다.</p>` +
+      `<p>다시 검토하려면 위 이슈로 이동해 <code>/재검토</code> 라고 댓글을 다세요. ` +
+      `이슈를 등록한 사람과 저장소 구성원이 쓸 수 있으며, 바로 재검토가 시작됩니다.</p>` +
       `<div class="dup-actions">` +
-      `<a class="btn primary small" href="${url}" target="_blank" rel="noopener">이슈로 이동해 재검토(rerun-review) →</a>` +
+      `<a class="btn primary small" href="${url}" target="_blank" rel="noopener">이슈로 이동해 재검토 →</a>` +
       `<button type="button" id="dup-force" class="btn ghost small">그래도 새 이슈로 요청</button>` +
       `</div>` +
       `<p class="dim dup-hint">※ 동명의 다른 데이터셋이라면 ‘그래도 새 이슈로 요청’ 으로 새로 등록할 수 있습니다.</p>` +
@@ -634,11 +634,31 @@
     const api = `https://api.github.com/repos/${owner}/${repo}/issues?labels=${encodeURIComponent(
       paperLabel
     )}&state=all&per_page=100&sort=created&direction=desc`;
+    let notice = "";
     fetch(api, { headers: apiHeaders() })
       .then((res) => {
         if (!res.ok) throw new Error("paper issues " + res.status);
         return res.json();
       })
+      // API 가 막히면(공용 IP 요청 한도 등) 같은 사이트의 집계 데이터로 목록을 보여준다.
+      .catch(() =>
+        fetch("data/papers.json", { cache: "no-cache" })
+          .then((res) => {
+            if (!res.ok) throw new Error("papers.json " + res.status);
+            return res.json();
+          })
+          .then((data) => {
+            const when = data.exported_at ? new Date(data.exported_at).toLocaleString(LOCALE) : "";
+            notice = `<p class="dim">${escapeHtml(
+              when
+                ? t("📁 GitHub API 대신 자동 집계 데이터로 표시합니다 ({when} 기준, 매일 갱신).", { when })
+                : t("📁 GitHub API 대신 자동 집계 데이터로 표시합니다.")
+            )}</p>`;
+            return (data.rows || []).map((r) => ({
+              number: r.issue, title: r.title, html_url: r.url, created_at: r.created_at, state: r.state,
+              labels: [r.status],
+            }));
+          }))
       .then((issues) => {
         const rows = (issues || []).filter((i) => !i.pull_request);
         if (!rows.length) {
@@ -646,7 +666,7 @@
             '<p class="dim">아직 논문 검토 결과가 없습니다. 첫 논문을 검토 요청해 보세요.</p>' + paperGhLink;
           return;
         }
-        box.innerHTML = rows.map((i) => {
+        box.innerHTML = notice + rows.map((i) => {
           const date = i.created_at ? new Date(i.created_at).toLocaleDateString(LOCALE) : "";
           const labels = (i.labels || []).map((l) => (typeof l === "string" ? l : l.name));
           let badge = '<span class="pbadge warn">대기</span>';
@@ -1060,16 +1080,17 @@
   }
 
   function statusBadge(labels) {
-    const names = labels.map((l) => l.name);
-    if (names.includes("review-failed")) return '<span class="badge fail">검토 실패</span>';
-    if (names.includes("reviewed")) return '<span class="badge done">검토 완료</span>';
-    if (names.includes("reviewing")) return '<span class="badge prog">검토 중</span>';
+    const status = issueStatus(labels);
+    if (status === "reviewed") return '<span class="badge done">검토 완료</span>';
+    if (status === "review-failed") return '<span class="badge fail">검토 실패</span>';
+    if (status === "reviewing") return '<span class="badge prog">검토 중</span>';
     return '<span class="badge wait">대기</span>';
   }
 
+  // reviewed 와 review-failed 가 함께 있으면 유효한 결과가 있으므로 완료로 본다(status_from_labels 와 같은 규칙).
   function issueStatus(labels) {
     const names = (labels || []).map((l) => l.name);
-    return ["review-failed", "reviewed", "reviewing"].find((n) => names.includes(n)) || "pending";
+    return ["reviewed", "review-failed", "reviewing"].find((n) => names.includes(n)) || "pending";
   }
 
   // 목록에 판정을 덧붙인다(부가 정보라 실패해도 목록은 그대로 둔다).
