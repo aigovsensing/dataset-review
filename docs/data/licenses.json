@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-31T13:23:18Z",
+ "checked_at": "2026-12-31T13:28:29Z",
  "failed": 0,
  "repos": {
   "Ahren09/ToolAlpaca": {
@@ -639,7 +639,7 @@
   {
    "issue": 444,
    "repo": "FudanSELab/ClassEval",
-   "result": "일치",
+   "result": "다름",
    "license": "mit",
    "checked_at": "2026-12-31T11:35:05Z"
   },
