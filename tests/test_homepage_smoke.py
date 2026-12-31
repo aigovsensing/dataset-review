@@ -175,6 +175,25 @@ class HomepageSmokeTest(unittest.TestCase):
         en = self.open("#dashboard/table?q=%2331", scenario, rows=rows, lang="en")
         self.assertNotRegex(en["all"]["text"], "[가-힣]")
 
+    def test_quick_find_answers_on_the_first_screen(self) -> None:
+        rows = [row(9, "GSM8K", "사용 가능", hf_repo="openai/gsm8k"), row(8, "GSM8K-Platinum", "추가 검토 필요"), {**row(7, "Waiting", ""), "status": "pending"}]
+        scenario = """
+          const box = document.querySelector("#quick-input"), r = {};
+          const type = async (v) => { box.value = v; box.dispatchEvent(new Event("input")); await new Promise((d) => setTimeout(d, 220)); await wait(); await wait();
+            const e = document.querySelector("#quick-result"); return [$$("#quick-result .suggest-name").map((x) => x.textContent), e.innerText, e.querySelectorAll("img").length]; };
+          r.url = await type("https://huggingface.co/datasets/openai/gsm8k"); r.name = await type("gsm"); r.wait = await type("waiting");
+          r.none = await type("<img src=x onerror=alert(1)>"); r.empty = await type("g");
+          await type("gsm8k"); box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" })); await wait(); await wait();
+          r.opened = [names(), $$("#dash-tbody .detail-row:not([hidden])").length];
+          return r;"""
+        out = self.open("#dashboard", scenario, rows=rows)
+        self.assertEqual((out["url"][0], out["name"][0]), (["GSM8K", "GSM8K-Platinum"],) * 2)
+        self.assertIn("아직 결과가 없습니다. #7", out["wait"][1])
+        self.assertEqual((out["none"][0], out["none"][2]), ([], 0))
+        self.assertIn("검토한 적이 없습니다", out["none"][1])
+        self.assertEqual((out["empty"][1], out["opened"]), ("", [["GSM8K"], 1]))
+        self.assertNotRegex(" ".join(x[1] for x in self.open("#dashboard", scenario, rows=rows, lang="en").values() if isinstance(x[1], str)), "[가-힣]")
+
     def test_citations_leave_no_marks_in_the_table(self) -> None:
         a, b = "[1](https://e.org/a)", "[출처 2](https://e.org/b)"
         cells = [f"수집 {a}, {b}", f"적용 {a}, {b}, 단 일부 {b}.", f"명시됨 ({a}, {b}).", f"높음. ({b}, [출처 6], [출처 9])", f"(예시 {a})", "범위 [0, 1] 값"]

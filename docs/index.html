@@ -307,6 +307,12 @@
             <button id="dash-refresh" class="btn ghost small" type="button">새로고침</button>
           </div>
         </div>
+        <div id="quick-find" class="quick-find">
+          <label for="quick-input">이 데이터셋, 써도 될까?</label>
+          <input id="quick-input" class="results-search" type="search" autocomplete="off"
+                 placeholder="🔍 데이터셋 이름이나 Hugging Face 주소" />
+          <div id="quick-result" aria-live="polite"></div>
+        </div>
         <p class="dim">검토 완료된 데이터셋의 <strong>종합의견</strong>(라이선스 · 데이터 생성/수집 방식 · 개인정보 포함 여부)과
           이용자가 GitHub 이슈에서 선택한 <strong>AI 자동리뷰 결과 만족도</strong>(High · Medium · Low · Bad)를
           집계·시각화한 현황입니다. 각 항목의 <strong>확인 결과 · 내부 판단 · 판단 근거</strong>를 데이터셋별로 열람할 수 있습니다.

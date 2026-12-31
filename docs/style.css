@@ -1004,6 +1004,12 @@ table.detail-table .src-link.expired, .lit-detail .src-link.expired { color: var
 .st-risk-num a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .result-badges .lit-caution, .suggest-row .lit-caution { margin-top: 0; }
 @media (max-width: 600px) { .result-badges { justify-content: flex-start; } }
+.quick-find { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.quick-find label { display: block; font-weight: 700; margin-bottom: 8px; }
+.quick-find .results-search { width: 100%; }
+.quick-find p { margin: 10px 0 4px; font-size: 0.88rem; }
+.quick-find .suggest-row { margin-top: 6px; }
+.quick-find a:not(.suggest-row) { color: var(--primary-text); }
 .name-suggest { margin: -6px 0 16px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
 .name-suggest[hidden] { display: none; }
 .name-suggest p { margin: 0 0 6px; font-size: 0.84rem; }
@@ -1084,7 +1090,7 @@ table.dash-table tr.ds-row:focus-visible, .th-sort:focus-visible { outline: 2px 
 #print-sheet { display: none; }
 @media print {
   body { background: #fff; font-size: 10.5pt; }
-  .site-header, .site-footer, .mode-switch, .tabs, .btn, .chip, .dash-subnav, .dash-filter, .dash-tools, .results-pager,
+  .site-header, .site-footer, .mode-switch, .tabs, .quick-find, .btn, .chip, .dash-subnav, .dash-filter, .dash-tools, .results-pager,
   .results-controls, .cell-tip, #login-overlay { display: none !important; }
   .card { border: 0; box-shadow: none; padding: 0; }
   .dash-table-wrap { overflow: visible; }

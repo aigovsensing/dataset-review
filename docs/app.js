@@ -605,6 +605,34 @@
     }).catch(() => { box.hidden = true; }); // 집계를 못 받아도 검토 요청은 그대로 가능
   }
 
+  // ---- 대시보드 첫 화면의 빠른 조회: 이름이나 주소를 입력하면 판정을 바로 보여준다 ----
+  const requestLink = (name, url) => "#request?" + new URLSearchParams({ name, repo: url });
+  const quickInput = $("#quick-input");
+  let quickTimer = 0;
+  function runQuickFind() {
+    const box = $("#quick-result");
+    const [entry] = lookupEntries(quickInput.value);
+    if (!entry || compactName(entry.input).length < 2) { box.innerHTML = ""; return; }
+    const term = quickInput.value;
+    loadReviewRows().then((rows) => {
+      if (quickInput.value !== term) return; // 그사이 더 입력했으면 다음 호출이 그린다
+      const { hit, waiting } = lookupOne(rows, entry);
+      const more = similarReviews(rows, entry.name, 6).filter((r) => r !== hit);
+      box.innerHTML = (hit ? suggestionHtml(hit) : waiting
+        ? `<p><span>🕒 요청했지만 아직 결과가 없습니다.</span> <a href="${escapeHtml(waiting.url || `${repoUrl}/issues/${waiting.issue}`)}" target="_blank" rel="noopener">#${waiting.issue}</a></p>`
+        : `<p><span>검토한 적이 없습니다.</span> <a href="${escapeHtml(requestLink(entry.name === entry.url ? "" : entry.name, entry.url))}">검토 요청 →</a></p>`) +
+        (more.length ? `<p class="dim">이름이 비슷한 검토입니다. 같은 데이터셋인지 확인하세요.</p>${more.slice(0, 5).map(suggestionHtml).join("")}` : "");
+    }).catch(() => { box.innerHTML = '<p class="dim">집계 데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.</p>'; });
+  }
+  if (quickInput) {
+    quickInput.addEventListener("input", () => { clearTimeout(quickTimer); quickTimer = setTimeout(runQuickFind, 150); });
+    quickInput.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || !quickInput.value.trim()) return;
+      const first = $("#quick-result .suggest-row");
+      if (first) first.click(); else runQuickFind();
+    });
+  }
+
   // #request?name=…&repo=… 로 열면 명칭·저장소 칸을 채운다(여러 개 조회의 '검토 요청' 링크, 사내 위키 링크 등).
   function prefillRequest(p) {
     if (!p.get("name") && !p.get("repo")) return;
@@ -2928,7 +2956,7 @@
 
   let lookupResults = [];
   function lookupRowHtml(x) {
-    const ask = "#request?" + new URLSearchParams({ name: x.name === x.url ? "" : x.name, repo: x.url });
+    const ask = requestLink(x.name === x.url ? "" : x.name, x.url);
     const issue = (r) => `<a href="${escapeHtml(r.url || `${repoUrl}/issues/${r.issue}`)}" target="_blank" rel="noopener">#${r.issue}</a>`;
     const body = x.hit
       ? suggestionHtml(x.hit) + (x.others.length
