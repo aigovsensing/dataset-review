@@ -28,11 +28,13 @@ if [ "$1" = api ]; then
 fi
 echo "$*" >> "$GH_LOG"
 if [ "$2" = comment ] && [ -n "$FAKE_NOTICE_FAIL" ]; then exit 1; fi
+if [ -n "$FAKE_LABEL_FAIL" ] && [[ "$*" == *"--add-label reviewed"* ]] && [ "$(grep -c "add-label reviewed" "$GH_LOG")" -lt 2 ]; then exit 1; fi
 '''
 LOADED = "steps.load_issue.outcome != 'failure'"
 CONDITIONS = {
     "": lambda s: s["ok"],
     "github.event_name == 'workflow_dispatch'": lambda s: s["ok"] and s["dispatch"],
+    "github.event_name != 'workflow_dispatch'": lambda s: s["ok"] and not s["dispatch"],
     f"${{{{ !cancelled() && {LOADED} }}}}": lambda s: s["outcome"].get("load_issue") != "failure",
     f"${{{{ always() && {LOADED} }}}}": lambda s: s["outcome"].get("load_issue") != "failure",
     "steps.run_review.outcome != 'success'": lambda s: s["ok"] and s["outcome"].get("run_review") != "success",
@@ -41,7 +43,8 @@ CONDITIONS = {
 
 @unittest.skipUnless(yaml and shutil.which("jq") and shutil.which("bash"), "PyYAML·jq·bash 필요")
 class ReviewStepsTest(unittest.TestCase):
-    def run_job(self, name: str, review: str, *, dispatch: bool = False, labels: tuple[str, ...] = (), pip_fails=False, **env):
+    def run_job(self, name: str, review: str, *, dispatch: bool = False, labels: tuple[str, ...] = (), pip_fails=False,
+                body: str = "이벤트 본문", **env):
         """워크플로의 단계를 순서대로 실행하고 (성공 여부, gh 호출 기록)을 돌려준다. review 는 검토 스크립트 대역."""
         job = yaml.safe_load((WORKFLOWS / f"{name}.yml").read_text(encoding="utf-8"))["jobs"]["review"]
         state = {"ok": True, "dispatch": dispatch, "outcome": {}}
@@ -55,14 +58,16 @@ class ReviewStepsTest(unittest.TestCase):
             (root / "issue-src.json").write_text(json.dumps({
                 "title": "불러온 제목", "body": "불러온 본문\n\"따옴표\" $HOME `id`", "labels": [{"name": n} for n in labels],
             }), encoding="utf-8")
+            (root / "event.json").write_text(json.dumps({"issue": {"title": "이벤트 제목", "body": body}, "action": "opened"}), encoding="utf-8")
             log = root / "gh.log"
             log.touch()
             base = {**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "GH_LOG": str(log), "RUNNER_TEMP": tmp,
+                    "GITHUB_EVENT_PATH": str(root / "event.json"),
                     "FAKE_ISSUE": str(root / "issue-src.json"), "GITHUB_REPOSITORY": "o/r", "ISSUE_NUMBER": "7", **env}
             for step in job["steps"]:
                 if "uses" in step or not CONDITIONS[str(step.get("if", ""))](state):
                     continue
-                values = {"ISSUE_TITLE": "" if dispatch else "이벤트 제목", "ISSUE_BODY": "" if dispatch else "이벤트 본문",
+                values = {"ISSUE_FILE": f"{tmp}/issue.json",
                           "REVIEW_OUTCOME": state["outcome"].get("run_review", "skipped"),
                           "COMMENT_OUTCOME": state["outcome"].get("post_comment", "skipped")}
                 step_env = {k: values.get(k, "") if "${{" in str(v) else str(v) for k, v in step.get("env", {}).items()}
@@ -82,7 +87,7 @@ class ReviewStepsTest(unittest.TestCase):
 
     def test_success_posts_result_and_clears_previous_failure(self) -> None:
         for name in self.each():
-            ok, log = self.run_job(name, 'echo "결과: $ISSUE_TITLE" > review.md')
+            ok, log = self.run_job(name, 'echo "결과: $(jq -r .title "$ISSUE_FILE")" > review.md')
             self.assertTrue(ok)
             self.assertIn("RESULT repos/o/r/issues/7/comments\n결과: 이벤트 제목", log)
             self.assertIn("--add-label reviewed", log)
@@ -120,9 +125,21 @@ class ReviewStepsTest(unittest.TestCase):
             self.assertNotIn("--add-label reviewed", log)
             self.assertIn("--add-label review-failed", log)
 
+    def test_a_very_long_issue_body_still_starts_the_review(self) -> None:
+        for name in self.each():  # 환경변수로 넘기면 128KB(한글 약 4만 3천 자)에서 단계가 시작되지 않는다
+            ok, log = self.run_job(name, 'jq ".body|length" "$ISSUE_FILE" > review.md', body="가" * 65000)
+            self.assertTrue(ok)
+            self.assertIn("comments\n65000", log)
+
+    def test_the_result_label_is_retried(self) -> None:
+        for name in self.each():
+            ok, log = self.run_job(name, "echo ok > review.md", FAKE_LABEL_FAIL="1")
+            self.assertTrue(ok)
+            self.assertEqual(log.count("--add-label reviewed"), 2)
+
     def test_dispatch_loads_the_issue_by_number(self) -> None:
         for name in self.each():
-            ok, log = self.run_job(name, 'printf "%s|%s" "$ISSUE_TITLE" "$ISSUE_BODY" > review.md', dispatch=True, labels=(name,))
+            ok, log = self.run_job(name, 'jq -r \'.title + "|" + .body\' "$ISSUE_FILE" > review.md', dispatch=True, labels=(name,))
             self.assertTrue(ok)
             self.assertIn('불러온 제목|불러온 본문\n"따옴표" $HOME `id`', log)
 

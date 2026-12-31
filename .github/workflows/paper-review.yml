@@ -75,6 +75,11 @@ jobs:
             exit 1
           fi
 
+      - name: 이슈 내용 준비 (이슈·댓글로 실행된 경우)
+        # 본문은 파일로만 넘긴다. 환경변수 하나는 128KB 까지라, 한글로 4만 자가 넘는 본문이면 다음 단계들이 시작조차 못 한다.
+        if: github.event_name != 'workflow_dispatch'
+        run: jq '.issue' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/issue.json"
+
       - name: Python 설정
         uses: actions/setup-python@v7
         with:
@@ -86,15 +91,11 @@ jobs:
       - name: 검토 시작 알림
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
           REVIEW_ENGLISH_OUTPUT: ${{ vars.REVIEW_ENGLISH_OUTPUT || '' }}
         run: |
-          if [ -f "$RUNNER_TEMP/issue.json" ]; then
-            ISSUE_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/issue.json")"
-          fi
           gh issue edit "$ISSUE_NUMBER" --add-label "reviewing" --repo "$GITHUB_REPOSITORY" || true
           # 영어 이슈 양식(### Paper title / ### Paper PDF …)으로 만든 이슈면 영어로 안내한다.
-          if [ "$REVIEW_ENGLISH_OUTPUT" = "1" ] && printf '%s' "$ISSUE_BODY" | grep -qE '^### (Dataset name|Paper title|Paper PDF / website URL)[[:space:]]*$'; then
+          if [ "$REVIEW_ENGLISH_OUTPUT" = "1" ] && jq -r '.body // ""' "$RUNNER_TEMP/issue.json" | grep -qE '^### (Dataset name|Paper title|Paper PDF / website URL)[[:space:]]*$'; then
             MSG="🤖 The automated paper legal review has started. Please wait a moment (usually 1–3 minutes)."
           else
             MSG="🤖 자동 논문 법무 검토를 시작합니다. 잠시만 기다려 주세요 (보통 1~3분 소요)."
@@ -120,15 +121,9 @@ jobs:
           GEMINI_SERVICE_TIER: ${{ vars.GEMINI_SERVICE_TIER || '' }}
           # 영어 검토 결과(번역) 게시 여부. 기본(미설정)은 한국어만 게시. '1' 이면 영어 이슈 양식 요청에 영어 번역 추가.
           REVIEW_ENGLISH_OUTPUT: ${{ vars.REVIEW_ENGLISH_OUTPUT || '' }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_FILE: ${{ runner.temp }}/issue.json
           REVIEW_OUTPUT: review.md
-        run: |
-          if [ -f "$RUNNER_TEMP/issue.json" ]; then
-            ISSUE_TITLE="$(jq -r '.title' "$RUNNER_TEMP/issue.json")"
-            ISSUE_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/issue.json")"
-          fi
-          python scripts/paper_review.py
+        run: python scripts/paper_review.py
         timeout-minutes: 45
         continue-on-error: true
 
@@ -177,7 +172,11 @@ jobs:
           gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "rerun-review" || true
           # 검토가 성공했더라도 결과 댓글 등록이 실패했으면 reviewed 로 표시하지 않는다.
           if [ "$REVIEW_OUTCOME" = "success" ] && [ "$COMMENT_OUTCOME" = "success" ]; then
-            gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "reviewed" || true
+            # 결과 라벨이 없으면 다음 날 자동 점검이 중단된 검토로 보고 다시 검토한다. 일시 오류에 대비해 재시도한다.
+            for i in 1 2 3; do
+              gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "reviewed" && break
+              sleep $((i * 5))
+            done
             # 이전 실패 표시를 지운다. 남아 있으면 재검토에 성공해도 목록·대시보드에 계속 '실패'로 보인다.
             gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "review-failed" || true
           else

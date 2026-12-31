@@ -60,6 +60,8 @@ CONFIDENCE_LABELS = {
 }
 
 _VERDICT_RE = re.compile(r"(사용 가능|추가 검토 필요|사용 비권고)")
+_BANNER_VERDICT_RE = re.compile(r"^> \*\*내부 검토 결과\*\*.*$", re.M)
+_CELL_RE = re.compile(r"(?<!\\)\|")  # 셀 안의 `\|` 는 글자다
 # 검토 댓글의 모델 표기. 위에서부터 시도한다. 하이브리드는 최종 작성 모델을 대표로 쓴다.
 _MODEL_RES = (
     re.compile(r"최종 작성[^`\n]*`([^`\n]+)`"),             # 하이브리드 2패스
@@ -348,7 +350,9 @@ def parse_review(body: str) -> dict:
     m = _DATASET_RE.search(body)
     if m:
         data["dataset"] = m.group(1).strip()
-    m = _VERDICT_RE.search(body)  # 첫 등장(배너)이 최종 판정
+    # 상단의 판정 줄이 최종 판정이다. 그 줄이 없는 옛 형식만 첫 등장으로 읽는다(데이터셋 이름에 '사용 가능'이 들어 있을 수 있다).
+    banner = _BANNER_VERDICT_RE.search(body)
+    m = _VERDICT_RE.search(banner.group(0) if banner else body)
     if m:
         data["verdict"] = m.group(1)
 
@@ -376,7 +380,7 @@ def parse_review(body: str) -> dict:
         s = line.strip()
         if not s.startswith("|"):
             continue
-        cells = [c.strip() for c in s.strip("|").split("|")]
+        cells = [c.strip() for c in _CELL_RE.split(s.strip("|"))]
         if len(cells) < 4:
             continue
         label = cells[0].replace("**", "").strip()
@@ -481,7 +485,7 @@ def _lit_table_row(sec: str) -> list[str] | None:
             continue
         if re.match(r"^\|\s*:?-{2,}", l):  # 구분선
             continue
-        return [c.strip() for c in l.strip().strip("|").split("|")]
+        return [c.strip() for c in _CELL_RE.split(l.strip().strip("|"))]
     return None
 
 

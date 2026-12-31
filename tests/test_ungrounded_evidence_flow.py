@@ -18,7 +18,7 @@ EVIDENCE = [
      "license=['other']; gated=False | 설명: Large Movie Review Dataset"),
     ("arXiv 논문 · X", "https://arxiv.org/abs/1", "저자: A | 초록: B"),
 ]
-MODEL_TEXT = ("## 1. 요약 결론\n- **라이선스** — 확인 결과: other(HF 카드) [1] / 내부 판단: 주의 / 판단 근거: 라이선스가 other 로 표기됨 [1]\n"
+MODEL_TEXT = ("## 1. 요약 결론\n**판정: 추가 검토 필요**\n- **라이선스** — 확인 결과: other(HF 카드) [1] / 내부 판단: 주의 / 판단 근거: 라이선스가 other 로 표기됨 [1]\n"
               "## 2. 항목별 상세 분석\n상세 [2]\n## 3. 소송 리스크\n해당 없음(확인 불가)\n")
 
 

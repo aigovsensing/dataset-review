@@ -75,6 +75,11 @@ class FakeGemini(http.server.BaseHTTPRequestHandler):
         search = any("googleSearch" in t for t in body.get("tools") or [])
         self.server.calls.append((key, model, search, body))
         fault = self.server.faults.pop(0) if self.server.faults else ""
+        if isinstance(fault, tuple):  # (글, 종료 사유) 또는 (HTTP 상태, 오류 이름)
+            if isinstance(fault[0], int):
+                return self.reply(fault[0], {"error": {"code": fault[0], "status": fault[1], "message": fault[1]}})
+            return self.reply(200, {"candidates": [{"content": {"role": "model", "parts": [{"text": fault[0]}]}, "finishReason": fault[1], "index": 0}],
+                                    "modelVersion": "gemini-faulty"})
         if fault == "drop":  # 답하지 않고 연결을 끊는다
             self.close_connection = True
             return None
@@ -166,6 +171,43 @@ class RealSdkFlowTest(unittest.TestCase):
                                                         grounding=True, faults=faults)
                 self.assertEqual((code, len(calls), len(self.sleeps)), (0, 2, waits), (faults, log))
                 self.assertEqual(calls[0][1] == calls[1][1], faults == ["drop"])  # 시간 초과면 다음 모델로 넘어간다
+
+    def test_a_key_out_of_quota_is_left_even_when_its_last_model_fails_differently(self) -> None:
+        keys = (("GEMINI_API_KEY", "first"), ("GEMINI_API_KEY_LEEMGS", "second"))
+        cases = ((R, "[데이터셋검토] Star-Bench", DATASET_BODY, DATASET_TEXT),
+                 (PR, "[논문검토] A Study", PAPER_BODY, "## 종합의견\n- **실험논문 여부** — 예\n\n본문"))
+        chain = len(R.build_model_chain("gemini-flash-latest"))
+        for module, title, body, text in cases:
+            for last in ([(404, "NOT_FOUND")], [("", "STOP")] * 2):
+                faults = [(429, "RESOURCE_EXHAUSTED")] * (chain - 1) + last
+                code, _, calls, log = self.run_script(module, title=title, body=body, text=text, grounding=True, keys=keys, faults=faults)
+                self.assertEqual((code, len(calls), calls[-1][0]), (0, len(faults) + 1, "second"), (module.__name__, last, log[-600:]))
+
+    def test_unfinished_or_refused_answers_are_not_posted_as_reviews(self) -> None:
+        cut = DATASET_TEXT.split("결론:")[0] + "연구 목적으로는 사용 가능하나"
+        for faults, level in (([("도와드릴 수 없습니다.", "STOP")], "공개 자료"), ([(cut, "MAX_TOKENS")], "공개 자료")):
+            with mock.patch.object(R, "grounding_disabled", return_value=True):
+                code, out, calls, log = self.run_script(R, title="[데이터셋검토] Star-Bench", body=DATASET_BODY,
+                                                        text=DATASET_TEXT.replace("사용 가능", "사용 비권고"), faults=faults)
+            self.assertEqual((code, XD.parse_review(out)["verdict"], len(calls)), (0, "사용 비권고", 2), log)
+            self.assertEqual(XD.evidence_level(out), level)
+            self.assertNotIn("토큰 한도", out)
+        code, out, calls, log = self.run_script(R, title="[데이터셋검토] Star-Bench", body=DATASET_BODY, text="도와드릴 수 없습니다.",
+                                                keys=(("GEMINI_API_KEY", "a"), ("GEMINI_API_KEY_LEEMGS", "b")))
+        self.assertEqual(code, 1, log)  # 성공으로 끝나면 검토 완료 라벨이 붙고 다시 시도되지 않는다
+        self.assertIn("검토를 끝까지 쓰지 못했습니다", out)
+        self.assertEqual({c[0] for c in calls if not c[2]}, {"a"})  # 키를 바꿔 가며 같은 거절을 되풀이하지 않는다
+
+    def test_a_cut_off_review_is_kept_when_it_cannot_be_written_again(self) -> None:
+        faults = [(DATASET_TEXT, "MAX_TOKENS")] + [(429, "RESOURCE_EXHAUSTED")] * 20
+        for grounding_off in (False, True):
+            with mock.patch.object(R, "grounding_disabled", return_value=grounding_off):
+                code, out, _, log = self.run_script(R, title="[데이터셋검토] Star-Bench", body=DATASET_BODY, text="", faults=faults)
+            self.assertEqual((code, XD.parse_review(out)["verdict"]), (0, "사용 가능"), log)
+            self.assertIn("토큰 한도", out)
+        code, out, _, log = self.run_script(PR, title="[논문검토] A Study", body=PAPER_BODY, text="", faults=[("## 종합의견\n본문", "MAX_TOKENS"), *faults[1:]])
+        self.assertEqual(code, 0, log)
+        self.assertIn("토큰 한도", out)
 
     def test_quota_messages_with_numbers_are_not_taken_for_an_overload(self) -> None:
         code, _, _, log = self.run_script(R, title="[데이터셋검토] Star-Bench", body=DATASET_BODY, text=DATASET_TEXT,

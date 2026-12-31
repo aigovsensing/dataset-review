@@ -24,6 +24,7 @@ GOOGLE_SEARCH_ENGINE_ID: (선택) Programmable Search Engine ID(cx). 위 키와 
 GOOGLE_SEARCH_MAX_QUERIES: (선택) 검토 1건당 검색 쿼리 수(1~3, 기본 3)
 ISSUE_TITLE    : (선택) 이슈 제목
 ISSUE_BODY     : (선택) 이슈 본문(이슈 폼 렌더링 결과)
+ISSUE_FILE     : (선택) 제목·본문을 담은 이슈 JSON 파일. 있으면 위 두 값 대신 쓴다(워크플로가 사용)
 """
 from __future__ import annotations
 
@@ -258,7 +259,7 @@ def derive_dataset_name(title: str, fields: dict[str, str]) -> str:
     name = fields.get("dataset_name", "").strip()
     if not name and title:
         name = re.sub(r"^\s*\[(?:데이터셋검토|검토|Dataset ?Review)\]\s*", "", title, flags=re.I).strip()
-    return name
+    return re.sub(r"\s+", " ", name)  # 여러 줄이면 결과 상단의 판정 줄처럼 보이는 줄을 끼워 넣을 수 있다
 
 
 # 소송을 웹검색하지 못한 검토의 '3. 소송 리스크' 표기. '해당 없음'(검색했으나 없음)과 구분한다.
@@ -695,13 +696,19 @@ def strip_preamble(text: str) -> str:
     # 보고서는 '## 종합의견' 으로 시작한다(없으면 '## 1.'). 줄 시작 여부와 무관하게
     # (예: "...format.## 종합의견") 모두 찾아 마지막(최종 재작성본)부터를 보고서로 사용한다.
     # 다시 쓰다가 끊긴 사본이면 온전한 앞의 것을 쓴다(섹션이 가장 많은 것, 같으면 마지막).
+    best, best_sections = "", -1
     for pat in (r"(?<!#)##[ \t]+종합의견", r"(?<!#)##[ \t]+1\."):
         starts = [m.start() for m in re.finditer(pat, text)]
         if starts:
             parts = [text[a:b] for a, b in zip(starts, [*starts[1:], len(text)])]
             sections = [len(set(re.findall(r"(?<!#)##[ \t]+(\d)\.", part))) for part in parts]
-            return parts[max(range(len(parts)), key=lambda i: (sections[i], i))].strip()
-    return text
+            i = max(range(len(parts)), key=lambda i: (sections[i], i))
+            # 종합의견을 맨 끝에 쓴 보고서에서 앞의 본문을 버리지 않도록, 섹션이 없는 종합의견보다 '## 1.' 쪽을 쓴다.
+            if sections[i] > best_sections and not (best_sections > 0):
+                best, best_sections = parts[i].strip(), sections[i]
+    if len(re.findall(r"^[ \t]*```", best, re.M)) % 2:  # 보고서 전체를 감싼 코드 울타리의 끝. 남으면 뒤의 출처 목록이 코드로 보인다
+        best = re.sub(r"\n[ \t]*```\s*\Z", "", best)
+    return best or text
 
 
 def sanitize_markdown(text: str) -> str:
@@ -795,22 +802,23 @@ def ensure_detail_section_header(text: str) -> str:
     return text[:idx] + "## 2. 항목별 상세 분석\n\n" + text[idx:]
 
 
-# 프롬프트가 요구하는 고정 판정 줄: "**판정: 추가 검토 필요**" (볼드/공백 변형 허용)
-_VERDICT_MARKER_RE = re.compile(
-    r"판정\s*[:：]\s*\**\s*(사용\s*비권고|추가\s*검토\s*필요|사용\s*가능)"
-)
+# 프롬프트가 요구하는 고정 판정 줄: "**판정: 추가 검토 필요**" (볼드·이모지·공백·표 변형 허용, "사용 가능 여부"는 판정이 아니다)
+_VERDICT_MARKER_RES = tuple(re.compile(
+    label + r"[ \t*_`]*[:：|—–-][^\w\n]*(사용\s*비권고|추가\s*검토\s*필요|사용\s*가능)(?![ \t]*(?:여부|성))"
+) for label in (r"판정", r"내부[ \t]*검토[ \t]*결과"))
 
 
 def detect_verdict(text: str) -> tuple[str | None, str]:
     """'내부 검토 결과' 판정을 추출. 못 찾으면 (None, 📋).
 
     탐색 순서(가장 신뢰할 수 있는 것부터):
-      1) 프롬프트가 강제하는 고정 마커 `판정: <판정>` — 가장 명확하므로 최우선.
-      2) '내부 검토 결과' 헤딩 바로 다음(비어 있지 않은) 몇 줄에서 판정 문구 탐색.
-      3) 폴백: 본문 전체에서 가장 보수적인 판정을 탐색.
+      1) 프롬프트가 강제하는 고정 마커 `판정: <판정>` 이나 `내부 검토 결과: <판정>` — 가장 명확하므로 최우선.
+      2) '내부 검토 결과' 헤딩 바로 다음 몇 줄 가운데 판정 문구가 처음 나온 줄.
+      3) 폴백: 본문 전체에서 가장 보수적인 판정. 단 '사용 가능'은 "연구 목적 사용 가능" 같은 본문 표현일 수 있어
+         인정하지 않는다. 잘린 글이나 거절한 글이 '사용 가능'으로 게시되는 일이 없어야 한다.
     """
     # 1) 고정 판정 마커 우선(공백 변형은 정규화해 매칭)
-    m = _VERDICT_MARKER_RE.search(text)
+    m = next(filter(None, (pattern.search(text) for pattern in _VERDICT_MARKER_RES)), None)
     if m:
         label = re.sub(r"\s+", " ", m.group(1)).strip()
         # 매칭 결과의 공백을 표준 라벨(공백 없는 형태)로 되돌려 이모지 조회
@@ -821,16 +829,25 @@ def detect_verdict(text: str) -> tuple[str | None, str]:
 
     # 2) '내부 검토 결과' 헤딩 다음 줄들(공백 줄 건너뛰고 최대 3줄)에서 탐색
     m = re.search(r"내부\s*검토\s*결과[^\n]*\n+((?:[^\n]*\n?){0,3})", text)
-    region = m.group(1) if m else text[:500]
-    for label, emoji in _VERDICTS:
-        if label in region:
-            return label, emoji
+    for line in m.group(1).splitlines() if m else ():
+        for label, emoji in _VERDICTS:
+            # 바로 아래 항목의 "상업적 사용 가능" 같은 표현은 판정이 아니다.
+            if label in line and (label != "사용 가능" or re.match(r"\W*사용 가능", line)):
+                return label, emoji
 
-    # 3) 폴백: 본문 전체에서 가장 보수적인(먼저 오는) 판정 탐색
-    for label, emoji in _VERDICTS:
+    # 3) 폴백: 판정만 적은 줄이 있으면 그것, 없으면 본문 전체에서 가장 보수적인(먼저 오는) 판정 탐색
+    m = re.search(r"^[^\w\n]*(사용 비권고|추가 검토 필요|사용 가능)[^\w\n]*$", text, re.M)
+    if m:
+        return m.group(1), dict(_VERDICTS)[m.group(1)]
+    for label, emoji in _VERDICTS[:-1]:
         if label in text:
             return label, emoji
     return None, "📋"
+
+
+def has_verdict(text: str) -> bool:
+    """검토로 게시할 수 있는 글인지. 판정이 없으면 빈 답·거절·판정 전에 끊긴 글이다."""
+    return bool(text) and detect_verdict(strip_preamble(text))[0] is not None
 
 
 # 종합의견의 번호 항목(예: "1. 라이선스: ...")을 파싱
@@ -1084,6 +1101,10 @@ _STARTED = time.monotonic()
 _time_limit = TOTAL_LIMIT
 
 
+class NoReviewError(RuntimeError):
+    """모든 모델이 빈 답을 주거나 판정 없는 글(거절·중단)만 썼다. 게시하면 검토가 끝난 것으로 보이므로 실패로 다룬다."""
+
+
 class TimeLimitError(RuntimeError):
     """검토 제한 시간을 넘겨 더 호출하지 않는다."""
 
@@ -1191,6 +1212,11 @@ def build_model_chain(primary: str) -> list[str]:
 
 
 def generate_with_retry(client, model, contents, config, attempts: int = 4, base_delay: float = 5.0):
+    """모델을 호출한다. 재시도 규칙은 with_retry 와 같다."""
+    return with_retry(lambda: client.models.generate_content(model=model, contents=contents, config=config), attempts, base_delay)
+
+
+def with_retry(call, attempts: int = 4, base_delay: float = 5.0):
     """Gemini 호출을 일시적 서버 오류(503/500 등)에 대해 지수 백오프로 재시도.
 
     429/쿼터·모델 불가 오류는 재시도하지 않고 즉시 raise 하여, 호출부의 모델 폴백이
@@ -1206,7 +1232,7 @@ def generate_with_retry(client, model, contents, config, attempts: int = 4, base
         if time.monotonic() - _STARTED > _time_limit:
             raise TimeLimitError("검토 제한 시간을 넘겨 더 시도하지 않았습니다.") from last_exc
         try:
-            return client.models.generate_content(model=model, contents=contents, config=config)
+            return call()
         except Exception as exc:  # noqa: BLE001 - 재시도 판단 후 마지막에 재발생
             last_exc = exc
             if not is_transient(exc) or is_timeout(exc) or i == attempts - 1:
@@ -1378,6 +1404,8 @@ def run_review(title: str, body: str, api_key: str) -> str:
     gen_error: Exception | None = None
     requested_fail_reason = ""  # 요청 모델이 왜 사용되지 못했는지(429/404/503/빈 응답)
     attempts: list[tuple[str, bool]] = []  # 시도한 모델과 성공 여부(헤더에 폴백 경로 표기)
+    key_error: Exception | None = None  # 이 키의 한도·인증 오류. 마지막 모델이 다른 이유로 실패해도 다음 키를 쓰게 한다
+    kept = None  # 잘렸지만 판정은 있는 답. 다시 만들지 못했을 때 쓴다
 
     for ci, cand in enumerate(model_chain):
         used_model = cand
@@ -1407,34 +1435,41 @@ def run_review(title: str, body: str, api_key: str) -> str:
                     pass
                 if text and "MAX_TOKENS" not in finish_reason:
                     break
+                if has_verdict(text):
+                    kept = kept or (response, text, finish_reason, cand)
                 if attempt == 0:
                     why = "빈 응답(STOP)" if not text else "출력 잘림(MAX_TOKENS)"
                     print(
                         f"{cand}: {why} → thinking 최소화 config 로 1회 재생성합니다.",
                         file=sys.stderr,
                     )
-            # 텍스트가 있으면(잘렸더라도) 이 응답을 채택하고 폴백 중단.
-            if text:
+            # 판정이 있으면(잘렸더라도) 이 응답을 채택하고 폴백 중단.
+            if has_verdict(text):
                 attempts.append((cand, True))
                 gen_error = None
                 break
-            # 예외는 없었지만 답변이 완전히 비었다(STOP인데 text 없음).
+            # 예외는 없었지만 답변이 비었거나(STOP인데 text 없음) 판정이 없다(거절·중단).
+            blank = "빈 응답(STOP)" if not text else "판정 없는 응답"
+            text = ""
             # → 같은 config 재시도로는 동일 결과일 가능성이 크므로 다음(더 안정적인) 모델로 폴백.
             attempts.append((cand, False))
             if ci < len(model_chain) - 1:
                 nxt = model_chain[ci + 1]
                 if cand == model and not requested_fail_reason:
-                    requested_fail_reason = "빈 응답(STOP)"
+                    requested_fail_reason = blank
                 print(
-                    f"모델 `{cand}` 가 답변 없이 종료(빈 응답, finish_reason={finish_reason or '?'}) "
+                    f"모델 `{cand}` 가 검토를 쓰지 못함({blank}, finish_reason={finish_reason or '?'}) "
                     f"→ 다음 모델 `{nxt}` 로 폴백합니다.",
                     file=sys.stderr,
                 )
                 gen_error = None
                 continue
-            gen_error = None  # 마지막 모델까지 빈 응답 → 아래에서 RuntimeError
+            gen_error = None  # 마지막 모델까지 빈 응답 → 아래에서 NoReviewError
         except Exception as exc:  # noqa: BLE001 - 폴백 판단
+            text = ""
             gen_error = exc
+            if key_error is None and should_rotate_api_key(exc):
+                key_error = exc
             attempts.append((cand, False))
             if is_fallbackable(exc) and ci < len(model_chain) - 1:
                 nxt = model_chain[ci + 1]
@@ -1446,14 +1481,18 @@ def run_review(title: str, body: str, api_key: str) -> str:
                     file=sys.stderr,
                 )
                 continue
-            raise  # 폴백 불가 오류이거나 마지막 모델까지 실패 → 그대로 전파
+            break  # 폴백 불가 오류이거나 마지막 모델까지 실패
 
-    if gen_error is not None:
-        raise gen_error
+    if not text and kept:
+        print("[diag] 다시 만들지 못해 잘린 답을 사용합니다.", file=sys.stderr)
+        response, text, finish_reason, used_model = kept
+        gen_error = None
+    if not text and (key_error or gen_error):
+        raise key_error or gen_error
     if not text:
-        raise RuntimeError(
-            f"Gemini 응답이 비어 있습니다 (finish_reason={finish_reason or '알 수 없음'}). "
-            "폴백 체인의 모든 모델이 답변 없이 종료했습니다(대개 thinking 예산 소진). "
+        raise NoReviewError(
+            f"Gemini 응답이 비어 있거나 판정이 없습니다 (finish_reason={finish_reason or '알 수 없음'}). "
+            "폴백 체인의 모든 모델이 검토를 쓰지 못했습니다(대개 thinking 예산 소진). "
             "잠시 후 '/재검토' 댓글로 재시도하세요."
         )
 
@@ -1497,6 +1536,8 @@ def run_review(title: str, body: str, api_key: str) -> str:
         hybrid_text, final_used = run_final_pass(
             client, types, final_models, system_prompt, user_prompt, grounded_draft, sources
         )
+        if hybrid_text and not has_verdict(hybrid_text):
+            hybrid_text, final_used = None, ""
         if hybrid_text:
             print(f"[diag] hybrid final pass used={final_used}", file=sys.stderr)
         else:
@@ -1602,7 +1643,8 @@ def should_try_ungrounded_fallback(exc: Exception) -> bool:
     모든 키가 인증에 실패한 경우에는 이 폴백을 실행하지 않는다.
     """
     code = getattr(exc, "code", None)
-    return code in (404, 429, 500, 502, 503, 504) or isinstance(exc, TimeLimitError) or is_fallbackable(exc)
+    return (code in (404, 429, 500, 502, 503, 504) or isinstance(exc, (TimeLimitError, NoReviewError))
+            or is_fallbackable(exc))
 
 
 def build_external_search_query(title: str, fields: dict[str, str]) -> str:
@@ -1929,82 +1971,91 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
     except Exception:  # noqa: BLE001 - 구버전 SDK 호환
         config = types.GenerateContentConfig(**base)
 
+    def compose(text: str, resolved: str, truncated: bool) -> str:
+        sources = [(item_title, url) for item_title, url, _ in evidence]
+        text = sanitize_markdown(strip_preamble(text))
+        text = separate_adjacent_citations(linkify_bracket_citations(text, sources))
+        text = restructure_review(text, name)
+        if not litigation_searched:
+            text = mark_litigation_unverified(text, none_phrase)
+        text, unread_links = mark_unread_links(text, [url for _, url in sources])
+        from content_check import mark_quotes
+        text = mark_quotes(text, system_prompt + "\n" + user_prompt)
+        if primary or lawsuits:
+            warning = (
+                "> ⚠️ **Gemini 내장 웹검색(그라운딩)을 쓸 수 없어, 요청에 포함된 URL과 공개 API"
+                "(Hugging Face·GitHub·arXiv 등)에서 직접 조회한 자료를 근거로 작성한 결과입니다.**  \n"
+                "> 조회한 원문 발췌만 근거로 사용했으며 본문의 `[N]` 은 아래 '근거 자료' 번호와 같습니다. "
+                "조회되지 않은 사항(특히 소송·최신 논란)은 '확인 불가'이고, 법률 자문을 대체하지 않습니다."
+            )
+            mode = "PLAIN + 1차 자료 직접 조회" + (" + 외부 Google 검색" if cse else "")
+        elif evidence:
+            warning = (
+                "> ⚠️ **Gemini 내장 그라운딩 대신 외부 Google 검색으로 보강한 결과입니다.**  \n"
+                "> 검색 결과의 제목·요약만 모델에 제공했으며 원문 전체를 검증한 것은 아닙니다. "
+                "인용되지 않은 판단과 최신성은 별도 사실 확인이 필요하고 법률 자문을 대체하지 않습니다."
+            )
+            mode = "PLAIN + 외부 Google 검색"
+        else:
+            warning = (
+                "> ⚠️ **웹검색 그라운딩 없이 생성된 참고용 결과입니다.**  \n"
+                "> 모든 API 키에서 Google Search 그라운딩을 사용할 수 없어 PLAIN 생성으로 "
+                "전환했습니다. 아래 내용에는 검증된 출처와 최신성 보장이 없으며, 사실 확인이나 "
+                "법률 자문을 대체할 수 없습니다."
+            )
+            mode = "PLAIN · 검색 없음"
+        if lawsuits is not None:
+            mode += " + CourtListener 조회"
+            warning += ("  \n> 소송은 미국 소송 기록(CourtListener)만 데이터셋 이름으로 조회했습니다. "
+                        "미국 외 소송과 공개되지 않은 기록은 포함되지 않습니다.")
+        if unread_links:
+            warning += (f"  \n> 본문에서 `{UNVERIFIED_LINK}`로 표시된 링크 {unread_links}개는 AI 가 기억으로 적었거나 "
+                        "요청에 있던 주소이며, 이번 검토에서 열어 확인하지 않았습니다.")
+        header = f"> 🤖 **검토 모델 ({mode})** &nbsp;`{resolved}`"
+        source_details = ""
+        if sources:
+            heading = "직접 조회한 근거 자료" if primary or lawsuits else "외부 Google 검색 결과"
+            note = ("요청 URL·공개 API 에서 직접 가져온 자료의 제목과 링크입니다(내용 발췌만 모델에 제공). "
+                    if primary or lawsuits else "Google Programmable Search가 반환한 제목·요약·링크입니다. ")
+            source_details = (
+                f"\n\n## 📚 {heading} — {len(sources)}건\n\n"
+                f"{note}원문 확인이 필요합니다.\n\n"
+                + render_sources(sources)
+            )
+        footer = (TRUNCATED_NOTE if truncated else "") + (
+            "\n---\n"
+            f"_⚠️ 자동 생성 (model: `{resolved}`, {mode}) · "
+            "미검증 참고 자료이며 법률 자문을 대체하지 않습니다._"
+        )
+        # 출력 순서: 제목 → 경고 → 검토 모델 정보 → 비글 이미지·대상 데이터셋 → 본문
+        title, text = hoist_review_title(text)
+        blocks = [b for b in (title.strip(), warning, header, text + source_details, footer) if b]
+        return enforce_length_limit("\n\n".join(blocks))
+
     last_exc: Exception | None = None
+    kept = None  # 잘렸지만 판정은 있는 답. 온전한 답을 얻지 못했을 때 쓴다
     for model in models:
         try:
             response = generate_with_retry(client=client, model=model, contents=user_prompt, config=config)
             text = (response.text or "").strip()
-            if not text:
-                raise RuntimeError(f"PLAIN 모델 `{model}` 응답이 비어 있습니다.")
             resolved = (getattr(response, "model_version", None) or model).strip()
-            print(f"[diag] ungrounded_fallback model={model} resolved={resolved} text_chars={len(text)}",
-                  file=sys.stderr)
             truncated = output_truncated(response)
-            sources = [(item_title, url) for item_title, url, _ in evidence]
-            text = sanitize_markdown(strip_preamble(text))
-            text = separate_adjacent_citations(linkify_bracket_citations(text, sources))
-            text = restructure_review(text, name)
-            if not litigation_searched:
-                text = mark_litigation_unverified(text, none_phrase)
-            text, unread_links = mark_unread_links(text, [url for _, url in sources])
-            from content_check import mark_quotes
-            text = mark_quotes(text, system_prompt + "\n" + user_prompt)
-            if primary or lawsuits:
-                warning = (
-                    "> ⚠️ **Gemini 내장 웹검색(그라운딩)을 쓸 수 없어, 요청에 포함된 URL과 공개 API"
-                    "(Hugging Face·GitHub·arXiv 등)에서 직접 조회한 자료를 근거로 작성한 결과입니다.**  \n"
-                    "> 조회한 원문 발췌만 근거로 사용했으며 본문의 `[N]` 은 아래 '근거 자료' 번호와 같습니다. "
-                    "조회되지 않은 사항(특히 소송·최신 논란)은 '확인 불가'이고, 법률 자문을 대체하지 않습니다."
-                )
-                mode = "PLAIN + 1차 자료 직접 조회" + (" + 외부 Google 검색" if cse else "")
-            elif evidence:
-                warning = (
-                    "> ⚠️ **Gemini 내장 그라운딩 대신 외부 Google 검색으로 보강한 결과입니다.**  \n"
-                    "> 검색 결과의 제목·요약만 모델에 제공했으며 원문 전체를 검증한 것은 아닙니다. "
-                    "인용되지 않은 판단과 최신성은 별도 사실 확인이 필요하고 법률 자문을 대체하지 않습니다."
-                )
-                mode = "PLAIN + 외부 Google 검색"
-            else:
-                warning = (
-                    "> ⚠️ **웹검색 그라운딩 없이 생성된 참고용 결과입니다.**  \n"
-                    "> 모든 API 키에서 Google Search 그라운딩을 사용할 수 없어 PLAIN 생성으로 "
-                    "전환했습니다. 아래 내용에는 검증된 출처와 최신성 보장이 없으며, 사실 확인이나 "
-                    "법률 자문을 대체할 수 없습니다."
-                )
-                mode = "PLAIN · 검색 없음"
-            if lawsuits is not None:
-                mode += " + CourtListener 조회"
-                warning += ("  \n> 소송은 미국 소송 기록(CourtListener)만 데이터셋 이름으로 조회했습니다. "
-                            "미국 외 소송과 공개되지 않은 기록은 포함되지 않습니다.")
-            if unread_links:
-                warning += (f"  \n> 본문에서 `{UNVERIFIED_LINK}`로 표시된 링크 {unread_links}개는 AI 가 기억으로 적었거나 "
-                            "요청에 있던 주소이며, 이번 검토에서 열어 확인하지 않았습니다.")
-            header = f"> 🤖 **검토 모델 ({mode})** &nbsp;`{resolved}`"
-            source_details = ""
-            if sources:
-                heading = "직접 조회한 근거 자료" if primary or lawsuits else "외부 Google 검색 결과"
-                note = ("요청 URL·공개 API 에서 직접 가져온 자료의 제목과 링크입니다(내용 발췌만 모델에 제공). "
-                        if primary or lawsuits else "Google Programmable Search가 반환한 제목·요약·링크입니다. ")
-                source_details = (
-                    f"\n\n## 📚 {heading} — {len(sources)}건\n\n"
-                    f"{note}원문 확인이 필요합니다.\n\n"
-                    + render_sources(sources)
-                )
-            footer = (TRUNCATED_NOTE if truncated else "") + (
-                "\n---\n"
-                f"_⚠️ 자동 생성 (model: `{resolved}`, {mode}) · "
-                "미검증 참고 자료이며 법률 자문을 대체하지 않습니다._"
-            )
-            # 출력 순서: 제목 → 경고 → 검토 모델 정보 → 비글 이미지·대상 데이터셋 → 본문
-            title, text = hoist_review_title(text)
-            blocks = [b for b in (title.strip(), warning, header, text + source_details, footer) if b]
-            return enforce_length_limit("\n\n".join(blocks))
+            print(f"[diag] ungrounded_fallback model={model} resolved={resolved} text_chars={len(text)} truncated={truncated}",
+                  file=sys.stderr)
+            if not has_verdict(text):
+                print(f"[diag] `{model}` 의 답이 비었거나 판정이 없어 다음 모델로 넘어갑니다.", file=sys.stderr)
+                continue
+            result = compose(text, resolved, truncated)
+            if not truncated:
+                return result
+            kept = kept or result
         except Exception as exc:  # noqa: BLE001 - 다음 PLAIN 모델로 폴백
             last_exc = exc
             print(f"[diag] ungrounded_fallback model={model} 실패({type(exc).__name__}: "
                   f"{str(exc)[:80]})", file=sys.stderr)
-    assert last_exc is not None
-    raise last_exc
+    if kept:
+        return kept
+    raise last_exc or NoReviewError("모든 PLAIN 모델의 응답이 비어 있거나 판정이 없습니다.")
 
 
 def classify_failure(exc: Exception, api_key: str = "", var_name: str = "") -> str:
@@ -2023,6 +2074,9 @@ def classify_failure(exc: Exception, api_key: str = "", var_name: str = "") -> s
         "_(Secret 값은 보안을 위해 표시하지 않습니다.)_"
     )
 
+    if isinstance(exc, NoReviewError):
+        return ("**원인: 모델이 검토를 끝까지 쓰지 못했습니다.** 답이 비었거나 판정 없이 끝났습니다. API 키·쿼터 문제가 아니며, "
+                "잠시 후 `/재검토` 댓글로 재시도하세요. 계속되면 이슈에 관련 URL(데이터셋 저장소·논문)을 더 적어 주세요.") + key_note
     if is_connection_error(exc) or isinstance(exc, TimeLimitError):
         return ("**원인: Gemini 서버와의 연결이 끊기거나 응답이 너무 늦었습니다.** API 키·쿼터 문제가 아니라 일시적인 장애입니다. "
                 "잠시 후 `/재검토` 댓글로 재시도하세요.") + key_note
@@ -2065,13 +2119,24 @@ def classify_failure(exc: Exception, api_key: str = "", var_name: str = "") -> s
     return base_msg + key_note
 
 
+def issue_input() -> tuple[str, str]:
+    """검토할 이슈의 제목과 본문. 워크플로는 이슈 파일(ISSUE_FILE)로 넘긴다.
+
+    환경변수 하나는 128KB 까지라, 한글로 4만 자가 넘는 본문은 환경변수로 넘기면 스크립트를 시작할 수도 없다.
+    """
+    path = os.environ.get("ISSUE_FILE", "")
+    if path and Path(path).is_file():
+        issue = json.loads(Path(path).read_text(encoding="utf-8"))
+        return issue.get("title") or "", issue.get("body") or ""
+    return os.environ.get("ISSUE_TITLE", ""), os.environ.get("ISSUE_BODY", "")
+
+
 def main() -> int:
     global _time_limit
     import review_translate as RT  # 영어 요청 지원(번역·합성)
 
     output_path = Path(os.environ.get("REVIEW_OUTPUT", "review.md"))
-    title = os.environ.get("ISSUE_TITLE", "")
-    body = os.environ.get("ISSUE_BODY", "")
+    title, body = issue_input()
 
     api_keys = collect_api_keys()
 
@@ -2137,6 +2202,8 @@ def main() -> int:
                     failed_vars.append(var_name)
                 print(f"[diag] API Key {var_name} PLAIN 시도 실패: "
                       f"{safe_exception_text(exc, key)}", file=sys.stderr)
+                if isinstance(exc, NoReviewError):
+                    break  # 모든 모델이 답은 했으나 검토를 쓰지 못했다. 키를 바꿔도 같으므로 한도를 아낀다
 
     if not result and last_exc:
         result = (

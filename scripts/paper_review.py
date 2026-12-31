@@ -16,6 +16,7 @@ GEMINI_API_KEY : (필수) Google AI Studio API 키
 GEMINI_DEFAULT_MODEL : (선택) 사용할 모델. 기본값 gemini-flash-latest
 ISSUE_TITLE    : (선택) 이슈 제목
 ISSUE_BODY     : (선택) 이슈 본문(이슈 폼 렌더링 결과)
+ISSUE_FILE     : (선택) 제목·본문을 담은 이슈 JSON 파일. 있으면 위 두 값 대신 쓴다(워크플로가 사용)
 REVIEW_OUTPUT  : (선택) 결과 저장 경로. 기본 review.md
 """
 from __future__ import annotations
@@ -217,6 +218,8 @@ def _generate(client, model: str, contents, config, config_min):
     finish_reason = ""
     used_model = model
     gen_error: Exception | None = None
+    key_error: Exception | None = None  # 이 키의 한도·인증 오류. 마지막 모델이 다른 이유로 실패해도 다음 키를 쓰게 한다
+    kept = None  # 잘린 답. 다시 만들지 못했을 때 쓴다
 
     for ci, cand in enumerate(chain):
         used_model = cand
@@ -237,6 +240,8 @@ def _generate(client, model: str, contents, config, config_min):
                 )
                 if text and "MAX_TOKENS" not in finish_reason:
                     break
+                if text:
+                    kept = kept or (response, text, cand, finish_reason)
                 if attempt == 0:
                     why = "빈 응답(STOP)" if not text else "출력 잘림(MAX_TOKENS)"
                     print(f"{cand}: {why} → thinking 최소화로 1회 재생성합니다.", file=sys.stderr)
@@ -252,19 +257,25 @@ def _generate(client, model: str, contents, config, config_min):
                 continue
             gen_error = None
         except Exception as exc:  # noqa: BLE001 - 폴백 판단
+            text = ""
             gen_error = exc
+            if key_error is None and R.should_rotate_api_key(exc):
+                key_error = exc
             if R.is_fallbackable(exc) and ci < len(chain) - 1:
                 print(
                     f"모델 `{cand}` 호출 실패({type(exc).__name__}) → 다음 모델로 폴백합니다.",
                     file=sys.stderr,
                 )
                 continue
-            raise
+            break
 
-    if gen_error is not None:
-        raise gen_error
+    if not text and kept:
+        print("[diag] 다시 만들지 못해 잘린 답을 사용합니다.", file=sys.stderr)
+        return kept
+    if not text and (key_error or gen_error):
+        raise key_error or gen_error
     if not text:
-        raise RuntimeError(
+        raise R.NoReviewError(
             f"Gemini 응답이 비어 있습니다 (finish_reason={finish_reason or '알 수 없음'}). "
             "폴백 체인의 모든 모델이 답변 없이 종료했습니다. 잠시 후 '/재검토' 댓글로 재시도하세요."
         )
@@ -312,7 +323,7 @@ def run_paper_review(title: str, body: str, api_key: str) -> str:
             with tempfile.NamedTemporaryFile(suffix=".pdf") as tf:
                 tf.write(source.pdf)
                 tf.flush()
-                uploaded = client.files.upload(file=tf.name)
+                uploaded = R.with_retry(lambda: client.files.upload(file=tf.name))
             contents = [uploaded, prompt_text]
             source_note = f"PDF 원문 직접 판독(Files API, {source.via})"
         print(f"[diag] paper mode=pdf bytes={len(source.pdf)} via={source.via}", file=sys.stderr)
@@ -401,8 +412,7 @@ def run_paper_review(title: str, body: str, api_key: str) -> str:
 
 def main() -> int:
     output_path = Path(os.environ.get("REVIEW_OUTPUT", "review.md"))
-    title = os.environ.get("ISSUE_TITLE", "")
-    body = os.environ.get("ISSUE_BODY", "")
+    title, body = R.issue_input()
 
     api_keys = R.collect_api_keys()
 

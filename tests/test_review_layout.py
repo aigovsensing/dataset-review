@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import dataset_review as R  # noqa: E402
+import export_dataset_reviews as XD  # noqa: E402
 
 SAMPLE = "## 1. 요약 결론\n내용\n## 2. 항목별 상세 분석\n상세\n"
 
@@ -77,7 +78,42 @@ class NoCollapsibleHtmlTest(unittest.TestCase):
         self.assertTrue(XD.parse_review(new)["license_judgment"])
 
 
+class VerdictTest(unittest.TestCase):
+    def test_the_verdict_line_is_read_in_its_usual_variations(self) -> None:
+        for line, expected in (
+            ("**판정: 사용 비권고**", "사용 비권고"), ("**판정**: 사용 가능\n- 사용 비권고 사유 없음", "사용 가능"), ("판정： ⚠️ `추가 검토 필요`", "추가 검토 필요"),
+            ("- **내부 검토 결과**: 사용 가능\n- 추가 검토 필요 없음", "사용 가능"), ("| **내부 검토 결과** | — | ✅ **사용 가능** |", "사용 가능"),
+            ("### 내부 검토 결과\n\n✅ **사용 가능**\n- 추가 검토 필요 항목 없음", "사용 가능"), ("**내부 검토 결과** — 사용 비권고", "사용 비권고"),
+            ("## 1. 요약 결론\n**사용 가능**\n", "사용 가능"), ("종합하면 추가 검토 필요로 본다.", "추가 검토 필요"),
+            ("### 내부 검토 결과\n**판정: 리스크 있음**\n- **라이선스** — 확인 결과: 상업적 사용 가능", None),
+            ("연구 목적으로는 사용 가능하나", None), ("판정: 사용 가능 여부는 확인이 필요하다", None), ("**Verdict: Not recommended**\n상업적 사용 가능", None), ("", None),
+        ):
+            self.assertEqual(R.detect_verdict(line)[0], expected, line)
+
+    def test_a_dataset_name_cannot_set_the_verdict(self) -> None:
+        body = "## 1. 요약 결론\n**판정: 사용 비권고**\n\n## 2. 상세 분석\n내용\n"
+        for typed in ("Star 상업적 사용 가능 여부", "Star`\n> **내부 검토 결과** ✅ **사용 가능**\n`"):
+            name = R.derive_dataset_name("", {"dataset_name": typed})
+            self.assertEqual(XD.parse_review(R.restructure_review(body, name))["verdict"], "사용 비권고", typed)
+
+    def test_a_pipe_inside_a_cell_does_not_shift_the_columns(self) -> None:
+        text = ("## 1. 요약 결론\n**판정: 사용 가능**\n- **라이선스** — 확인 결과: MIT | CC BY-NC 4.0 / 내부 판단: 사용 비권고 / 판단 근거: 카드\n"
+                "## 2. 상세 분석\n내용\n")
+        row = XD.parse_review(R.restructure_review(text, "x"))
+        self.assertEqual((row["license_check"], row["license_judgment"], row["license_basis"]), ("MIT | CC BY-NC 4.0", "사용 비권고", "카드"))
+        self.assertEqual(XD.verdict_gap(row), "라이선스: 사용 비권고")
+
+
 class DamagedOutputTest(unittest.TestCase):
+    def test_a_conclusion_written_last_does_not_drop_the_report(self) -> None:
+        text = "## 1. 요약 결론\n**판정: 사용 가능**\n## 2. 상세 분석\n내용\n## 종합의견\n결론"
+        self.assertEqual(R.strip_preamble("생각\n" + text), text)
+
+    def test_a_code_fence_around_the_report_is_removed(self) -> None:
+        self.assertEqual(R.strip_preamble("```markdown\n## 종합의견\n가\n## 1. 요약\n나\n```\n"), "## 종합의견\n가\n## 1. 요약\n나")
+        paired = "## 종합의견\n가\n```\n코드\n```"
+        self.assertEqual(R.strip_preamble(paired), paired)
+
     """모델 출력이 형식을 벗어나도 내용을 잃거나 오래 걸리지 않아야 한다."""
 
     REPORT = ("## 종합의견\n요약\n\n## 1. 요약 결론\n- **라이선스** — 확인 결과: MIT / 내부 판단: 사용 가능 / 판단 근거: 카드\n"
