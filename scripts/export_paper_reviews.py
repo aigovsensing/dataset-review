@@ -12,20 +12,13 @@ GITHUB_REPOSITORY   : (선택) "owner/repo". 미지정 시 --repo 인자 사용
 """
 from __future__ import annotations
 
-import csv
-import json
 import os
 import re
 import sys
-import time
-import urllib.request
-from datetime import datetime, timezone
-from pathlib import Path
 
-from export_dataset_reviews import parse_model
-
-API = "https://api.github.com"
-OUT_DIR = Path(__file__).resolve().parent.parent / "docs" / "data"
+from export_dataset_reviews import (
+    API, gh_get, issue_comments, list_comments_by_issue, parse_model, write_outputs,
+)
 
 CSV_FIELDS = [
     "issue", "title", "status",
@@ -33,27 +26,6 @@ CSV_FIELDS = [
     "model", "author", "created_at", "updated_at", "url", "state", "comments",
 ]
 
-
-
-def gh_get(url: str, token: str, attempts: int = 4):
-    req = urllib.request.Request(
-        url,
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "paper-review-export",
-        },
-    )
-    last = None
-    for i in range(attempts):
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 - 고정 api.github.com
-                return json.loads(resp.read())
-        except Exception as exc:  # noqa: BLE001 - 일시적 네트워크 오류 재시도
-            last = exc
-            if i < attempts - 1:
-                time.sleep(2 * (i + 1))
-    raise last
 
 
 def list_paper_issues(repo: str, token: str) -> list[dict]:
@@ -74,9 +46,8 @@ def list_paper_issues(repo: str, token: str) -> list[dict]:
     return issues
 
 
-def latest_result_comment(repo: str, number: int, token: str) -> str:
+def latest_result_comment(comments: list[dict]) -> str:
     """결과 댓글(‘종합의견’ 포함) 중 최신 것을 반환. '검토 시작' 안내 댓글은 제외."""
-    comments = gh_get(f"{API}/repos/{repo}/issues/{number}/comments?per_page=100", token)
     body = ""
     for c in comments:
         b = c.get("body") or ""
@@ -174,11 +145,13 @@ def main() -> int:
         return 2
 
     issues = list_paper_issues(repo, token)
+    # 논문 검토는 몇 건뿐이라, 이슈별 조회가 저장소 전체 댓글 조회보다 적게 호출할 때는 그대로 이슈별로 조회한다.
+    grouped = list_comments_by_issue(repo, token) if len(issues) > 20 else None
     rows: list[dict] = []
     for it in issues:
         num = it["number"]
         labels = [l["name"] for l in it.get("labels", [])]
-        body = latest_result_comment(repo, num, token)
+        body = latest_result_comment(issue_comments(repo, it, token, grouped))
         parsed = parse_paper(body)
         title = re.sub(r"^\s*\[논문검토\]\s*", "", it.get("title", "")).strip()
         rows.append({
@@ -199,21 +172,7 @@ def main() -> int:
             "comments": it.get("comments", 0),
         })
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    csv_path = OUT_DIR / "papers.csv"
-    with csv_path.open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=CSV_FIELDS)
-        w.writeheader()
-        w.writerows(rows)
-    payload = {
-        "exported_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        "rows": rows,
-    }
-    (OUT_DIR / "papers.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    print(f"논문 내보내기 완료: {len(rows)}건 → {csv_path}")
-    return 0
+    return 0 if write_outputs("papers", CSV_FIELDS, rows, "summary") else 1
 
 
 if __name__ == "__main__":

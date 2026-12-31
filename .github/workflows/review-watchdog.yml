@@ -1,0 +1,41 @@
+name: 중단된 검토 자동 재시도
+
+# 검토가 실행되지 않았거나 실패한 최근 이슈를 찾아 하루 한 번 다시 실행한다.
+# (Gemini 일일 한도 소진처럼 시간이 지나면 풀리는 실패를 사람이 챙기지 않아도 되게 한다.)
+on:
+  schedule:
+    - cron: "37 8 * * *" # 매일 08:37 UTC(한국 시각 17:37). Gemini 무료 한도가 초기화되는 태평양 자정 이후.
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "대상만 출력하고 실행하지 않음"
+        type: boolean
+        default: true
+
+concurrency:
+  group: review-watchdog
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: read
+  actions: write # 검토 워크플로 실행(workflow_dispatch)에 필요
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v5
+
+      - name: Python 설정
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: 대상 확인 및 재실행
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WATCHDOG_DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: python scripts/review_watchdog.py

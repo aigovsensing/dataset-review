@@ -12,6 +12,7 @@ on:
       - "docs/**"
       - "!docs/data/**"
       - ".github/**"
+      - "tools/**"
   pull_request:
     paths:
       - "scripts/**"
@@ -20,6 +21,7 @@ on:
       - "docs/**"
       - "!docs/data/**"
       - ".github/**"
+      - "tools/**"
 
 permissions:
   contents: read
@@ -27,6 +29,7 @@ permissions:
 jobs:
   unit:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: 저장소 체크아웃
         uses: actions/checkout@v5
@@ -37,7 +40,19 @@ jobs:
           python-version: "3.12"
 
       - name: 의존성 설치
-        run: pip install -r scripts/requirements.txt
+        run: pip install -r scripts/requirements.txt pyyaml # pyyaml: 워크플로 단계 테스트용
 
+      - name: 워크플로 문법 검사 (actionlint)
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color -shellcheck=
+
+      - name: 스크립트 문법 검사
+        run: |
+          node --check docs/app.js && node --check docs/i18n.js && node --check docs/i18n-en.js
+          bash -n scripts/commit_data.sh
+          python -m compileall -q scripts tools
+
+      # 홈페이지 화면 테스트(test_homepage_smoke.py)는 러너에 기본 설치된 Chrome 을 사용한다.
       - name: 단위 테스트 실행
         run: python -m unittest discover -s tests -p "test_*.py" -v

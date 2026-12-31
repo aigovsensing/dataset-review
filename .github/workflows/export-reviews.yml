@@ -3,24 +3,37 @@ name: 검토 결과 CSV 내보내기
 # 검토 결과(이슈)를 집계해 docs/data/reviews.csv · reviews.json 으로 커밋한다.
 #  - 수동 실행(Actions 탭 → Run workflow)
 #  - 이슈 레이블 추가·제거 시 즉시 자동 갱신
+#  - 검토 워크플로가 끝나면 자동 갱신(워크플로가 붙인 라벨은 라벨 이벤트를 발생시키지 않으므로 별도로 받는다)
 #  - 매일 자동 갱신(스케줄)
 on:
   workflow_dispatch:
+    inputs:
+      allow_shrink:
+        description: "집계 건수가 크게 줄어도 저장(이슈를 의도적으로 정리한 경우에만)"
+        type: boolean
+        default: false
+  workflow_run:
+    workflows: ["오픈 데이터셋 법적 리스크 검토", "연구논문 법무 검토"]
+    types: [completed]
   push:
     branches: [main]
     paths:
       - "scripts/export_dataset_reviews.py"
       - "scripts/export_paper_reviews.py"
+      - "scripts/commit_data.sh"
       - ".github/workflows/export-reviews.yml"
   issues:
     types: [labeled, unlabeled]
   schedule:
     - cron: "17 0 * * *" # 매일 00:17 UTC (한국 시각 09:17)
 
-# 동시 실행 방지(마지막 것만)
+# 한 번에 하나만 실행하고, 그 사이 들어온 요청은 마지막 것 하나만 이어서 실행한다. 커밋·푸시 도중에 끊기지 않도록
+# 진행 중인 실행은 취소하지 않는다. 검토를 건너뛴(skipped) 알림은 별도 그룹에 두어 대기 중인 집계를 밀어내지 않게 한다.
 concurrency:
-  group: export-reviews-${{ github.repository }}
-  cancel-in-progress: true
+  group: >-
+    export-reviews-${{ github.event_name == 'workflow_run' &&
+    github.event.workflow_run.conclusion == 'skipped' && github.run_id || 'main' }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -28,10 +41,14 @@ permissions:
 
 jobs:
   export:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'skipped'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: 저장소 체크아웃
         uses: actions/checkout@v5
+        with:
+          ref: main # 대기했다가 실행돼도 항상 최신 main 에서 집계한다
 
       - name: Python 설정
         uses: actions/setup-python@v6
@@ -42,22 +59,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          EXPORT_ALLOW_SHRINK: ${{ inputs.allow_shrink && '1' || '' }}
         run: python scripts/export_dataset_reviews.py
 
       - name: 논문 검토 결과 내보내기 (CSV/JSON 생성)
+        if: ${{ !cancelled() }} # 데이터셋 집계가 실패해도 논문 집계는 진행(실패한 쪽은 기존 파일 유지)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          EXPORT_ALLOW_SHRINK: ${{ inputs.allow_shrink && '1' || '' }}
         run: python scripts/export_paper_reviews.py
 
       - name: 변경 시 커밋·푸시
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/reviews.csv docs/data/reviews.json docs/data/papers.csv docs/data/papers.json
-          if git diff --cached --quiet; then
-            echo "변경 없음 — 커밋 생략"
-          else
-            git commit -m "chore: 검토 결과 CSV 자동 갱신 [skip ci]"
-            git push
-          fi
+          scripts/commit_data.sh main

@@ -122,13 +122,99 @@ def list_review_issues(repo: str, token: str) -> list[dict]:
     return issues
 
 
-def latest_review_comment(repo: str, number: int, token: str) -> str:
-    comments = gh_get(f"{API}/repos/{repo}/issues/{number}/comments?per_page=100", token)
+def list_comments_by_issue(repo: str, token: str) -> dict[int, list[dict]] | None:
+    """저장소의 모든 이슈 댓글을 한꺼번에 받아 이슈 번호별로 묶는다. 실패하면 None(이슈별 조회로 대체).
+
+    이슈마다 조회하면 집계 한 번에 400회 이상을 호출해, Actions 토큰 한도(저장소당 시간당 1,000회)를
+    하루 몇 번의 연속 실행만으로 소진한다. 일괄 조회는 10여 회면 끝난다.
+    """
+    grouped: dict[int, list[dict]] = {}
+    page = 1
+    try:
+        while True:
+            batch = gh_get(
+                f"{API}/repos/{repo}/issues/comments?per_page=100&page={page}&sort=created&direction=asc", token
+            )
+            for c in batch:
+                grouped.setdefault(int(c["issue_url"].rsplit("/", 1)[-1]), []).append(c)
+            if len(batch) < 100:
+                break
+            page += 1
+    except Exception as exc:  # noqa: BLE001 - 일괄 조회는 최적화일 뿐이므로 기존 방식으로 대체
+        print(f"[warn] 댓글 일괄 조회 실패({type(exc).__name__}) → 이슈별 조회로 대체합니다.", file=sys.stderr)
+        return None
+    for comments in grouped.values():
+        comments.sort(key=lambda c: c["id"])
+    return grouped
+
+
+def issue_comments(repo: str, issue: dict, token: str, grouped: dict[int, list[dict]] | None) -> list[dict]:
+    """이슈의 댓글 목록. 일괄 조회분이 이슈에 기록된 댓글 수보다 적으면 그 이슈만 다시 조회한다."""
+    number = issue["number"]
+    if grouped is not None:
+        comments = grouped.get(number, [])
+        if len(comments) >= int(issue.get("comments") or 0):
+            return comments
+    return gh_get(f"{API}/repos/{repo}/issues/{number}/comments?per_page=100", token)
+
+
+def latest_review_comment(comments: list[dict]) -> str:
     body = ""
     for c in comments:
         if REVIEW_MARKER in (c.get("body") or ""):
             body = c["body"]  # 마지막(최신) 검토 댓글을 사용
     return body
+
+
+def shrink_problem(old: list[dict], new: list[dict], key: str) -> str:
+    """새 집계가 기존보다 크게 줄었으면 그 이유를 반환한다(정상이면 빈 문자열).
+
+    GitHub API 의 부분 응답이나 결과 양식 변경으로 파싱이 깨졌을 때, 멀쩡한 대시보드 데이터를
+    덮어쓰지 않기 위한 안전장치다. 건수가 적을 때는 정상적인 삭제와 구분할 수 없어 검사하지 않는다.
+    """
+    for label, before, after in (
+        ("전체 건수", len(old), len(new)),
+        (f"'{key}' 값이 있는 건수", sum(1 for r in old if r.get(key)), sum(1 for r in new if r.get(key))),
+    ):
+        if before >= 10 and after < before * 0.9:
+            return f"{label}가 {before} → {after} 로 10% 넘게 줄었습니다"
+    return ""
+
+
+def write_outputs(stem: str, fields: list[str], rows: list[dict], key: str, out_dir: Path | None = None) -> bool:
+    """<stem>.csv · <stem>.json 을 쓴다. 집계가 비정상적으로 줄었으면 기존 파일을 그대로 두고 False.
+
+    의도한 감소라면 EXPORT_ALLOW_SHRINK=1 로 실행한다(Actions 수동 실행의 allow_shrink 옵션).
+    """
+    out_dir = out_dir or OUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    csv_path, json_path = out_dir / f"{stem}.csv", out_dir / f"{stem}.json"
+    try:
+        data = json.loads(json_path.read_text(encoding="utf-8"))
+        old = data if isinstance(data, list) else data.get("rows", [])
+    except (OSError, ValueError):
+        old = []
+    problem = shrink_problem(old, rows, key)
+    if problem and os.environ.get("EXPORT_ALLOW_SHRINK") != "1":
+        print(f"::error::{stem} 집계를 저장하지 않았습니다: {problem}. "
+              "의도한 변경이면 워크플로를 수동 실행하면서 allow_shrink 를 켜세요.", file=sys.stderr)
+        return False
+    payload = {
+        "exported_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "rows": rows,
+    }
+    # 임시 파일에 모두 쓴 뒤 교체해, 도중에 중단돼도 반쪽짜리 파일이 남지 않게 한다.
+    csv_tmp, json_tmp = csv_path.with_suffix(".csv.tmp"), json_path.with_suffix(".json.tmp")
+    # Excel 한글 호환을 위해 UTF-8 BOM
+    with csv_tmp.open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+    json_tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(csv_tmp, csv_path)
+    os.replace(json_tmp, json_path)
+    print(f"내보내기 완료: {len(rows)}건 → {csv_path}")
+    return True
 
 
 def clean(cell: str) -> str:
@@ -350,11 +436,12 @@ def main() -> int:
         return 2
 
     issues = list_review_issues(repo, token)
+    grouped = list_comments_by_issue(repo, token)
     rows: list[dict] = []
     for it in issues:
         num = it["number"]
         labels = [l["name"] for l in it.get("labels", [])]
-        body = latest_review_comment(repo, num, token)
+        body = latest_review_comment(issue_comments(repo, it, token, grouped))
         parsed = parse_review(body)
         # 소송 상세는 소송이 확인된('있음') 경우에만 채운다.
         lit = parse_litigation_detail(body) if parsed["litigation"] == "있음" else {
@@ -388,22 +475,7 @@ def main() -> int:
             "comments": it.get("comments", 0),
         })
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    csv_path = OUT_DIR / "reviews.csv"
-    # Excel 한글 호환을 위해 UTF-8 BOM
-    with csv_path.open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=CSV_FIELDS)
-        w.writeheader()
-        w.writerows(rows)
-    payload = {
-        "exported_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        "rows": rows,
-    }
-    (OUT_DIR / "reviews.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    print(f"내보내기 완료: {len(rows)}건 → {csv_path}")
-    return 0
+    return 0 if write_outputs("reviews", CSV_FIELDS, rows, "verdict") else 1
 
 
 if __name__ == "__main__":
