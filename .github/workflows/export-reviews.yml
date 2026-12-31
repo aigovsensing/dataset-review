@@ -21,6 +21,7 @@ on:
       - "scripts/export_dataset_reviews.py"
       - "scripts/export_paper_reviews.py"
       - "scripts/license_check.py"
+      - "scripts/content_check.py"
       - "scripts/source_check.py"
       - "scripts/commit_data.sh"
       - ".github/workflows/export-reviews.yml"

@@ -21,6 +21,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from content_check import QUOTE_LABEL, add_concerns
 from license_check import pick_repo
 
 API = "https://api.github.com"
@@ -48,7 +49,7 @@ CSV_FIELDS = [
     "author", "created_at", "updated_at", "url",
     "state", "comments",
     # 나중에 추가한 열은 CSV 를 열 순서로 읽는 사용자를 위해 뒤에 둔다.
-    *LITIGATION_FIELDS[14:], "web_search", "evidence", "hf_repo", "verdict_gap", "reviewed_at",
+    *LITIGATION_FIELDS[14:], "web_search", "evidence", "hf_repo", "verdict_gap", "reviewed_at", "concerns",
 ]
 
 CONFIDENCE_LABELS = {
@@ -597,7 +598,11 @@ def main() -> int:
             "hf_repo": pick_repo(dataset, it.get("body") or "", body),
             "verdict_gap": verdict_gap(parsed),
             "reviewed_at": review.get("created_at", ""),
+            "unseen_quotes": f"> **{QUOTE_LABEL}**" in body,
         })
+    add_concerns(rows)
+    for row in rows:
+        del row["unseen_quotes"]  # concerns 로 옮겨 적었다
 
     return 0 if write_outputs("reviews", CSV_FIELDS, rows, "verdict") else 1
 

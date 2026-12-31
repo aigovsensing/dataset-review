@@ -6,6 +6,7 @@
  - 라이선스 불일치: 저장소에 표시된 라이선스와 다른 결과(docs/data/licenses.json).
  - 출처 링크 문제: 열리지 않는 링크나 데이터셋 이름이 없는 논문을 근거로 든 결과(docs/data/sources.json).
  - 항목 판단 불일치: 종합 판정보다 엄격하게 판단된 항목이 있는 결과(집계의 verdict_gap 열).
+ - 내용 점검: 검토문 안에서 서로 맞지 않거나 빠진 곳이 있는 결과(집계의 concerns 열, content_check.py).
  - 전체: 위 문제가 하나라도 있는 결과.
 지금의 검토는 공식 자료를 직접 조회하므로 다시 검토하면 근거가 붙는다. Gemini 무료 한도를 쓰고 이슈마다 댓글이 달리므로
 사람이 실행하거나, 저장소 변수 RECHECK_PER_DAY 로 하루 건수를 정했을 때만 실행한다.
@@ -17,7 +18,7 @@
  - 최근 하루 안에 실패한 검토가 있으면(대개 한도 부족) 그날은 쉰다. 남은 한도는 새 요청이 쓰게 둔다.
 
 환경 변수: GITHUB_TOKEN·GITHUB_REPOSITORY(필수), RECHECK_LIMIT(기본 5, 최대 20), RECHECK_VERDICT(판정 하나만),
-          RECHECK_TARGET(근거 없음(기본) / 라이선스 불일치 / 출처 링크 문제 / 항목 판단 불일치 / 전체),
+          RECHECK_TARGET(근거 없음(기본) / 라이선스 불일치 / 출처 링크 문제 / 항목 판단 불일치 / 내용 점검 / 전체),
           RECHECK_DRY_RUN=1(대상만 출력), RECHECK_AUTO=1(매일 자동 실행. RECHECK_LIMIT 가 비었거나 0 이면 아무것도 하지 않음)
 """
 from __future__ import annotations
@@ -35,11 +36,11 @@ from review_watchdog import WORKFLOWS, _time, dispatch
 DATA = Path(__file__).resolve().parents[1] / "docs" / "data" / "reviews.json"
 LICENSES = DATA.with_name("licenses.json")
 SOURCES = DATA.with_name("sources.json")
-TARGETS = ("근거 없음", "라이선스 불일치", "출처 링크 문제", "항목 판단 불일치", "전체")
+TARGETS = ("근거 없음", "라이선스 불일치", "출처 링크 문제", "항목 판단 불일치", "내용 점검", "전체")
 # 다시 검토하면 저장소의 표시를 읽고 고쳐 쓸 수 있는 결과. '열 수 없음'은 다시 검토해도 그대로라 제외한다.
 MISMATCH = ("더 엄격", "다름", "별도 조건", "새로 표시됨")
 # 문제가 큰 순서. 저장소가 더 엄격한 경우가 실제 위반으로 이어지기 가장 쉽다.
-SEVERITY = ("더 엄격", "출처 링크 문제", "근거 없음", "항목 판단 불일치", "다름", "별도 조건", "새로 표시됨")
+SEVERITY = ("더 엄격", "출처 링크 문제", "내용 점검", "근거 없음", "항목 판단 불일치", "다름", "별도 조건", "새로 표시됨")
 VERDICT_ORDER = ("사용 가능", "추가 검토 필요", "사용 비권고")
 MAX_LIMIT = 20
 TRIED = timedelta(days=7)      # 이 안에 갱신된 이슈는 뒤로 미룬다. 다시 검토해도 해결되지 않는 이슈가 매번 앞자리를 차지하지 않게 한다
@@ -60,6 +61,8 @@ def find_problems(rows: list[dict], licenses: list[dict], sources: list[dict], t
         found += [(r["issue"], TARGETS[2]) for r in sources if r.get("problems")]
     if target in (TARGETS[3], "전체"):
         found += [(r["issue"], TARGETS[3]) for r in rows if r.get("verdict_gap")]
+    if target in (TARGETS[4], "전체"):
+        found += [(r["issue"], TARGETS[4]) for r in rows if r.get("concerns")]
     out: dict[int, str] = {}
     for issue, problem in sorted(found, key=lambda f: SEVERITY.index(f[1])):
         out.setdefault(issue, problem)

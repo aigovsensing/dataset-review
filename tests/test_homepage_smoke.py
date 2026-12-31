@@ -198,6 +198,26 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertIn("4 of the 5", en["text"])
         self.assertNotRegex(en["text"] + " ".join(en["chips"]), "[가-힣]")
 
+    def test_doubtful_content_is_explained_and_can_be_listed(self) -> None:
+        rows = [row(9, "nlg", "사용 가능", concerns="원본 이용 조건 확인 필요: WebNLG(비상업 조건 포함), UMLS(별도 이용 계약 필요) | 같은 데이터셋의 다른 검토와 판정이 다름: #8(추가 검토 필요)"),
+                row(8, "nlg", "추가 검토 필요", concerns="<img src=x onerror=alert(1)>: <b>x</b>(<i>y</i>)"), row(7, "ok", "사용 가능", evidence="공개 자료")]
+        scenario = """
+          const r = { badge: $$("#dash-tbody .lit-caution").map((e) => e.innerText) };
+          document.querySelectorAll("tr.ds-row").forEach((e) => e.click()); await wait();
+          const notes = $$(".source-check"); r.text = notes[0].innerText.replace(/\\s+/g, " "); r.link = notes[0].querySelector("a").href;
+          r.injected = document.querySelectorAll(".source-check img, .source-check b, .source-check i").length;
+          location.hash = "dashboard/stats"; await wait(); await wait();
+          $$(".read-warn li a").find((a) => a.href.includes("check=%")).click(); await wait(); await wait();
+          r.listed = names(); r.hash = decodeURIComponent(location.hash); r.chips = $$(".chip.active").map((e) => e.innerText); return r;"""
+        out = self.open("#dashboard/table", scenario, rows=rows)
+        self.assertEqual((out["badge"], out["injected"], out["listed"]), (["🔎 내용 점검 필요"] * 2, 0, ["nlg"]))
+        self.assertIn("원본 이용 조건 확인 필요: WebNLG · 비상업 조건 포함, UMLS · 별도 이용 계약 필요", out["text"])
+        self.assertTrue(out["link"].endswith("/issues/8"))
+        self.assertIn("check=내용+점검+필요", out["hash"])
+        self.assertEqual(out["chips"], ["✅ 사용 가능", "🚩 사용 전 확인 필요"])
+        en = self.open("#dashboard/table", scenario, rows=rows, lang="en")
+        self.assertNotRegex(en["text"] + " ".join(en["badge"] + en["chips"]), "[가-힣]")
+
     def test_table_sorts_filters_and_shares_its_state(self) -> None:
         out = self.open("#dashboard/table", """
           const r = { first: names(), changed: $$("#dash-tbody .verdict-change").length };

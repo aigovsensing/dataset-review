@@ -437,6 +437,7 @@
       r.license_match === "더 엄격" && "⚠️ 라이선스 확인 필요",
       r.badSources && r.badSources.length && "⚠️ 출처 확인 필요",
       r.verdict_gap && "🔎 항목 판단이 더 엄격",
+      r.concerns && "🔎 내용 점검 필요",
       litigationCaution(r) && "⚖️ 소송 미확인",
     ].filter(Boolean).map((text) => `<span class="lit-caution">${text}</span>`).join("");
   }
@@ -1551,10 +1552,28 @@
     return `<div class="read-warn source-check"><span>⚠️ 종합 판정보다 엄격하게 판단된 항목이 있습니다. 사용 전에 해당 항목을 직접 확인하세요.</span><ul>${items}</ul></div>`;
   }
 
+  // 확인할 점 목록. "이유: 이름(설명), #번호(판정)" 형태이며 #번호는 그 이슈로 연결한다.
+  function concernNote(r) {
+    if (!r.concerns) return "";
+    const items = r.concerns.split(" | ").map((s) => {
+      const at = s.indexOf(": ");
+      const details = at < 0 ? [] : s.slice(at + 2).split(", ").map((d) => {
+        const m = /^([^(]+)(?:\((.*)\))?$/.exec(d) || [d, d];
+        const issue = /^#(\d+)$/.exec(m[1]);
+        const name = issue ? `<a href="https://github.com/${owner}/${repo}/issues/${issue[1]}" target="_blank" rel="noopener">${m[1]}</a>` : `<strong>${escapeHtml(m[1])}</strong>`;
+        return `${name}${m[2] ? ` · <span>${escapeHtml(m[2])}</span>` : ""}`;
+      });
+      return `<li><span>${escapeHtml(at < 0 ? s : s.slice(0, at))}</span>${details.length ? `: ${details.join(", ")}` : ""}</li>`;
+    }).join("");
+    return `<div class="read-warn source-check"><span>⚠️ 검토 내용에 서로 맞지 않거나 빠진 곳이 있습니다. 사용 전에 직접 확인하세요.</span><ul>${items}</ul></div>`;
+  }
+
   // 사용 전에 사람이 확인해야 하는 이유. 급한 것부터이며 순서는 일괄 재검토(scripts/recheck_unsourced.py 의 SEVERITY)와 같다.
+  const CONCERN = "내용 점검 필요"; // 집계의 concerns: 검토문 안에서 서로 맞지 않거나 빠진 곳(scripts/content_check.py)
   const CHECK_REASONS = [
     { text: "저장소 라이선스가 더 엄격", test: (r) => r.license_match === "더 엄격" },
     { text: "출처 링크 문제", test: hasBadSource },
+    { text: CONCERN, test: (r) => !!r.concerns },
     { text: "근거 조회 없음", test: (r) => r.evidence === "없음" },
     { text: "항목 판단이 더 엄격", test: (r) => !!r.verdict_gap },
     { text: "라이선스 확인 필요", test: (r) => r.license_match !== "더 엄격" && needsLicenseCheck(r) },
@@ -1594,7 +1613,7 @@
     if (s.search.trim()) p.set("q", s.search.trim());
     if (s.filter) p.set("verdict", s.filter);
     if (s.gap) p.set("gap", "1");
-    if (s.check) p.set("check", "1");
+    if (s.check) p.set("check", s.check === true ? "1" : s.check);
     if (s.confidence) p.set("confidence", s.confidence);
     if (s.litigation) p.set("litigation", s.litigation);
     if (s.evidence) p.set("evidence", s.evidence);
@@ -1611,7 +1630,7 @@
       search: p.get("q") || "",
       filter: known(p.get("verdict"), VERDICTS.map((v) => v.key)),
       gap: p.get("gap") === "1" || p.get("verdict") === GAP_ANY,
-      check: p.get("check") === "1",
+      check: p.get("check") === "1" || known(p.get("check"), [CONCERN]) || false, // true: 이유 전체
       confidence: known(p.get("confidence"), CONFIDENCE.map((c) => c.key)),
       litigation: known(p.get("litigation"), LITIGATION_VALUES),
       evidence: known(p.get("evidence"), [SOURCE_ANY, ...EVIDENCE.map((e) => e.key)]),
@@ -1624,7 +1643,7 @@
     "issue", "dataset", "verdict", "model", "review_confidence", "litigation", "evidence",
     "license_check", "license_judgment", "license_basis",
     "collection_check", "collection_judgment", "collection_basis",
-    "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url", "license_live", "license_match", "source_problems", "verdict_gap", "check_reasons",
+    "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url", "license_live", "license_match", "source_problems", "verdict_gap", "concerns", "check_reasons",
   ];
   function rowsToCsv(rows) {
     const cell = (v) => {
@@ -2122,6 +2141,7 @@
         `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", check: true })}">급한 것부터 보기</a></p><ul>` +
         warnItem(stricterUsable, "저장소에 표시된 라이선스의 제한이 검토 내용보다 많습니다.", { license: "더 엄격" }) +
         warnItem(badSourceUsable, "열리지 않거나 다른 논문일 수 있는 출처를 근거로 들었습니다.", { evidence: SOURCE_ANY }) +
+        warnItem(rows.filter((r) => r.verdict === "사용 가능" && r.concerns).length, "검토 내용에 서로 맞지 않거나 빠진 곳이 있습니다.", { check: CONCERN }) +
         warnItem(unsourcedUsable, "자료를 조회하지 않은 결과입니다.", { evidence: "없음" }) +
         warnItem(gapUsable, "일부 항목이 더 엄격하게 판단됐습니다.", { gap: true }) +
         `</ul></div>` : "") +
@@ -2419,7 +2439,7 @@
       if (dashState.evidence === SOURCE_ANY ? !hasBadSource(r) : dashState.evidence && r.evidence !== dashState.evidence) return false;
       if (dashState.license === LICENSE_ANY ? !needsLicenseCheck(r) : dashState.license && r.license_match !== dashState.license) return false;
       if (dashState.gap && !r.verdict_gap) return false;
-      if (dashState.check && !checkReasons(r).length) return false;
+      if (dashState.check === true ? !checkReasons(r).length : dashState.check && !checkReasons(r).includes(dashState.check)) return false;
       if (dashState.filter && verdictMeta(r.verdict).key !== dashState.filter) return false;
       if (dashState.confidence && confidenceMeta(r.review_confidence).key !== dashState.confidence) return false;
       if (q && !String(r.dataset || "").toLowerCase().includes(q)) return false;
@@ -2535,6 +2555,7 @@
         `${change ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(verdictChangeText(change))}</span></div>` : ""}` +
         `${r.evidence === "없음" ? `<div class="lit-caution" title="${EVIDENCE[2].note}">⚠️ 근거 조회 없음</div>` : ""}` +
         `${r.verdict_gap ? '<div class="lit-caution" title="종합 판정보다 엄격하게 판단된 항목이 있습니다. 행을 펼쳐 확인하세요.">🔎 항목 판단이 더 엄격</div>' : ""}` +
+        `${r.concerns ? '<div class="lit-caution" title="검토 내용에 서로 맞지 않거나 빠진 곳이 있습니다. 행을 펼쳐 확인하세요.">🔎 내용 점검 필요</div>' : ""}` +
         `${hasBadSource(r) ? '<div class="lit-caution" title="열리지 않거나 다른 논문일 수 있는 출처가 있습니다. 행을 펼쳐 확인하세요.">⚠️ 출처 확인 필요</div>' : ""}` +
         `${litigationCaution(r) ? `<div class="lit-caution" title="${LIT_CAUTION}">⚖️ 소송 미확인</div>` : ""}</td>` +
         `<td>${riskCell(r, "license")}${licenseBadge(r)}</td>` +
@@ -2607,6 +2628,7 @@
       `<p class="di-verdict">종합 판정: <span class="vbadge ${vm.cls}">${vm.icon} ${escapeHtml(r.verdict || "미판정")}</span></p>` +
       changeHtml +
       gapNote(r) +
+      concernNote(r) +
       evidenceNote(r) +
       sourceNote(r) +
       licenseNote(r) +

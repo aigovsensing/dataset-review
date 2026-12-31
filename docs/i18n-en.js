@@ -355,6 +355,24 @@ window.I18N_EN = {
   "⚠️ 근거 없음": "⚠️ Evidence: none",
   "⚠️ 근거 조회 없음": "⚠️ No sources looked up",
   "근거 조회 없음 <span>(AI 의 기억만으로 작성됨)</span>": "No sources looked up <span>(written from AI memory only)</span>",
+  "🔎 내용 점검 필요": "🔎 Content needs checking",
+  "검토 내용에 서로 맞지 않거나 빠진 곳이 있습니다. 행을 펼쳐 확인하세요.": "Parts of this review contradict each other or are missing. Expand the row to check.",
+  "⚠️ 검토 내용에 서로 맞지 않거나 빠진 곳이 있습니다. 사용 전에 직접 확인하세요.": "⚠️ Parts of this review contradict each other or are missing. Check them yourself before use.",
+  "원본 이용 조건 확인 필요": "Check the terms of the source data",
+  "별도 이용 계약 필요": "separate license agreement required",
+  "비상업 조건 포함": "includes a non-commercial condition",
+  "비상업 목적만 허용": "non-commercial use only",
+  "비상업 연구·교육 목적만 허용": "non-commercial research and education only",
+  "변경 금지": "no derivatives",
+  "동일 조건 공유": "share-alike",
+  "원본 데이터의 라이선스가 적혀 있지 않음": "The license of the source data is not stated",
+  "개인정보 포함 여부를 확인하지 못함": "Whether personal information is included could not be verified",
+  "환자·의료 데이터인데 개인정보를 ‘미포함’으로 판단함": "Patient or medical data, but judged to contain no personal information",
+  "사람의 음성이 있는데 개인정보를 ‘미포함’으로 판단함": "Contains human voices, but judged to contain no personal information",
+  "소송 근거 강도에 비해 소장 인용이 없음": "The lawsuit evidence is rated strong or medium, but no complaint is quoted",
+  "조회한 자료에 없는 인용문이 있음": "Contains quotations that were not found in the sources looked up",
+  "같은 데이터셋의 다른 검토와 판정이 다름": "Another review of the same dataset has a different verdict",
+  "같은 데이터셋의 다른 검토와 라이선스가 다름": "Another review of the same dataset states a different license",
   "🚩 사용 전 확인 필요": "🚩 Check before use",
   "근거·출처·라이선스·항목 판단 중 사람이 확인할 것이 있는 검토를 급한 순서로 보여줍니다.": "Shows reviews with evidence, sources, a license or an item that a person should check, most urgent first.",
   "🔎 항목 판단이 더 엄격": "🔎 An item is judged more strictly",
@@ -432,6 +450,10 @@ window.I18N_EN = {
   [
    "^⚠️ ‘사용 가능’ 판정 (\\d+)건 중 <strong>(\\d+)건</strong>은 사용 전에 확인이 필요합니다\\. <a>급한 것부터 보기</a>$",
    "⚠️ <strong>$2</strong> of the $1 “Usable” verdicts need a check before use. <a>View the most urgent first</a>"
+  ],
+  [
+   "^<strong>(\\d+)건</strong>은 검토 내용에 서로 맞지 않거나 빠진 곳이 있습니다\\. <a>목록 보기</a>$",
+   "<strong>$1</strong> have parts that contradict each other or are missing. <a>View list</a>"
   ],
   [
    "^<strong>(\\d+)건</strong>은 저장소에 표시된 라이선스의 제한이 검토 내용보다 많습니다\\. <a>목록 보기</a>$",

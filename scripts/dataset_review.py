@@ -1919,6 +1919,8 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
             if not litigation_searched:
                 text = mark_litigation_unverified(text, none_phrase)
             text, unread_links = mark_unread_links(text, [url for _, url in sources])
+            from content_check import mark_quotes
+            text = mark_quotes(text, system_prompt + "\n" + user_prompt)
             if primary or lawsuits:
                 warning = (
                     "> ⚠️ **Gemini 내장 웹검색(그라운딩)을 쓸 수 없어, 요청에 포함된 URL과 공개 API"
@@ -2138,6 +2140,11 @@ def main() -> int:
         result = annotate_gap(result)
     except Exception as exc:  # noqa: BLE001
         print(f"[diag] 판정 확인 건너뜀({type(exc).__name__})", file=sys.stderr)
+    try:
+        import content_check
+        result = content_check.annotate(result, os.environ.get("ISSUE_NUMBER", ""))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[diag] 내용 점검 건너뜀({type(exc).__name__})", file=sys.stderr)
 
     ko_note = key_rotation_note(failed_vars, active_var)
     if RT.wants_english(body):

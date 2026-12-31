@@ -214,6 +214,16 @@ class RecheckUnsourcedTest(unittest.TestCase):
         with mock.patch.object(self, "ROWS", rows, create=True):
             self.assertEqual(self.run_main({"RECHECK_TARGET": "항목 판단 불일치", "RECHECK_VERDICT": "전체"}), (0, [3, 5]))
 
+    def test_reviews_with_doubtful_content_can_be_chosen_instead(self) -> None:
+        rows = [{**r, "concerns": "개인정보 포함 여부를 확인하지 못함" if r["issue"] in (3, 5) else ""} for r in self.ROWS]
+        with mock.patch.object(self, "ROWS", rows, create=True):
+            self.assertEqual(self.run_main({"RECHECK_TARGET": "내용 점검", "RECHECK_VERDICT": "전체"}), (0, [3, 5]))
+
+    def test_every_target_in_the_menu_is_accepted(self) -> None:
+        menu = re.search(r'options: \[("근거 없음".*)\]', (Path(__file__).resolve().parents[1] / ".github/workflows/recheck-unsourced.yml").read_text(encoding="utf-8")).group(1)
+        self.assertEqual(tuple(json.loads(f"[{menu}]")), RU.TARGETS)
+        self.assertLessEqual({*RU.TARGETS[:1], *RU.MISMATCH, *RU.TARGETS[2:-1]}, set(RU.SEVERITY))
+
     def test_the_run_page_lists_what_would_be_reviewed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             page = Path(tmp) / "summary.md"

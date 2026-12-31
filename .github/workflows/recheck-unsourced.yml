@@ -12,7 +12,7 @@ on:
       target:
         description: "무엇을 다시 검토할지"
         type: choice
-        options: ["근거 없음", "라이선스 불일치", "출처 링크 문제", "항목 판단 불일치", "전체"]
+        options: ["근거 없음", "라이선스 불일치", "출처 링크 문제", "항목 판단 불일치", "내용 점검", "전체"]
         default: "근거 없음"
       limit:
         description: "한 번에 다시 검토할 건수 (최대 20)"
