@@ -69,6 +69,7 @@ class CompareWordingTest(unittest.TestCase):
     def test_agreement_is_claimed_only_when_the_restrictions_agree_too(self) -> None:
         for review, live, want in (
             ("소스코드는 MIT License, 데이터셋은 CC BY-NC 4.0", "mit", "다름"),
+            ("CC BY-NC(데이터)와 MIT(코드)", "cc-by-nc-4.0", "일치"), ("MIT(데이터) 및 Apache 2.0(코드)", "mit", "일치"),
             ("CC BY-NC 4.0 (데이터), MIT (코드)", "mit", "다름"), ("CC BY-NC 4.0 (데이터), MIT (코드)", "cc-by-nc-4.0", "일치"),
             ("MIT (소스 코드), CC BY 4.0 (데이터셋)", "cc-by-4.0", "일치"),
             ("데이터셋은 CC BY-NC 4.0 (코드: MIT)", "cc-by-nc-4.0", "일치"),

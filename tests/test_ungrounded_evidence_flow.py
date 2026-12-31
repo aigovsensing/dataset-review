@@ -100,10 +100,15 @@ class UngroundedEvidenceFlowTest(unittest.TestCase):
             self.assertNotIn(text, prompt)
             self.assertIn(text, R.build_user_prompt("t", R.parse_issue_body(body)) if "출처" in text or "도구" in text else text)
         self.assertIn("`[N]` 으로만", prompt)
+        prompt = R.build_user_prompt("t", R.parse_issue_body(body), True, can_search=False)  # 외부 검색은 이미 마친 실행
+        self.assertNotIn("검색으로 반드시 조사", prompt)
+        self.assertIn("함께 제공하는 Google 검색 결과에서", prompt)
 
     def test_numbers_outside_the_source_list_are_removed(self) -> None:
         self.assertEqual(R.drop_unknown_citations("사실 [1](https://a) 이다 [9]. 2017 [2] x[0] [12](https://b)", 2), "사실 [1](https://a) 이다. 2017 [2] x[0] [12](https://b)")
         self.assertEqual(R.drop_unknown_citations("근거 [1].", 0), "근거.")
+        for kept in ('원문: "We follow prior work [23] and collect images"', "“as in [23]”", "입력 크기 [224] 토큰"):
+            self.assertEqual(R.drop_unknown_citations(kept, 2), kept)
 
     def test_no_evidence_falls_back_to_the_old_warning(self) -> None:
         out, prompt = self.run_flow([])

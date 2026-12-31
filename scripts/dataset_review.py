@@ -422,8 +422,9 @@ def build_user_prompt(title: str, fields: dict[str, str], litigation_searched: b
     if litigation_searched:
         litigation_rule = (
             "[소송 리스크 — 필수] 소송 URL 제공 여부와 무관하게, 이 데이터셋(및 원본 데이터셋)이 "
-            "'저작권자 허가 없이 AI 모델 학습에 무단 사용되어 제기된 소송'에 연루됐는지 Google 검색으로 "
-            "반드시 조사하라(예: \"<데이터셋명>\" lawsuit / copyright infringement / AI training lawsuit). "
+            "'저작권자 허가 없이 AI 모델 학습에 무단 사용되어 제기된 소송'에 연루됐는지 "
+            + ("Google 검색으로 반드시 조사하라(예: \"<데이터셋명>\" lawsuit / copyright infringement / AI training lawsuit). " if can_search else
+               "아래에 함께 제공하는 Google 검색 결과에서 반드시 확인하라(소송을 찾는 검색은 이미 했다). ") +
             "확인되면 '3. 소송 리스크'에 사건 개요·근거 강도와 함께 보고하고, 검색으로도 확인되지 않으면 "
             "'해당 없음 (검색 결과 관련 소송 미확인)'으로 표기한다(검색 없이 '해당 없음' 단정 금지)."
         )
@@ -458,7 +459,7 @@ def build_user_prompt(title: str, fields: dict[str, str], litigation_searched: b
         "데이터에 사람의 얼굴·음성·이름·글·기록이 들어 있는지 자료에 적힌 데이터의 종류와 수집 방법으로 판단하고, "
         "그것으로도 알 수 없으면 '확인 불가 (자료에 언급 없음)'로 적는다.",
         "",
-        "출력은 시스템 지침의 [출력 형식]을 정확히 따른다.",
+        "출력은 시스템 지침의 [출력 형식]을 정확히 따른다." + ("" if can_search else " 단 출처는 그 형식의 링크 대신 위에서 정한 `[N]` 으로 적는다."),
     ]
     return "\n".join(lines)
 
@@ -534,8 +535,12 @@ def linkify_bracket_citations(text: str, sources: list[tuple[str, str]]) -> str:
 
 
 def drop_unknown_citations(text: str, total: int) -> str:
-    """근거 목록에 없는 번호(`[9]`)는 모델이 지어낸 것이다. 확인된 인용처럼 보이지 않게 지운다."""
-    return re.sub(r"[ \t]?" + _BRACKET_CITE_RE.pattern, lambda m: m.group(0) if int(m.group(1)) <= total else "", text)
+    """근거 목록에 없는 번호(`[9]`)는 모델이 지어낸 것이다. 확인된 인용처럼 보이지 않게 지운다.
+
+    따옴표 안의 번호는 원문이 스스로 적은 참고문헌 번호이고, 세 자리 수는 인용이 아니라 값("[224] 토큰")일 때가 많아 그대로 둔다.
+    """
+    return re.sub(r""""[^"\n]{1,1000}"|“[^”\n]{1,1000}”|[ \t]?""" + _BRACKET_CITE_RE.pattern,
+                  lambda m: "" if m.group(1) and total < int(m.group(1)) < 100 else m.group(0), text)
 
 
 def render_sources(sources: list[tuple[str, str]]) -> str:
@@ -849,7 +854,7 @@ def ensure_detail_section_header(text: str) -> str:
 
 
 # 프롬프트가 요구하는 고정 판정 줄: "**판정: 추가 검토 필요**" (볼드·이모지·공백·표 변형 허용, "사용 가능 여부"는 판정이 아니다)
-_VERDICT_WORDS = r"[^\w\n]*(사용\s*비권고|추가\s*검토\s*필요|사용\s*가능)(?![ \t]*(?:여부|성))"
+_VERDICT_WORDS = r"[^\w\n]*(사용\s*비권고|추가\s*검토\s*필요|사용\s*가능)(?![ \t*_`]*(?:여부|성|(?:하다고|하다는|하지|한지)[^\n]{0,30}(?:없|않|어렵|불가|못)))"
 _VERDICT_MARKER_RES = tuple(re.compile(label + _VERDICT_WORDS) for label in (
     r"판정[ \t*_`]*[:：|—–-]", r"내부[ \t]*검토[ \t]*결과[ \t*_`]*[:：|—–-]"))
 # 모델이 문구를 조금 바꾼 경우("판정 결과: …", "최종 판정은 … 입니다"). 멀쩡한 검토를 버리지 않도록 받아 주되, 항목별 판정("라이선스 판정 결과: …")이나

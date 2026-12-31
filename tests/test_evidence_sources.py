@@ -579,7 +579,8 @@ class CompletenessTest(unittest.TestCase):
         menu = "<title>COCO</title><p>info@cocodataset.org Home People Dataset Overview Explore Download External Terms of Use Tasks Detection 2020 Keypoints</p>"
         for doc, read in ((menu, False), ("<title>NQ</title>Loading...", False), (menu + "<p>All images are released under CC BY 4.0</p>", True),
                           ("<title>x</title><p>This page describes how the data was gathered from public sources.</p>", True),
-                          ("<title>x</title><p>이 자료는 공개된 글을 모은 것입니다.</p>", True)):
+                          ("<title>x</title><p>이 자료는 공개된 글을 모은 것입니다.</p>", True),
+                          ("<title>x</title><p>本データセットは研究目的に限り利用できます。</p>", True), ("<title>x</title><p>仅供学术研究使用，禁止用于商业目的。</p>", True)):
             with mock.patch.object(ES, "http_get", FakeWeb({"example.org": (200, "text/html", f"<html>{doc}</html>")})):
                 self.assertEqual(bool(ES.generic_page("https://example.org/")), read, doc)
         with mock.patch.object(ES, "http_get", side_effect=AssertionError("다른 데이터셋으로 넘어가는 주소")):
@@ -631,7 +632,11 @@ class CompletenessTest(unittest.TestCase):
         windows = ES.keyword_windows(text, start=100)
         self.assertIn("MIT License", windows)
         self.assertIn("Names of the writers were kept", windows)
-        for text in ("<!--" * 50_000, "#" * 200_000, "- [" * 60_000, "# a\n" * 50_000):
+        kept = ES.tidy_readme("# A\n### For non-commercial research use only\n### Uses\n### Terms of Use: research only\n### Files\nSee `<!--` here.\n## License\nMIT\n")
+        for part in ("non-commercial", "Terms of Use", "## License\nMIT"):
+            self.assertIn(part, kept)
+        self.assertNotIn("### Uses", kept)
+        for text in ("<!--" * 50_000, "<!--" * 50_000 + "-->", "#" * 200_000, "- [" * 60_000, "# a\n" * 50_000):
             started = time.monotonic()
             ES.keyword_windows(ES.tidy_readme(text))
             self.assertLess(time.monotonic() - started, 5)

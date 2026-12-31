@@ -245,14 +245,16 @@ _KEYWORD_RE = re.compile("|".join(map(re.escape, KEYWORDS)), re.I)
 
 def tidy_readme(text: str) -> str:
     """설명 글에서 내용이 없는 부분을 뺀다: 목차, 숨은 주석, 채우지 않은 양식("[More Information Needed]")."""
-    text = re.sub(r"<!--.*?(?:-->|\Z)", " ", text, flags=re.S)
+    closed = text.rfind("-->") + 3 if "-->" in text else 0  # 닫지 않은 "<!--" 때문에 뒤의 본문을 버리지 않는다
+    text = re.sub(r"<!--.*?-->", " ", text[:closed], flags=re.S) + text[closed:]
     text = re.sub(r"^[ \t]*(?:[-*+]|\d{1,3}\.)[ \t]+\[[^\]\n]{1,200}\]\(#[^)\n]{0,200}\)[ \t]*$", "", text, flags=re.M)
     text = re.sub(r"^#{1,6}[ \t]*(?:Table of Contents|Contents|TOC|목차)[ \t:]*$", "", text, flags=re.I | re.M)
     text = re.sub(r"\[?(?:More Information Needed|Needs More Information)\]?(?:\([^)\n]{0,200}\))?", "", text, flags=re.I)
-    return re.sub(r"^#{1,6}[^\n]*\n\s*(?=#{1,6}[ \t])", lambda m: m.group(0) if _SECTION_KEEP_RE.search(m.group(0)) else "", text, flags=re.M)
+    return re.sub(r"^#{1,6}[^\n]*\n\s*(?=#{1,6}[ \t])", lambda m: m.group(0) if any(
+        keep.search(m.group(0)) for keep in (_SECTION_KEEP_RE, _LICENSE_RE, _TERMS_RE)) else "", text, flags=re.M)
 
 
-# 비어 있어도 남기는 제목: 큰 제목 바로 아래에 작은 제목이 오는 경우가 많다
+# 비어 있어도 남기는 제목: 큰 제목 바로 아래에 작은 제목이 오는 경우가 많고, 조건을 제목에 적기도 한다("### For research use only")
 _SECTION_KEEP_RE = re.compile(r"^#{1,2}[ \t]|licen[cs]|personal|privacy|라이[선센]스|개인", re.I)
 
 
@@ -860,7 +862,7 @@ def crossref_doi(doi: str) -> list[Evidence]:
 
 
 # 문장(여덟 낱말 이상이 이어진 뒤 마침표)이나 이용 조건을 가리키는 말. 메뉴와 "Loading..." 만 있는 화면에는 없다.
-_SENTENCE_RE = re.compile(r"(?:[\w’'\-,()\"“”]{1,40} ){7}[\w’'\-,()\"“”]{1,40}[.!?]|[가-힣]{1,20}[다요][.!?]")
+_SENTENCE_RE = re.compile(r"(?:[\w’'\-,()\"“”]{1,40} ){7}[\w’'\-,()\"“”]{1,40}[.!?]|[가-힣]{1,20}[다요][.!?]|[\u3040-\u30ff\u4e00-\u9fff]{8}[^。\n]{0,200}。")
 # 서비스를 끝내고 이름이 비슷한 다른 자료로 넘겨 버리는 곳(예: COCO → 남이 올린 COCO-AB)
 _CLOSED_SITES = ("paperswithcode.com",)
 

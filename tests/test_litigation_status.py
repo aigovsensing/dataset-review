@@ -109,7 +109,8 @@ class LawsuitDetailTest(unittest.TestCase):
             return XD.verdict_gap({"verdict": verdict, "license_judgment": license_, "collection_judgment": "", "privacy_judgment": privacy})
 
         for conclusion, want in (("상업적 이용은 **사용 비권고**합니다", "결론: 사용 비권고"), ("상업적 이용은 비권고합니다", ""),
-                                 ("**추가 검토 필요**", ""), ("**사용 가능**합니다", ""), ("**사용 비권고 대상은 아닙니다**", "")):
+                                 ("**추가 검토 필요**", ""), ("**사용 가능**합니다", ""), ("**사용 비권고 대상은 아닙니다**", ""),
+                                 ("**사용 비권고** 대상은 아닙니다", ""), ("비권고 여부와 달리 **사용 비권고**입니다", "결론: 사용 비권고")):
             body = f"> **내부 검토 결과** &nbsp; 🟡 **추가 검토 필요**\n\n> 💬 **결론** — {conclusion}\n"
             self.assertEqual(XD.verdict_gap(XD.parse_review(body)), want, conclusion)
         self.assertEqual(gap("사용 가능", "동의 범위 추가 검토 필요"), "개인정보: 추가 검토 필요")
@@ -117,7 +118,7 @@ class LawsuitDetailTest(unittest.TestCase):
         self.assertEqual(gap("사용 가능", "추가 검토 필요", "사용 비권고"), "라이선스: 사용 비권고 | 개인정보: 추가 검토 필요")
         for reason in ("비권고 (동의 없음)", "사용 비권고: 동의 없음", "사용 비권고 - 동의 없음", "사용 비권고 / 동의 없음", "**사용 비권고** 동의 없음", "비권고하며 동의 없음"):
             self.assertEqual(gap("사용 가능", reason), "개인정보: 사용 비권고", reason)  # 이유에 든 '없음'을 부정으로 읽지 않는다
-        for verdict, privacy in (("사용 가능", "추가 검토 불필요"), ("사용 가능", "추가 검토 필요 없음"), ("사용 가능", "추가 검토가 필요하지 않음"),
+        for verdict, privacy in (("사용 가능", "추가 검토 불필요"), ("사용 가능", "추가 검토 필요 없음"), ("사용 가능", "추가 검토 필요 사항은 없습니다"), ("사용 가능", "추가 검토가 필요하지 않음"),
                                  ("사용 가능", "비권고 사유 없음"), ("사용 가능", "비권고 대상은 아님"), ("사용 가능", "비권고할 정도는 아님"), ("사용 비권고", "추가 검토 필요"), ("", "추가 검토 필요")):
             self.assertEqual(gap(verdict, privacy), "", (verdict, privacy))
 

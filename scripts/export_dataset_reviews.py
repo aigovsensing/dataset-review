@@ -325,7 +325,7 @@ def evidence_level(body: str) -> str:
 
 
 # 판정의 엄격한 정도. "추가 검토 불필요" 같은 부정형은 세지 않는다.
-_STRICTNESS = (("사용 비권고", re.compile(r"비권고(?!(?:\s*(?:할|될|하|대상|사유|이유|정도|수준))*\s*(?:[은는이가도지]|까지는)?\s*(?:없|아님|아니|아닌|아닙|않))")), ("추가 검토 필요", re.compile(r"추가\s*검토[가는]?\s*필요(?!(?:성[이은]?)?\s*(?:없|하지\s*않|치\s*않))")), ("사용 가능", None))
+_STRICTNESS = (("사용 비권고", re.compile(r"비권고(?!(?:\s*(?:할|될|하|대상|사유|이유|정도|수준))*\s*(?:[은는이가도지]|까지는)?\s*(?:없|아님|아니|아닌|아닙|않))")), ("추가 검토 필요", re.compile(r"추가\s*검토[가는]?\s*필요(?!(?:성|\s*(?:사항|대상|사유))?[이은는]?\s*(?:없|하지\s*않|치\s*않|아님|아니|아닙))")), ("사용 가능", None))
 GAP_ITEMS = (("license", "라이선스"), ("collection", "수집·생성"), ("privacy", "개인정보"))
 
 
@@ -339,7 +339,13 @@ def _strictest(text: str) -> str | None:
 def conclusion_verdict(body: str) -> str:
     """결론 문장이 굵게 강조한 판정(여럿이면 가장 엄격한 것). 강조하지 않은 말은 조건 설명일 수 있어 보지 않는다."""
     m = _CONCLUSION_RE.search(body or "")
-    return (_strictest(" / ".join(re.findall(r"\*\*([^*\n]+)\*\*", m.group(1)))) or "") if m else ""
+    # 강조 바로 뒤의 "…대상은 아닙니다"까지 이어서 읽는다. 판정의 첫 글자가 강조 안에 있을 때만 센다.
+    plain, bold = "", set()
+    for i, part in enumerate(re.split(r"\*\*", m.group(1)) if m else ()):
+        if i % 2:
+            bold.update(range(len(plain), len(plain) + len(part)))
+        plain += part
+    return next((name for name, pattern in _STRICTNESS if pattern and any(hit.start() in bold for hit in pattern.finditer(plain))), "")
 
 
 def verdict_gap(parsed: dict) -> str:
