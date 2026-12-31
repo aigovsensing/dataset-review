@@ -48,7 +48,7 @@ CSV_FIELDS = [
     "author", "created_at", "updated_at", "url",
     "state", "comments",
     # 나중에 추가한 열은 CSV 를 열 순서로 읽는 사용자를 위해 뒤에 둔다.
-    *LITIGATION_FIELDS[14:], "web_search", "evidence", "hf_repo", "verdict_gap",
+    *LITIGATION_FIELDS[14:], "web_search", "evidence", "hf_repo", "verdict_gap", "reviewed_at",
 ]
 
 CONFIDENCE_LABELS = {
@@ -168,12 +168,18 @@ def is_bot_comment(comment: dict) -> bool:
     return (comment.get("user") or {}).get("login") == "github-actions[bot]"
 
 
+def latest_review(comments: list[dict]) -> dict:
+    """마지막(최신) 검토 댓글. 없으면 빈 dict."""
+    return next((c for c in reversed(comments) if is_bot_comment(c) and REVIEW_MARKER in (c.get("body") or "")), {})
+
+
 def latest_review_comment(comments: list[dict]) -> str:
-    body = ""
-    for c in comments:
-        if is_bot_comment(c) and REVIEW_MARKER in (c.get("body") or ""):
-            body = c["body"]  # 마지막(최신) 검토 댓글을 사용
-    return body
+    return latest_review(comments).get("body") or ""
+
+
+def csv_safe(value: object) -> object:
+    """Excel 이 이슈 제목 등 외부 입력을 수식으로 실행하지 않게 한다(대시보드의 CSV 와 같은 규칙)."""
+    return "'" + value if isinstance(value, str) and re.match(r"[=+\-@\t\r].", value) else value
 
 
 def shrink_problem(old: list[dict], new: list[dict], key: str) -> str:
@@ -219,7 +225,7 @@ def write_outputs(stem: str, fields: list[str], rows: list[dict], key: str, out_
     with csv_tmp.open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
-        w.writerows(rows)
+        w.writerows({k: csv_safe(v) for k, v in r.items()} for r in rows)
     json_tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(csv_tmp, csv_path)
     os.replace(json_tmp, json_path)
@@ -552,7 +558,8 @@ def main() -> int:
     for it in issues:
         num = it["number"]
         labels = [l["name"] for l in it.get("labels", [])]
-        body = latest_review_comment(issue_comments(repo, it, token, grouped))
+        review = latest_review(issue_comments(repo, it, token, grouped))
+        body = review.get("body") or ""
         parsed = parse_review(body)
         # 소송 상세는 소송이 확인된('있음') 경우에만 채운다.
         lit = parse_litigation_detail(body) if parsed["litigation"] == "있음" else {
@@ -588,6 +595,7 @@ def main() -> int:
             "evidence": evidence_level(body),
             "hf_repo": pick_repo(dataset, it.get("body") or "", body),
             "verdict_gap": verdict_gap(parsed),
+            "reviewed_at": review.get("created_at", ""),
         })
 
     return 0 if write_outputs("reviews", CSV_FIELDS, rows, "verdict") else 1

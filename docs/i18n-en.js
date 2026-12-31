@@ -7,6 +7,19 @@
  */
 window.I18N_EN = {
  "map": {
+  "(이하 생략 — 전체 내용을 이 칸에 붙여 넣어 주세요)": "(cut here — please paste the full text into this field)",
+  "GitHub 이슈 작성 화면을 새 창으로 열었습니다. 내용을 확인하고 등록하면 검토가 시작됩니다.": "The GitHub issue form opened in a new window. Check the content and submit it to start the review.",
+  "⚠️ 입력한 내용이 길어 작성 화면에는 앞부분만 들어갔습니다. 아래 전체 내용을 복사해 해당 칸에 붙여 넣어 주세요.": "⚠️ Your text is too long, so only the beginning was filled in. Copy the full text below and paste it into that field.",
+  "전체 내용": "Full text",
+  "창이 열리지 않았다면 여기를 누르세요 →": "Click here if no window opened →",
+  "⚠️ 이미 요청됐지만 검토를 마치지 못한 데이터셋이에요": "⚠️ This dataset was requested, but its review did not finish",
+  "⏳ 지금 검토 중인 데이터셋이에요": "⏳ This dataset is being reviewed right now",
+  "🕒 이미 검토를 요청한 데이터셋이에요": "🕒 A review of this dataset has already been requested",
+  "아직 검토 결과가 없습니다. 새 이슈를 만들지 말고 아래 이슈에서 다시 검토해 주세요.": "There is no result yet. Instead of creating a new issue, please re-review it on the issue below.",
+  "아직 검토 결과가 없습니다. 새 이슈를 만들지 말고 아래 이슈에서 진행 상황을 확인해 주세요.": "There is no result yet. Instead of creating a new issue, please check the progress on the issue below.",
+  "검토가 끝나면 아래 이슈에 결과가 댓글로 올라옵니다. <strong>새 이슈를 생성하지 않았습니다.</strong>": "The result will be posted as a comment on the issue below when the review finishes. <strong>No new issue was created.</strong>",
+  "이슈로 이동 →": "Go to the issue →",
+  "검토 작성일: {date}": "Review written: {date}",
   "\"{q}\" 에 대한 검색 결과가 없습니다.": "No results for \"{q}\".",
   "(미입력 — 원문에서 확인)": "(not entered — taken from the paper)",
   "(미입력)": "(not entered)",
@@ -487,28 +500,28 @@ window.I18N_EN = {
    "🔗 Source $1"
   ],
   [
-   "^\\(최근 (\\d+)일\\)$",
-   "(last $1 days)"
+   "^\\(검토가 있던 최근 (\\d+)일\\)$",
+   "(last $1 days with reviews)"
   ],
   [
-   "^\\(최근 (\\d+)개월\\)$",
-   "(last $1 months)"
+   "^\\(검토가 있던 최근 (\\d+)개월\\)$",
+   "(last $1 months with reviews)"
   ],
   [
-   "^\\(최근 (\\d+)년\\)$",
-   "(last $1 years)"
+   "^\\(검토가 있던 최근 (\\d+)년\\)$",
+   "(last $1 years with reviews)"
   ],
   [
-   "^🗓️ 검토 추이 <span>\\(최근 (\\d+)일\\)</span>$",
-   "🗓️ Review trend <span>(last $1 days)</span>"
+   "^🗓️ 검토 추이 <span>\\(검토가 있던 최근 (\\d+)일\\)</span>$",
+   "🗓️ Review trend <span>(last $1 days with reviews)</span>"
   ],
   [
-   "^🗓️ 검토 추이 <span>\\(최근 (\\d+)개월\\)</span>$",
-   "🗓️ Review trend <span>(last $1 months)</span>"
+   "^🗓️ 검토 추이 <span>\\(검토가 있던 최근 (\\d+)개월\\)</span>$",
+   "🗓️ Review trend <span>(last $1 months with reviews)</span>"
   ],
   [
-   "^🗓️ 검토 추이 <span>\\(최근 (\\d+)년\\)</span>$",
-   "🗓️ Review trend <span>(last $1 years)</span>"
+   "^🗓️ 검토 추이 <span>\\(검토가 있던 최근 (\\d+)년\\)</span>$",
+   "🗓️ Review trend <span>(last $1 years with reviews)</span>"
   ],
   [
    "^😊 High 만족 비율<br><span>\\(응답 (\\d+)건 기준\\)</span>$",

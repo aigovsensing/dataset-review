@@ -99,7 +99,8 @@ class LawsuitDetailTest(unittest.TestCase):
         self.assertEqual([XD.web_search(b) for b in ("", PLAIN, PRIMARY, GOOGLE, GROUNDED)], ["", "아니오", "아니오", "예", "예"])
 
     def test_new_columns_follow_the_existing_ones(self) -> None:
-        self.assertEqual(XD.CSV_FIELDS[-8:], ["state", "comments", "litigation_overview", "litigation_kind", "web_search", "evidence", "hf_repo", "verdict_gap"])
+        self.assertEqual(XD.CSV_FIELDS[-9:], ["state", "comments", "litigation_overview", "litigation_kind", "web_search", "evidence", "hf_repo", "verdict_gap",
+                                              "reviewed_at"])
         self.assertEqual([XD.evidence_level(b) for b in ("", PLAIN, PRIMARY, GOOGLE, GROUNDED)], ["", "없음", "공개 자료", "웹검색", "웹검색"])
         self.assertEqual(len(XD.CSV_FIELDS), len(set(XD.CSV_FIELDS)))
 

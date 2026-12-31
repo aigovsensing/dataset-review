@@ -149,20 +149,23 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertIn("Sources need checking", en["tile"])
 
     def test_items_stricter_than_the_verdict_are_marked(self) -> None:
-        rows = [row(9, "Gap", "사용 가능", verdict_gap="개인정보: 추가 검토 필요"), row(8, "Fine", "사용 가능")]
+        rows = [row(9, "Gap", "사용 가능", verdict_gap="개인정보: 추가 검토 필요"), row(8, "Fine", "사용 가능"),
+                row(7, "Strict", "추가 검토 필요", verdict_gap="라이선스: 사용 비권고")]
         scenario = """
           const badge = $$("#dash-tbody .lit-caution").map((e) => e.innerText);
           document.querySelector("tr.ds-row").click(); await wait();
           const detail = document.querySelector(".source-check").innerText.replace(/\\s+/g, " ");
           location.hash = "dashboard/stats"; await wait(); await wait();
-          const warn = $$(".read-warn").find((e) => e.querySelector('a[href*="verdict="]')), text = warn.innerText;
+          const warn = $$(".read-warn").find((e) => e.querySelector('a[href*="gap="]')), text = warn.innerText;
           warn.querySelector("a").click(); await wait(); await wait();
           return { badge, detail, text, listed: names(), hash: decodeURIComponent(location.hash), chip: $$(".chip.active").map((e) => e.innerText) };"""
         out = self.open("#dashboard/table", scenario, rows=rows)
-        self.assertEqual((out["badge"], out["listed"], out["chip"]), (["🔎 항목 판단이 더 엄격"], ["Gap"], ["🔎 항목 판단이 더 엄격"]))
+        self.assertEqual((out["badge"], out["listed"], out["chip"]), (["🔎 항목 판단이 더 엄격"] * 2, ["Gap"], ["✅ 사용 가능", "🔎 항목 판단이 더 엄격"]))
         self.assertIn("개인정보 · 추가 검토 필요", out["detail"])
         self.assertIn("1건은 일부 항목이", out["text"])
-        self.assertIn("verdict=항목이+더+엄격", out["hash"])
+        self.assertIn("verdict=사용+가능&gap=1", out["hash"])
+        old = self.open("#dashboard/table?verdict=%ED%95%AD%EB%AA%A9%EC%9D%B4+%EB%8D%94+%EC%97%84%EA%B2%A9", "return names();", rows=rows)
+        self.assertEqual(old, ["Gap", "Strict"])  # 예전에 공유한 링크도 그대로 열린다
         en = self.open("#dashboard/table", scenario, rows=rows, lang="en")
         self.assertIn("Needs further review", en["detail"])
         self.assertNotRegex(" ".join(en["badge"] + en["chip"]) + en["detail"] + en["text"], "[가-힣]")
@@ -221,6 +224,10 @@ class HomepageSmokeTest(unittest.TestCase):
                              dead: $$('a[href*="grounding-api-redirect"]').length };"""
         self.assertEqual(self.open("#dashboard/table", script, age_days=5), {"stale": 1, "expired": 1, "dead": 0})
         self.assertEqual(self.open("#dashboard/table", script, age_days=1)["stale"], 0)
+        # 라벨·댓글로 이슈가 방금 수정됐어도, 검토가 오래됐으면 만료된 링크다.
+        now = datetime.now(timezone.utc).isoformat()
+        touched = [{**ROWS[2], "updated_at": now, "reviewed_at": "2026-01-07T00:00:00Z"}]
+        self.assertEqual(self.open("#dashboard/table", script, rows=touched), {"stale": 0, "expired": 1, "dead": 0})
 
     def test_unchecked_lawsuits_are_flagged_only_on_usable_verdicts(self) -> None:
         rows = [row(3, "a", "사용 가능", "확인 불가"), row(2, "b", "사용 가능", "해당 없음"), row(1, "c", "추가 검토 필요", "확인 불가")]
@@ -245,7 +252,7 @@ class HomepageSmokeTest(unittest.TestCase):
           r.openedNew = opened;
           const send = async (url) => { document.querySelector("#dataset-repo-url").value = url;
             document.querySelector("#review-form").requestSubmit(); await wait(); await wait(); await wait();
-            const el = document.querySelector("#request-notice"); return el.hidden ? "" : el.innerText; };
+            const el = document.querySelector("#request-notice"); return el.querySelector("#dup-force") ? el.innerText : ""; };
           r.sameRepo = await send("https://huggingface.co/datasets/anthropic/HH-RLHF/tree/main"); r.openedSame = opened;
           pick("#dataset-name", "brand new 2", "input");
           r.otherRepo = await send("https://huggingface.co/datasets/anthropic/hh-rlhf-2");
@@ -259,6 +266,85 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertIn("같은 저장소를 검토한 결과입니다: Anthropic/hh-rlhf", out["sameRepo"])  # 이름이 달라도 저장소가 같으면 알린다
         self.assertEqual((out["openedSame"], out["otherRepo"]), (1, ""))
         self.assertEqual((out["opened"], out["openedNew"]), (0, 1))  # 중복이면 새 이슈를 열지 않고, 새 이름이면 연다
+
+    def test_existing_issue_without_a_result_is_not_called_reviewed(self) -> None:
+        rows = [row(9, "failed one", "", status="review-failed"), row(8, "waiting one", "", status="pending"), row(7, "running one", "", status="reviewing"),
+                row(6, "twice", "", status="review-failed"), row(5, "twice", "사용 가능")]
+        scenario = """
+          window.open = () => {}; const r = {};
+          for (const name of ["failed one", "waiting one", "running one", "twice"]) {
+            pick("#dataset-name", name, "input");
+            document.querySelector("#review-form").requestSubmit(); await wait(); await wait(); await wait();
+            const el = document.querySelector("#request-notice"); r[name] = [el.querySelector("h4").innerText, el.innerText.includes("/재검토"), el.innerText];
+          }
+          return r;"""
+        out = self.open("#request", scenario, ready="#dataset-name", rows=rows)
+        self.assertEqual([(out[k][0], out[k][1]) for k in ("failed one", "waiting one", "running one", "twice")], [
+            ("⚠️ 이미 요청됐지만 검토를 마치지 못한 데이터셋이에요", True), ("🕒 이미 검토를 요청한 데이터셋이에요", True),
+            ("⏳ 지금 검토 중인 데이터셋이에요", False), ("🐶 이미 검토된 데이터셋이에요", True)])
+        self.assertIn("#5", out["twice"][2])  # 결과가 있는 이슈를 먼저 안내한다
+        en = self.open("#request", scenario, ready="#dataset-name", rows=rows, lang="en")
+        self.assertNotRegex(" ".join(v[2] for v in en.values()).replace("/재검토", ""), "[가-힣]")
+
+    def test_long_requests_stay_within_the_address_limit(self) -> None:
+        scenario = """
+          const urls = []; window.open = (u) => { urls.push(u); };
+          const notes = "가나다라 ".repeat(1500), set = (id, v) => { document.getElementById(id).value = v; };
+          const read = (id) => { const el = document.querySelector(id), box = el.querySelector("textarea");
+            return { text: el.innerText, full: box && box.value === notes.trim(), link: el.querySelector(".dup-actions a").getAttribute("href") }; };
+          pick("#dataset-name", "brand new", "input"); set("extra-notes", notes);
+          document.querySelector("#review-form").requestSubmit(); await wait(); await wait(); await wait();
+          const r = { data: read("#request-notice") };
+          set("extra-notes", "short");
+          document.querySelector("#review-form").requestSubmit(); await wait(); await wait(); await wait();
+          r.short = read("#request-notice");
+          location.hash = "paper-request"; await wait();
+          set("paper-url", "https://arxiv.org/abs/1512.03385"); set("paper-extra-notes", notes);
+          document.querySelector("#paper-form").requestSubmit(); await wait();
+          r.paper = read("#paper-notice"); r.urls = urls; return r;"""
+        out = self.open("#request", scenario, ready="#dataset-name")
+        self.assertTrue(all(len(u) <= 5800 for u in out["urls"]), [len(u) for u in out["urls"]])
+        self.assertEqual([out[k]["link"] for k in ("data", "short", "paper")], out["urls"])  # 팝업이 막혀도 같은 주소를 직접 열 수 있다
+        self.assertEqual([out[k]["full"] for k in ("data", "short", "paper")], [True, None, True])
+        self.assertIn("앞부분만 들어갔습니다", out["data"]["text"])
+        self.assertIn("paper-url=https%3A%2F%2Farxiv.org%2Fabs%2F1512.03385&", out["urls"][2])
+        en = self.open("#request", scenario, ready="#dataset-name", lang="en")
+        self.assertNotRegex(en["data"]["text"] + en["paper"]["text"], "[가-힣]")
+
+    def test_risk_levels_follow_the_meaning_of_the_judgment(self) -> None:
+        cases = {"리스크 없음": "low", "개인정보 침해 리스크 없음": "low", "상업적 활용 제한 요인 없음": "low", "저작권 침해 리스크 낮음": "low",
+                 "추가 검토 필요": "mid", "수집 방식상의 리스크는 낮으나 라이선스 제약이 우선함": "mid", "상업적 이용 가능하나 추가 검토 필요": "mid",
+                 "저작권 리스크 존재": "high", "상업적 이용 불가": "high", "포함 가능성이 높으나 잠재적 리스크 존재": "high",
+                 "리스크는 낮으나 원본 권리 확인 필요": "unknown", "상업적 이용 가능": "low"}
+        rows = [row(i, f"d{i}", "사용 가능", privacy_judgment=text) for i, text in enumerate(cases, 1)]
+        out = self.open("#dashboard/charts", """
+          const label = $$(".risk-item").map((e) => e.innerText.replace(/\s+/g, " "));
+          location.hash = "dashboard/table"; await wait(); pick("#dash-page-size", "30", "change"); await wait();
+          return { label, dots: $$("#dash-tbody tr.ds-row").map((e) => e.children[4].querySelector(".risk-dot").className.split(" ")[1]) };""", rows=rows)
+        self.assertEqual(dict(zip(cases, out["dots"])), cases)
+        self.assertIn("주의 이상 7건", " ".join(out["label"]))  # 주의 3 · 리스크 있음 3 · 확인 불가 1
+
+    def test_back_button_and_trend_dates(self) -> None:
+        rows = [row(2, "b", "사용 가능", created_at="2026-01-05T23:30:00Z"), row(1, "a", "사용 가능", created_at="2026-01-02T12:00:00Z")]
+        out = self.open("#dashboard", """
+          const shown = () => $$("[data-section-panel]").filter((p) => !p.hidden).map((p) => p.dataset.sectionPanel).join();
+          const r = { first: shown(), hash: location.hash };
+          document.querySelector('[data-section="trend"]').click(); await wait(); await wait(); r.trend = shown();
+          r.range = document.querySelector("#trend-range").innerText;
+          r.days = $$(".trend-col").map((e) => e.title.slice(0, 10));
+          const d = new Date("2026-01-05T23:30:00Z"); r.local = `2026-01-0${d.getDate()}`;
+          history.back(); await wait(); await wait(); r.back = shown(); return r;""", rows=rows)
+        self.assertEqual((out["first"], out["trend"], out["back"]), ("stats", "trend", "stats"))
+        self.assertEqual(out["hash"], "#dashboard/stats")
+        self.assertEqual((out["range"], out["days"][-1]), ("(검토가 있던 최근 2일)", out["local"]))
+
+    def test_paper_rows_open_with_the_keyboard(self) -> None:
+        out = self.open("#paper-dashboard", """
+          const el = document.querySelector("#paper-dash-tbody tr.ds-row"); el.focus();
+          const r = { focused: document.activeElement === el };
+          el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+          r.open = el.getAttribute("aria-expanded") === "true" && !el.nextElementSibling.hidden; return r;""", rows=None, ready="#paper-dash-tbody tr.ds-row")
+        self.assertEqual(out, {"focused": True, "open": True})
 
     def test_results_list_warns_about_doubtful_usable_verdicts(self) -> None:
         rows = [row(3, "a", "사용 가능", evidence="없음", verdict_gap="개인정보: 추가 검토 필요"), row(2, "b", "사용 가능", evidence="웹검색"),

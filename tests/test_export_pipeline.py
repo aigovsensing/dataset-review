@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 import subprocess
@@ -66,8 +67,27 @@ class ResultSelectionTest(unittest.TestCase):
             self.assertEqual(pick([fake, {"user": None, "body": marker}]), "")
 
 
+class ReviewDateTest(unittest.TestCase):
+    def test_date_of_the_latest_review_comment(self) -> None:
+        bot = {"login": "github-actions[bot]"}
+        comments = [{"user": bot, "body": f"{E.REVIEW_MARKER} 1", "created_at": "2026-01-01T00:00:00Z"},
+                    {"user": bot, "body": f"{E.REVIEW_MARKER} 2", "created_at": "2026-02-01T00:00:00Z"},
+                    {"user": bot, "body": "재검토를 시작합니다", "created_at": "2026-03-01T00:00:00Z"}]
+        self.assertEqual(E.latest_review(comments)["created_at"], "2026-02-01T00:00:00Z")
+        self.assertEqual(E.latest_review(comments[2:]), {})
+        self.assertIn("reviewed_at", E.CSV_FIELDS)
+
+
 class WriteOutputsTest(unittest.TestCase):
     FIELDS = ["issue", "verdict"]
+
+    def test_outside_text_is_not_run_as_a_formula(self) -> None:
+        rows = [{"issue": 1, "verdict": '=HYPERLINK("http://x")'}, {"issue": 2, "verdict": "@SUM(1)"}, {"issue": 3, "verdict": "-"}, {"issue": 4, "verdict": "사용 가능"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertTrue(self.write(Path(tmp), rows))
+            with (Path(tmp) / "reviews.csv").open(encoding="utf-8-sig", newline="") as f:
+                self.assertEqual([r["verdict"] for r in csv.DictReader(f)], ['\'=HYPERLINK("http://x")', "'@SUM(1)", "-", "사용 가능"])
+            self.assertEqual(json.loads((Path(tmp) / "reviews.json").read_text(encoding="utf-8"))["rows"], rows)  # JSON 은 원문 그대로
 
     def write(self, out: Path, rows: list[dict], **env) -> bool:
         with mock.patch.dict(os.environ, env), redirect_stderr(StringIO()), redirect_stdout(StringIO()):

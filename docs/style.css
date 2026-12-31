@@ -248,8 +248,11 @@ html[data-i18n-pending] body { visibility: hidden; }
 .share-row .sr-copy { flex: 0 0 auto; }
 .share-copied { min-height: 1.1em; margin: 8px 4px 2px; font-size: 0.82rem; color: var(--accent); }
 @media (max-width: 560px) {
-  .share-wrap { margin-left: 0; }
-  .share-row .sr-label { min-width: 76px; }
+  /* 버튼이 줄바꿈되어 어느 쪽에 놓여도 화면을 벗어나지 않게, 메뉴 줄 전체를 기준으로 편다 */
+  .share-wrap { margin-left: 0; position: static; }
+  .share-menu { left: 12px; right: 12px; width: auto; }
+  .share-row .sr-label { flex: 0 0 auto; }
+  .share-row .sr-url { flex: 1 1 40px; }
 }
 .tab {
   background: none;
@@ -444,6 +447,7 @@ input[type="text"]:focus, textarea:focus {
 }
 .dup-card h4 { margin: 0 0 8px; font-size: 1.02rem; }
 .dup-card p { margin: 8px 0; }
+.dup-card .full-text { width: 100%; box-sizing: border-box; margin: 4px 0 6px; font: inherit; font-size: 0.84rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
 .dup-card code {
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -451,7 +455,9 @@ input[type="text"]:focus, textarea:focus {
   padding: 1px 6px;
   font-size: 0.88em;
 }
-.dup-issue a { font-weight: 600; word-break: break-all; }
+.dup-issue a { font-weight: 600; word-break: break-word; }
+.dup-card a:not(.btn):not(.suggest-row) { color: var(--primary); }
+.dup-card a.btn { text-decoration: none; }
 .dup-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 6px; }
 .dup-hint { font-size: 0.82rem; margin-top: 6px; }
 

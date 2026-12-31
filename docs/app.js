@@ -71,7 +71,7 @@
     const authed = !!getToken();
     if (btn) btn.textContent = authed ? "🔑 인증됨" : "🔑 인증";
     const input = $("#gh-token");
-    if (input && authed) input.placeholder = "저장된 토큰 사용 중 (다시 입력하면 교체)";
+    if (input && authed) input.placeholder = t("저장된 토큰 사용 중 (다시 입력하면 교체)");
     setAuthStatus(
       authed ? "인증 토큰이 저장되어 있습니다 (시간당 5,000회)." : "",
       authed ? "ok" : ""
@@ -108,7 +108,7 @@
       const input = $("#gh-token");
       if (input) {
         input.value = "";
-        input.placeholder = "github_pat_... 또는 ghp_...";
+        input.placeholder = t("github_pat_... 또는 ghp_...");
       }
       updateAuthUI();
       setAuthStatus("토큰을 삭제했습니다. 비인증 상태(시간당 60회)로 조회합니다.", "");
@@ -186,6 +186,8 @@
       if (wantSub) dashState.section = wantSub; // 첫 렌더 시 이 섹션이 열리도록
       if (query) Object.assign(dashState, parseTableQuery(query), { page: 1 }); // 공유 링크의 조건 적용
       const wasLoaded = dashState.loaded;
+      // 세부 메뉴가 없는 주소는 지금 화면의 주소로 바꿔 적는다. 그대로 두면 뒤로가기로 돌아왔을 때 화면이 바뀌지 않는다.
+      if (!wantSub) history.replaceState(null, "", `#dashboard/${DASH_SECTIONS.includes(dashState.section) ? dashState.section : DASH_SECTIONS[0]}`);
       loadDashboard();
       // 이미 렌더된 상태면(재방문/해시 변경) 해당 섹션으로 즉시 전환
       if (wasLoaded && wantSub) activateDashSection(wantSub);
@@ -206,7 +208,7 @@
   document.querySelectorAll(".tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.tab;
-      if ("#" + target === location.hash) applyTabFromHash(); // 같은 탭 재클릭 시에도 상태 보정
+      if (target === currentTab()) applyTabFromHash(); // 같은 탭 재클릭 시에도 상태 보정
       else location.hash = target; // hashchange 이벤트가 applyTabFromHash 를 호출
     });
   });
@@ -310,7 +312,44 @@
     fieldIds.forEach((id) => {
       if (values[id]) params.set(id, values[id]);
     });
-    return `${repoUrl}/issues/new?${params.toString()}`;
+    return issueFormUrl(params);
+  }
+
+  // GitHub 는 주소가 너무 길면 이슈 작성 화면 대신 오류를 보여준다(한글은 주소에서 한 글자가 9자). 가장 긴 칸부터 줄여서 맞추고,
+  // 잘린 칸은 openIssueForm 이 전체 내용을 복사할 수 있게 보여준다.
+  const MAX_ISSUE_URL = 5800;
+  function issueFormUrl(params) {
+    const url = () => `${repoUrl}/issues/new?${params.toString()}`;
+    const full = new Map(params);
+    const mark = "\n" + t("(이하 생략 — 전체 내용을 이 칸에 붙여 넣어 주세요)");
+    const cut = new Set();
+    while (url().length > MAX_ISSUE_URL) {
+      const [id] = [...params].filter(([k]) => k !== "template").sort((a, b) => encodeURIComponent(b[1]).length - encodeURIComponent(a[1]).length)[0];
+      const kept = [...(cut.has(id) ? params.get(id).slice(0, -mark.length) : params.get(id))];
+      if (kept.length < 20) break;
+      cut.add(id);
+      params.set(id, kept.slice(0, Math.floor(kept.length * 0.9)).join("") + mark);
+    }
+    return { url: url(), cut: [...cut].map((id) => full.get(id)) };
+  }
+
+  // 이슈 작성 화면을 새 창으로 연다. 팝업이 막히면 아무 일도 없는 것처럼 보이므로 직접 여는 링크를 함께 남긴다.
+  function openIssueForm({ url, cut }, noticeId) {
+    window.open(url, "_blank", "noopener");
+    const el = $(noticeId);
+    if (!el) return;
+    el.innerHTML =
+      `<div class="dup-card"><p>GitHub 이슈 작성 화면을 새 창으로 열었습니다. 내용을 확인하고 등록하면 검토가 시작됩니다.</p>` +
+      (cut.length ? `<p class="read-warn">⚠️ 입력한 내용이 길어 작성 화면에는 앞부분만 들어갔습니다. 아래 전체 내용을 복사해 해당 칸에 붙여 넣어 주세요.</p>` +
+        cut.map((v) => `<textarea class="full-text" rows="4" readonly aria-label="${escapeHtml(t("전체 내용"))}">${escapeHtml(v)}</textarea>` +
+          `<button type="button" class="btn ghost small copy-full">복사</button>`).join("") : "") +
+      `<div class="dup-actions"><a class="btn ghost small" href="${escapeHtml(url)}" target="_blank" rel="noopener">창이 열리지 않았다면 여기를 누르세요 →</a></div></div>`;
+    el.hidden = false;
+    el.querySelectorAll(".copy-full").forEach((btn) => btn.addEventListener("click", async () => {
+      const box = btn.previousElementSibling;
+      if (await copyText(box.value)) btn.textContent = t("✅ 복사됨");
+      else { box.focus(); box.select(); }
+    }));
   }
 
   // ---- 중복(이미 검토됨) 감지 ----
@@ -344,17 +383,18 @@
     return Promise.all(["licenses", "sources"].map((name) => Promise.race([late,
       fetch(`data/${name}.json`, { cache: "no-cache" }).then((res) => (res.ok ? res.json() : null)).catch(() => null)])));
   }
+  const rowsOf = (data) => (data && Array.isArray(data.rows) ? data.rows.filter((r) => r && typeof r === "object") : []);
   function attachChecks(rows, [licenses, sources]) {
     attachLicenses(rows, licenses);
-    const byIssue = new Map(((sources && sources.rows) || []).map((s) => [s.issue, s.problems]));
+    const byIssue = new Map(rowsOf(sources).map((s) => [s.issue, s.problems]));
     rows.forEach((r) => {
-      r.badSources = (byIssue.get(r.issue) || []).filter((p) => SOURCE_PROBLEMS[p.kind]);
+      r.badSources = [].concat(byIssue.get(r.issue) || []).filter((p) => p && SOURCE_PROBLEMS[p.kind]);
       r.source_problems = r.badSources.map((p) => `${p.kind}: ${p.url}${p.title ? ` (${p.title})` : ""}`).join(" | ");
     });
     return rows;
   }
   function attachLicenses(rows, checks) {
-    const byIssue = new Map(((checks && checks.rows) || []).map((c) => [c.issue, c]));
+    const byIssue = new Map(rowsOf(checks).map((c) => [c.issue, c]));
     rows.forEach((r) => {
       const c = byIssue.get(r.issue);
       if (!c || !LICENSE_CHECKS[c.result]) return;
@@ -427,13 +467,13 @@
       const api = `https://api.github.com/repos/${owner}/${repo}/issues?labels=${encodeURIComponent(
         label
       )}&state=all&per_page=100&sort=created&direction=desc`;
-      const res = await fetch(api, { headers: apiHeaders() });
+      const res = await fetch(api, { headers: apiHeaders(), signal: AbortSignal.timeout(2500) });
       if (res.ok) {
         const issues = await res.json();
-        const hit = (issues || [])
-          .filter((i) => !i.pull_request)
-          .find((i) => compactName(datasetFromTitle(i.title)) === target);
-        if (hit) return { number: hit.number, title: hit.title, url: hit.html_url };
+        const hits = (issues || [])
+          .filter((i) => !i.pull_request && compactName(datasetFromTitle(i.title)) === target);
+        const hit = hits.find((i) => issueStatus(i.labels) === "reviewed") || hits[0]; // 결과가 있는 이슈를 먼저 안내
+        if (hit) return { number: hit.number, title: hit.title, url: hit.html_url, status: issueStatus(hit.labels) };
       }
     } catch (e) {
       /* 아래 JSON 폴백 사용 */
@@ -443,7 +483,8 @@
     try {
       const rows = await loadReviewRows();
       const repos = hfRepos(repoText);
-      const byName = rows.find((r) => compactName(r.dataset) === target);
+      const sameName = rows.filter((r) => compactName(r.dataset) === target);
+      const byName = sameName.find((r) => r.verdict) || sameName[0];
       const hit = byName || rows.find((r) => r.verdict && r.hf_repo && repos.includes(r.hf_repo.toLowerCase()));
       if (hit) {
         return {
@@ -451,6 +492,7 @@
           title: hit.dataset ? `${t("[데이터셋검토]")} ${hit.dataset}` : `#${hit.issue}`,
           url: hit.url || `${repoUrl}/issues/${hit.issue}`,
           sameRepo: byName ? "" : hit.hf_repo,
+          status: hit.verdict ? "reviewed" : hit.status || "pending",
         };
       }
     } catch (e) {
@@ -468,6 +510,29 @@
     }
   }
 
+  // 이미 이슈가 있을 때의 안내. 아직 결과가 없는 이슈를 '검토됨'이라고 하지 않는다.
+  const RETRY_GUIDE = `<p>다시 검토하려면 위 이슈로 이동해 <code>/재검토</code> 라고 댓글을 다세요. ` +
+    `이슈를 등록한 사람과 저장소 구성원이 쓸 수 있으며, 바로 재검토가 시작됩니다.</p>`;
+  const EXISTING = {
+    reviewed: {
+      title: "🐶 이미 검토된 데이터셋이에요", action: "이슈로 이동해 재검토 →", guide: RETRY_GUIDE,
+      text: `이 데이터셋은 이미 검토되어 GitHub 이슈에 등록되어 있습니다. ` +
+        `중복 검토(무료 쿼터 낭비)를 막기 위해 <strong>새 이슈를 생성하지 않았습니다.</strong>`,
+    },
+    "review-failed": {
+      title: "⚠️ 이미 요청됐지만 검토를 마치지 못한 데이터셋이에요", action: "이슈로 이동해 재검토 →", guide: RETRY_GUIDE,
+      text: `아직 검토 결과가 없습니다. 새 이슈를 만들지 말고 아래 이슈에서 다시 검토해 주세요.`,
+    },
+    reviewing: {
+      title: "⏳ 지금 검토 중인 데이터셋이에요", action: "이슈로 이동 →", guide: "",
+      text: `검토가 끝나면 아래 이슈에 결과가 댓글로 올라옵니다. <strong>새 이슈를 생성하지 않았습니다.</strong>`,
+    },
+    pending: {
+      title: "🕒 이미 검토를 요청한 데이터셋이에요", action: "이슈로 이동 →", guide: RETRY_GUIDE,
+      text: `아직 검토 결과가 없습니다. 새 이슈를 만들지 말고 아래 이슈에서 진행 상황을 확인해 주세요.`,
+    },
+  };
+
   // 이미 검토된 데이터셋일 때: 신규 이슈를 만들지 않고, 기존 이슈 주소와
   // 재검토 방법을 보여준다.
   function showDuplicateNotice(existing, values) {
@@ -475,19 +540,18 @@
     if (!el) return;
     const url = escapeHtml(existing.url || "#");
     const title = escapeHtml(existing.title || `#${existing.number}`);
+    const say = EXISTING[existing.status] || EXISTING.reviewed;
     el.innerHTML =
       `<div class="dup-card">` +
-      `<h4>🐶 이미 검토된 데이터셋이에요</h4>` +
-      `<p>이 데이터셋은 이미 검토되어 GitHub 이슈에 등록되어 있습니다. ` +
-      `중복 검토(무료 쿼터 낭비)를 막기 위해 <strong>새 이슈를 생성하지 않았습니다.</strong></p>` +
+      `<h4>${say.title}</h4>` +
+      `<p>${say.text}</p>` +
       `<p class="dup-issue">📌 등록된 이슈: ` +
       `<a href="${url}" target="_blank" rel="noopener">#${existing.number} ${title}</a></p>` +
       (existing.sameRepo ? `<p><span>이름은 다르지만 같은 저장소를 검토한 결과입니다:</span> <code>${escapeHtml(existing.sameRepo)}</code></p>` : "") +
       `<div id="dup-verdict"></div>` +
-      `<p>다시 검토하려면 위 이슈로 이동해 <code>/재검토</code> 라고 댓글을 다세요. ` +
-      `이슈를 등록한 사람과 저장소 구성원이 쓸 수 있으며, 바로 재검토가 시작됩니다.</p>` +
+      say.guide +
       `<div class="dup-actions">` +
-      `<a class="btn primary small" href="${url}" target="_blank" rel="noopener">이슈로 이동해 재검토 →</a>` +
+      `<a class="btn primary small" href="${url}" target="_blank" rel="noopener">${say.action}</a>` +
       `<button type="button" id="dup-force" class="btn ghost small">그래도 새 이슈로 요청</button>` +
       `</div>` +
       `<p class="dim dup-hint">※ 동명의 다른 데이터셋이라면 ‘그래도 새 이슈로 요청’ 으로 새로 등록할 수 있습니다.</p>` +
@@ -501,9 +565,7 @@
     }).catch(() => {});
     const force = $("#dup-force");
     if (force) {
-      force.addEventListener("click", () => {
-        window.open(buildIssueUrl(values), "_blank", "noopener");
-      });
+      force.addEventListener("click", () => openIssueForm(buildIssueUrl(values), "#request-notice"));
     }
     if (typeof el.scrollIntoView === "function") {
       el.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -557,7 +619,9 @@
       }
       let existing = null;
       try {
-        existing = await findExistingIssue(name, values["dataset-repo-url"]);
+        // 확인이 늦어지면 브라우저가 새 창을 막으므로(클릭 후 약 5초) 그 전에 그냥 진행한다.
+        const late = new Promise((done) => setTimeout(() => done(null), 4000));
+        existing = await Promise.race([findExistingIssue(name, values["dataset-repo-url"]), late]);
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -569,7 +633,7 @@
         showDuplicateNotice(existing, values);
         return;
       }
-      window.open(buildIssueUrl(values), "_blank", "noopener");
+      openIssueForm(buildIssueUrl(values), "#request-notice");
     });
   }
 
@@ -639,7 +703,7 @@
     if (v.title) params.set("paper-title", v.title);
     if (v.url) params.set("paper-url", v.url);
     if (v.notes) params.set("extra-notes", v.notes);
-    return `${repoUrl}/issues/new?${params.toString()}`;
+    return issueFormUrl(params);
   }
 
   const paperForm = $("#paper-form");
@@ -651,7 +715,7 @@
         alert(t("논문 PDF 또는 웹사이트 URL 을 입력해 주세요."));
         return;
       }
-      window.open(buildPaperIssueUrl(v), "_blank", "noopener");
+      openIssueForm(buildPaperIssueUrl(v), "#paper-notice");
     });
   }
   // 입력한 주소로 논문 전문을 읽을 수 있는지 제출 전에 알려준다(검토 스크립트 paper_source.py 의 규칙과 같다).
@@ -754,7 +818,7 @@
           const st = t(i.state === "closed" ? "닫힘" : "열림");
           const title = escapeHtml(String(i.title || "").replace(/^\s*\[(?:논문검토|Paper ?Review)\]\s*/i, "")) || ("#" + i.number);
           return (
-            `<a class="paper-item" href="${i.html_url}" target="_blank" rel="noopener">` +
+            `<a class="paper-item" href="${escapeHtml(i.html_url || "#")}" target="_blank" rel="noopener">` +
             `<span class="pi-title">📄 ${title}</span>` +
             `<span class="pi-meta">${badge}<span class="dim">#${i.number} · ${date} · ${st}</span></span>` +
             `</a>`
@@ -802,6 +866,7 @@
         renderPaperDashboard();
       })
       .catch(() => {
+        paperDash.loaded = false;
         body.innerHTML =
           '<p class="dim">아직 집계된 논문 검토 결과가 없습니다. 논문을 검토 요청하면 ' +
           '일일 집계(export) 후 이곳에 표시됩니다.</p>' + paperGhLink;
@@ -920,7 +985,7 @@
     tbody.innerHTML = rows.map((r, idx) => {
       const date = r.created_at ? new Date(r.created_at).toLocaleDateString(LOCALE) : "-";
       const main =
-        `<tr class="ds-row" data-pidx="${idx}">` +
+        `<tr class="ds-row" data-pidx="${idx}" tabindex="0" aria-expanded="false">` +
         `<td><span class="ds-link">${escapeHtml(r.title || ("#" + r.issue))}</span>` +
         (r.source_read === "미확인" ? ` <span class="pbadge fail">⚠️ 원문 미확인</span>` : "") + `</td>` +
         `<td>${pbadge(r.experiment)}</td>` +
@@ -962,12 +1027,26 @@
     if (prev) prev.addEventListener("click", () => { paperDash.page -= 1; renderPaperTbody(); });
     if (next) next.addEventListener("click", () => { paperDash.page += 1; renderPaperTbody(); });
     const tbody = $("#paper-dash-tbody");
-    if (tbody) tbody.addEventListener("click", (e) => {
+    if (tbody) bindRowToggle(tbody);
+  }
+
+  // 표의 행을 누르거나 Enter·스페이스로 바로 아래의 상세 행을 여닫는다(데이터셋·논문 표 공용).
+  function bindRowToggle(tbody) {
+    const toggle = (row) => {
+      const detail = row.nextElementSibling;
+      if (!detail || !detail.classList.contains("detail-row")) return;
+      detail.hidden = !detail.hidden;
+      row.classList.toggle("open", !detail.hidden);
+      row.setAttribute("aria-expanded", String(!detail.hidden));
+    };
+    tbody.addEventListener("click", (e) => {
       const row = e.target.closest("tr.ds-row");
-      if (!row) return;
-      const idx = row.getAttribute("data-pidx");
-      const detail = tbody.querySelector(`tr.detail-row[data-pdetail="${idx}"]`);
-      if (detail) { detail.hidden = !detail.hidden; row.classList.toggle("open", !detail.hidden); }
+      if (row) toggle(row);
+    });
+    tbody.addEventListener("keydown", (e) => {
+      if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches("tr.ds-row")) return;
+      e.preventDefault();
+      toggle(e.target);
     });
   }
 
@@ -1205,7 +1284,7 @@
         // 제한이 있다는 판정은 그 자체로 조심하게 되므로, 그대로 믿고 쓰기 쉬운 '사용 가능'에만 주의를 붙인다.
         const verdict = review ? verdictBadge(review.verdict) + (review.verdict === "사용 가능" ? cautionBadges(review) : "") : "";
         return (
-          `<a class="result-row" href="${i.html_url}" target="_blank" rel="noopener">` +
+          `<a class="result-row" href="${escapeHtml(i.html_url || "#")}" target="_blank" rel="noopener">` +
           `<span class="result-title">#${i.number} ${escapeHtml(i.title)}</span>` +
           `<span class="result-meta"><span class="result-badges">${verdict}${statusBadge(i.labels)}</span>` +
           `<span class="dim">${meta.join(" · ")}</span></span>` +
@@ -1349,13 +1428,19 @@
     return VERDICTS.find((x) => x.key === v) || VERDICTS[3];
   }
 
+  // "침해 리스크 없음", "제한 요인 없음", "포함 가능성은 낮으나" 처럼 위험을 부정한 표현. 위험 단어로 세지 않도록 먼저 뺀다.
+  const RISK_DENIED = /(?:(?:침해|위반|위험|제한|제약|잠재적|유출|노출)[^.,;있높으하]{0,10})?(?:리스크|위험|침해|위반|제한|제약|이슈|문제|우려|가능성|요인|요소|소지|사항|조항|식별\s*정보|개인정보)(?:은|는|이|가|도)?\s*(?:(?:매우|거의|상당히|비교적|크게)\s*)?(?:없[음다는으고어]|낮[음다으고은아])/g;
+
   // 확인 결과·내부 판단 텍스트를 리스크 수준으로 분류(키워드 휴리스틱)
   function classifyRisk(text) {
     const t = String(text || "").trim();
     if (!t) return "none";
     if (/확인\s*불가|확인\s*필요|확인이\s*필요|미확인|불명|불분명|알\s*수\s*없/.test(t)) return "unknown";
-    if (/불가|제한|비상업|비권고|침해|위반|위험|높음|부재|리스크\s*있음|잠재적|동의\s*범위/.test(t)) return "high";
-    if (/가능|낮음|문제\s*없음|문제없음|허용|무관|해당\s*없음|양호/.test(t)) return "low";
+    const rest = t.replace(RISK_DENIED, "");
+    if (/불가|제한|비상업|비권고|침해|위반|위험|높음|부재|리스크(?:가|는|도)?\s*(?:있음|존재)|잠재적|동의\s*범위/.test(rest)) return "high";
+    // "사용 가능하나 추가 검토 필요", "리스크는 낮으나 제약이 상속됨" 은 뒤에 붙은 단서를 따른다.
+    if (/검토\s*필요|검토가\s*필요|제약|상속|주의/.test(rest)) return "mid";
+    if (rest !== t || /가능|낮음|문제\s*없음|문제없음|허용|무관|해당\s*없음|양호|안전함|우호적/.test(t)) return "low";
     return "mid";
   }
   // 항목 리스크: 내부 판단을 우선, 비면 확인 결과로 판단
@@ -1396,6 +1481,7 @@
   // Gemini 그라운딩이 준 임시 리다이렉트 링크는 시간이 지나면 404 가 된다(2026-12 표본 확인: 57건 모두 만료).
   // 최근 검토의 링크는 아직 열릴 수 있으므로 30일이 지난 검토만 만료로 본다.
   const TEMP_LINK_DAYS = 30;
+  // 이슈의 수정일은 댓글·라벨만 바뀌어도 새로워지므로 검토 댓글이 작성된 날짜(reviewed_at)로 판단한다. 없으면 이슈 수정일을 쓴다.
   function isExpiredLink(href, updatedAt, now) {
     if (!/^https:\/\/vertexaisearch\.cloud\.google\.com\/grounding-api-redirect\//i.test(href)) return false;
     return now - Date.parse(updatedAt || "") > TEMP_LINK_DAYS * 86400000;
@@ -1455,7 +1541,7 @@
   }
 
   // 종합 판정보다 엄격하게 판단된 항목(집계의 verdict_gap: "개인정보: 추가 검토 필요 | …"). 판정은 그대로 두고 알리기만 한다.
-  const GAP_ANY = "항목이 더 엄격"; // 판정 필터에서 이런 검토만 고르는 값
+  const GAP_ANY = "항목이 더 엄격"; // 예전 공유 링크(verdict=…)에 쓰이던 값. 지금은 판정과 함께 고를 수 있게 gap=1 로 적는다
   function gapNote(r) {
     if (!r.verdict_gap) return "";
     const items = r.verdict_gap.split(" | ").map((s) => {
@@ -1488,6 +1574,7 @@
     const p = new URLSearchParams();
     if (s.search.trim()) p.set("q", s.search.trim());
     if (s.filter) p.set("verdict", s.filter);
+    if (s.gap) p.set("gap", "1");
     if (s.confidence) p.set("confidence", s.confidence);
     if (s.litigation) p.set("litigation", s.litigation);
     if (s.evidence) p.set("evidence", s.evidence);
@@ -1502,7 +1589,8 @@
     const key = sort.replace(/^-/, "");
     return {
       search: p.get("q") || "",
-      filter: known(p.get("verdict"), [GAP_ANY, ...VERDICTS.map((v) => v.key)]),
+      filter: known(p.get("verdict"), VERDICTS.map((v) => v.key)),
+      gap: p.get("gap") === "1" || p.get("verdict") === GAP_ANY,
       confidence: known(p.get("confidence"), CONFIDENCE.map((c) => c.key)),
       litigation: known(p.get("litigation"), LITIGATION_VALUES),
       evidence: known(p.get("evidence"), [SOURCE_ANY, ...EVIDENCE.map((e) => e.key)]),
@@ -1534,7 +1622,7 @@
   }
 
   const dashState = {
-    evidence: null, license: null, litigation: null, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
+    evidence: null, license: null, litigation: null, gap: false, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
     changes: new Map(), // 재검토로 판정이 달라진 이슈(verdictChanges)
     rows: [], exportedAt: "", filter: null, confidence: null, search: "", loaded: false, page: 1, pageSize: 5,
     section: null, // 대시보드 세부 메뉴(선택된 섹션 key)
@@ -1568,6 +1656,7 @@
         renderDashboard();
       })
       .catch(() => {
+        dashState.loaded = false; // 다시 들어오면 새로 받아 본다
         body.innerHTML =
           '<p class="dim">집계 데이터를 아직 불러올 수 없습니다. 검토가 1건 이상 완료되고 ' +
           '일일 집계(export)가 실행된 뒤 표시됩니다.</p>' + ghLinkHtml;
@@ -2010,7 +2099,7 @@
       (badSourceUsable ? `<p class="read-warn">⚠️ ‘사용 가능’ 판정 중 <strong>${badSourceUsable}건</strong>은 열리지 않거나 다른 논문일 수 있는 출처를 근거로 들었습니다. ` +
         `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", evidence: SOURCE_ANY })}">목록 보기</a></p>` : "") +
       (gapUsable ? `<p class="read-warn">⚠️ ‘사용 가능’ 판정 중 <strong>${gapUsable}건</strong>은 일부 항목이 더 엄격하게 판단됐습니다. ` +
-        `<a href="#dashboard/table?${tableQuery({ search: "", filter: GAP_ANY })}">목록 보기</a></p>` : "") +
+        `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", gap: true })}">목록 보기</a></p>` : "") +
       `<div class="st-bar" role="img" aria-label="판정 분포: 사용 가능 ${counts["사용 가능"]}건, 추가 검토 필요 ${counts["추가 검토 필요"]}건, 사용 비권고 ${counts["사용 비권고"]}건, 미판정 ${counts["미판정"]}건">${segs}</div>` +
       `<div class="st-cards">${cards}</div>` +
       `<div class="st-risks">` +
@@ -2103,7 +2192,7 @@
           return `<span class="stack-seg seg-${lv}" style="width:${pct.toFixed(1)}%" ` +
             `title="${RISK_META[lv].label}: ${c[lv]}건"></span>`;
         }).join("");
-      const risky = c.high + c.unknown;
+      const risky = c.mid + c.high + c.unknown;
       return (
         `<div class="risk-item">` +
         `<div class="ri-label"><span>${it.label}</span>` +
@@ -2165,6 +2254,12 @@
     if (unit === "month") return dateStr.slice(0, 7);  // YYYY-MM
     return dateStr.slice(0, 10);                        // YYYY-MM-DD
   }
+  // 표의 요청일과 같은 날짜가 되도록, UTC 로 적힌 시각을 보는 사람의 날짜(YYYY-MM-DD)로 바꾼다.
+  function localDay(iso) {
+    const d = new Date(iso || "");
+    if (isNaN(d)) return "";
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+  }
   function trendBucketLabel(key, unit) {
     if (unit === "year") return key;                   // 2026
     if (unit === "month") return key.slice(2);         // YY-MM
@@ -2193,7 +2288,7 @@
     const meta = TREND_UNITS.find((u) => u.key === unit) || TREND_UNITS[0];
     const map = new Map();
     dashState.rows.forEach((r) => {
-      const d = (r.created_at || "").slice(0, 10);
+      const d = localDay(r.created_at);
       if (d) {
         const k = trendBucketKey(d, unit);
         map.set(k, (map.get(k) || 0) + 1);
@@ -2205,7 +2300,7 @@
       b.classList.toggle("active", b.getAttribute("data-unit") === unit)
     );
     const range = $("#trend-range");
-    if (range) range.textContent = keys.length ? `(최근 ${keys.length}${meta.note})` : "";
+    if (range) range.textContent = keys.length ? `(검토가 있던 최근 ${keys.length}${meta.note})` : "";
     if (!keys.length) { box.innerHTML = '<p class="dim">표시할 데이터가 없습니다.</p>'; return; }
     const max = Math.max(...keys.map((k) => map.get(k)));
     box.innerHTML = keys.map((k) => {
@@ -2236,12 +2331,12 @@
   function tableSection() {
     const chips = [{ key: null, label: "전체" }]
       .concat(VERDICTS.map((v) => ({ key: v.key, label: `${v.icon} ${v.key}` })))
-      .concat(dashState.rows.some((r) => r.verdict_gap) ? [{ key: GAP_ANY, label: "🔎 항목 판단이 더 엄격" }] : [])
       .map((c) => {
         const active = dashState.filter === c.key ? " active" : "";
         const val = c.key === null ? "" : c.key;
-        return `<button class="chip${active}" data-verdict="${escapeHtml(val)}">${c.label}</button>`;
-      }).join("");
+        return `<button class="chip${active}" type="button" aria-pressed="${!!active}" data-verdict="${escapeHtml(val)}">${c.label}</button>`;
+      }).join("") + (dashState.rows.some((r) => r.verdict_gap)
+        ? `<button id="dash-gap" class="chip${dashState.gap ? " active" : ""}" type="button" aria-pressed="${!!dashState.gap}">🔎 항목 판단이 더 엄격</button>` : "");
 
     const sizeOpts = DASH_PAGE_SIZES.map((n) =>
       `<option value="${n}"${n === dashState.pageSize ? " selected" : ""}>${n}</option>`
@@ -2296,7 +2391,8 @@
       if (dashState.litigation && r.litigation !== dashState.litigation) return false;
       if (dashState.evidence === SOURCE_ANY ? !hasBadSource(r) : dashState.evidence && r.evidence !== dashState.evidence) return false;
       if (dashState.license === LICENSE_ANY ? !needsLicenseCheck(r) : dashState.license && r.license_match !== dashState.license) return false;
-      if (dashState.filter === GAP_ANY ? !r.verdict_gap : dashState.filter && verdictMeta(r.verdict).key !== dashState.filter) return false;
+      if (dashState.gap && !r.verdict_gap) return false;
+      if (dashState.filter && verdictMeta(r.verdict).key !== dashState.filter) return false;
       if (dashState.confidence && confidenceMeta(r.review_confidence).key !== dashState.confidence) return false;
       if (q && !String(r.dataset || "").toLowerCase().includes(q)) return false;
       return true;
@@ -2313,7 +2409,9 @@
     set("#dash-evidence", dashState.evidence || "");
     set("#dash-license", dashState.license || "");
     document.querySelectorAll("#dash-body .chip").forEach((c) => {
-      c.classList.toggle("active", (c.getAttribute("data-verdict") || "") === (dashState.filter || ""));
+      const on = c.id === "dash-gap" ? !!dashState.gap : (c.getAttribute("data-verdict") || "") === (dashState.filter || "");
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
     });
   }
 
@@ -2405,7 +2503,7 @@
       const main =
         `<tr class="ds-row" data-idx="${idx}" tabindex="0" aria-expanded="false">` +
         `<td><span class="ds-link">${escapeHtml(r.dataset || ("#" + r.issue))}</span></td>` +
-        `<td><span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span>` +
+        `<td><span class="vbadge ${vm.cls}">${vm.icon} ${escapeHtml(r.verdict || "미판정")}</span>` +
         `${change ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(verdictChangeText(change))}</span></div>` : ""}` +
         `${r.evidence === "없음" ? `<div class="lit-caution" title="${EVIDENCE[2].note}">⚠️ 근거 조회 없음</div>` : ""}` +
         `${r.verdict_gap ? '<div class="lit-caution" title="종합 판정보다 엄격하게 판단된 항목이 있습니다. 행을 펼쳐 확인하세요.">🔎 항목 판단이 더 엄격</div>' : ""}` +
@@ -2463,7 +2561,7 @@
   function detailHtml(r) {
     const vm = verdictMeta(r.verdict);
     const cm = confidenceMeta(r.review_confidence);
-    const cell = (v) => basisCell(v, r.updated_at, r.badSources);
+    const cell = (v) => basisCell(v, r.reviewed_at || r.updated_at, r.badSources);
     const change = dashState.changes.get(r.issue);
     const changeHtml = change
       ? `<p class="di-change">🔁 <a href="${escapeHtml(change.other.url || "#")}" target="_blank" rel="noopener">` +
@@ -2478,7 +2576,7 @@
     ).join("");
     return (
       `<div class="detail-inner">` +
-      `<p class="di-verdict">종합 판정: <span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span></p>` +
+      `<p class="di-verdict">종합 판정: <span class="vbadge ${vm.cls}">${vm.icon} ${escapeHtml(r.verdict || "미판정")}</span></p>` +
       changeHtml +
       gapNote(r) +
       evidenceNote(r) +
@@ -2488,7 +2586,8 @@
       `<p class="di-confidence">AI 자동리뷰 결과 만족도: <span class="cbadge ${cm.cls}">${cm.icon} ${cm.label}</span></p>` +
       `<table class="detail-table"><thead><tr><th>검토 항목</th><th>확인 결과</th>` +
       `<th>내부 판단</th><th>판단 근거</th></tr></thead><tbody>${rowsHtml}</tbody></table>` +
-      `<p class="di-foot"><a class="btn ghost small" href="${escapeHtml(r.url || "#")}" target="_blank" rel="noopener">GitHub 이슈 #${r.issue} 상세 보기 →</a></p>` +
+      `<p class="di-foot"><a class="btn ghost small" href="${escapeHtml(r.url || "#")}" target="_blank" rel="noopener">GitHub 이슈 #${r.issue} 상세 보기 →</a>` +
+      (r.reviewed_at ? ` <span class="dim">${escapeHtml(t("검토 작성일: {date}", { date: new Date(r.reviewed_at).toLocaleDateString(LOCALE) }))}</span>` : "") + `</p>` +
       `</div>`
     );
   }
@@ -2497,12 +2596,10 @@
     renderDashTbody();
     document.querySelectorAll("#dash-body .chip").forEach((chip) => {
       chip.addEventListener("click", () => {
-        const v = chip.getAttribute("data-verdict");
-        dashState.filter = v || null;
+        if (chip.id === "dash-gap") dashState.gap = !dashState.gap;
+        else dashState.filter = chip.getAttribute("data-verdict") || null;
         dashState.page = 1;
-        document.querySelectorAll("#dash-body .chip").forEach((c) => {
-          c.classList.toggle("active", (c.getAttribute("data-verdict") || "") === (v || ""));
-        });
+        syncTableControls();
         renderDashTbody();
       });
     });
@@ -2536,24 +2633,7 @@
     const next = $("#dash-next");
     if (next) next.addEventListener("click", () => { dashState.page += 1; renderDashTbody(); });
     const tbody = $("#dash-tbody");
-    if (tbody) {
-      const toggle = (row) => {
-        const idx = row.getAttribute("data-idx");
-        const detail = tbody.querySelector(`tr.detail-row[data-detail="${idx}"]`);
-        if (!detail) return;
-        detail.hidden = !detail.hidden;
-        row.setAttribute("aria-expanded", String(!detail.hidden));
-      };
-      tbody.addEventListener("click", (e) => {
-        const row = e.target.closest("tr.ds-row");
-        if (row) toggle(row);
-      });
-      tbody.addEventListener("keydown", (e) => {
-        if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches("tr.ds-row")) return;
-        e.preventDefault();
-        toggle(e.target);
-      });
-    }
+    if (tbody) bindRowToggle(tbody);
     const evidenceSel = $("#dash-evidence");
     if (evidenceSel) {
       evidenceSel.addEventListener("change", () => {
