@@ -333,6 +333,13 @@ window.I18N_EN = {
   "🔍 데이터셋 검색": "🔍 Search datasets",
   "🔍 데이터셋 명칭 · 원고 · 피고 · 소송번호로 검색": "🔍 Search by dataset name · plaintiff · defendant · case number",
   "🔍 데이터셋 명칭·제목으로 검색": "🔍 Search by dataset name / title",
+  "✅ 논문 전문(PDF)을 직접 읽을 수 있는 주소입니다.": "✅ The full paper (PDF) can be read directly from this address.",
+  "⚠️ {host} 는 자동으로 읽을 수 없습니다. 다음 화면(GitHub 이슈 작성)의 본문에 논문 PDF 를 첨부해 주세요.": "⚠️ {host} cannot be read automatically. Please attach the paper PDF to the issue body on the next screen (GitHub issue creation).",
+  "ℹ️ 페이지에 안내된 PDF 를 찾아 읽습니다. PDF 를 찾지 못하면 페이지에 보이는 내용만으로 검토합니다.": "ℹ️ We look for the PDF listed on the page and read it. If none is found, the review uses only what is visible on the page.",
+  "⚠️ 원문 미확인": "⚠️ Paper not verified as read",
+  "📖 논문 전문(PDF)을 읽고 작성한 결과입니다.": "📖 This result is based on the full paper (PDF).",
+  "📖 논문 웹페이지에 공개된 내용(초록 등)만 읽고 작성한 결과입니다.": "📖 This result is based only on what the paper's web page shows (abstract etc.).",
+  "⚠️ 논문 원문을 읽었는지 확인되지 않은 결과입니다. 이슈 본문에 논문 PDF 를 첨부한 뒤 <code>/재검토</code> 댓글을 달아 다시 검토하세요.": "⚠️ It is not confirmed that the paper itself was read for this result. Attach the paper PDF to the issue body, then comment <code>/rerun</code> to review it again.",
   "🔎 데이터셋 사용 논문 조회": "🔎 Dataset-based paper search",
   "🔑 인증": "🔑 Authenticate",
   "🔑 인증됨": "🔑 Authenticated",
@@ -356,6 +363,10 @@ window.I18N_EN = {
   [
    "^지금까지 <strong>(\\d+)개</strong> 데이터셋의 법적 리스크를 검토했습니다\\. 각 데이터셋은 <strong>사용 가능 여부</strong>에 따라 아래 4가지로 분류되며, 현재 바로 쓸 수 있는\\(문제 없는\\) 데이터셋은 <strong>(\\d+)개 · (\\d+)%</strong>입니다\\.$",
    "So far the legal risks of <strong>$1</strong> datasets have been reviewed. Each dataset is classified into the 4 categories below by <strong>usability</strong>; the datasets that can be used right away (no issues) number <strong>$2 · $3%</strong>."
+  ],
+  [
+   "^⚠️ 원문을 읽었는지 확인되지 않은 결과가 <strong>(\\d+)편</strong> 있습니다\\. 아래 표의 ‘원문 미확인’ 표시를 확인하세요\\.$",
+   "⚠️ For <strong>$1</strong> result(s) it is not confirmed that the paper itself was read. Look for “Paper not verified as read” in the table below."
   ],
   [
    "^지금까지 <strong>(\\d+)편</strong>의 논문을 법무 검토했습니다\\. 그중 <strong>(\\d+)편</strong>이 데이터셋을 이용한 실험 논문으로 판정되었습니다\\.$",

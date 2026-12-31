@@ -698,8 +698,32 @@ def sanitize_markdown(text: str) -> str:
     return text
 
 
+# 문서 끝의 출처 목록 제목(이 아래 'N. [제목](URL)' 이 본문 [N] 의 URL 을 갖고 있다).
+_SOURCE_LIST_RE = re.compile(r"^## (?:📚|🔎 참고 출처)", re.MULTILINE)
+_INLINE_CITE_RE = re.compile(r"\[((?:출처\s*)?\d+)\]\((?:https?:)?//[^)\s]*\)")
+
+
+def compact_citations(text: str) -> str:
+    """본문 `[N](긴 URL)` 을 `[N]` 으로 줄인다. 같은 번호의 URL 이 끝의 출처 목록에 있을 때만 줄인다."""
+    lists = list(_SOURCE_LIST_RE.finditer(text))
+    if not lists:
+        return text
+    cut = lists[-1].start()
+    body, tail = text[:cut], text[cut:]
+    listed = set(re.findall(r"^(\d+)\. \[", tail, re.MULTILINE))
+    return _INLINE_CITE_RE.sub(
+        lambda m: f"[{m.group(1)}]" if re.sub(r"\D", "", m.group(1)) in listed else m.group(0), body) + tail
+
+
 def enforce_length_limit(text: str, limit: int = MAX_COMMENT_CHARS) -> str:
-    """GitHub 댓글 길이 제한을 넘으면 안전하게 잘라내고 안내를 덧붙인다."""
+    """GitHub 댓글 길이 제한을 넘으면 안전하게 줄인다.
+
+    검색 출처 링크는 하나가 수백 자라서, 인용이 많으면 뒤쪽의 소송·출처 항목이 통째로 잘리곤 했다.
+    먼저 본문 인용의 URL 을 번호만 남기고(출처 목록에 그대로 있다), 그래도 길 때만 뒷부분을 생략한다.
+    """
+    if len(text) <= limit:
+        return text
+    text = compact_citations(text)
     if len(text) <= limit:
         return text
     notice = (
@@ -1466,10 +1490,7 @@ def run_review(title: str, body: str, api_key: str) -> str:
             + render_sources(sources)
         )
     if truncated:
-        parts.append(
-            "\n> ⚠️ 모델 출력이 토큰 한도로 중간에 잘렸을 수 있습니다. "
-            "`/재검토` 댓글로 다시 검토하거나 입력 범위를 좁혀 다시 시도하세요."
-        )
+        parts.append(TRUNCATED_NOTE)
     if final_used:
         gen_note = (
             f"근거 수집: `{resolved_model}`+Google Search grounding → "
@@ -1682,6 +1703,19 @@ def unread_request_urls(fields: dict[str, str], primary: list[tuple[str, str, st
         return []
 
 
+TRUNCATED_NOTE = (
+    "\n> ⚠️ 모델 출력이 토큰 한도로 중간에 잘렸을 수 있습니다. "
+    "`/재검토` 댓글로 다시 검토하거나 입력 범위를 좁혀 다시 시도하세요."
+)
+
+
+def output_truncated(response) -> bool:
+    try:
+        return "MAX_TOKENS" in str(response.candidates[0].finish_reason or "")
+    except Exception:  # noqa: BLE001 - 응답에 종료 사유가 없으면 정상 종료로 본다
+        return False
+
+
 def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
     """Google Search 없이 참고용 검토를 생성하는 명시적 최후 폴백.
 
@@ -1757,6 +1791,7 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
             resolved = (getattr(response, "model_version", None) or model).strip()
             print(f"[diag] ungrounded_fallback model={model} resolved={resolved} text_chars={len(text)}",
                   file=sys.stderr)
+            truncated = output_truncated(response)
             sources = [(item_title, url) for item_title, url, _ in evidence]
             text = sanitize_markdown(strip_preamble(text))
             text = linkify_bracket_citations(text, sources)
@@ -1801,7 +1836,7 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
                     f"{note}원문 확인이 필요합니다.\n\n"
                     + render_sources(sources)
                 )
-            footer = (
+            footer = (TRUNCATED_NOTE if truncated else "") + (
                 "\n---\n"
                 f"_⚠️ 자동 생성 (model: `{resolved}`, {mode}) · "
                 "미검증 참고 자료이며 법률 자문을 대체하지 않습니다._"

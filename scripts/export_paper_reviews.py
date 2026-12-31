@@ -24,6 +24,8 @@ CSV_FIELDS = [
     "issue", "title", "status",
     "experiment", "data_type", "privacy", "copyright", "summary",
     "model", "author", "created_at", "updated_at", "url", "state", "comments",
+    # 새 열은 기존 CSV 사용자의 열 위치가 바뀌지 않도록 항상 맨 뒤에 추가한다.
+    "source_read",
 ]
 
 
@@ -63,7 +65,7 @@ def _field(body: str, key_regex: str) -> str:
         return ""
     val = m.group(1)
     val = val.replace("**", "")
-    val = re.sub(r"\s*\[\d+\]\((?:https?:)?//[^)]*\)", "", val)  # 자동 각주 제거
+    val = re.sub(r"\s*\[\d+\](?:\((?:https?:)?//[^)]*\))?", "", val)  # 자동 각주 제거
     val = re.sub(r"\s*\(\[출처\][^)]*\)", "", val)
     return val.strip().strip(".·-  ")
 
@@ -108,12 +110,28 @@ def norm_copyright(s: str) -> str:
     return "확인 불가"
 
 
+def source_read(body: str) -> str:
+    """검토가 논문 원문을 읽고 작성됐는지: '전문' / '웹페이지' / '미확인'.
+
+    '원문 확인' 줄이 없던 예전 결과는 PDF 를 직접 판독한 것만 '전문'으로 본다. 웹페이지 검토는 그때 페이지를
+    실제로 읽었는지 확인하지 않았으므로 '미확인'이다.
+    """
+    m = re.search(r"📖 \*\*원문 확인\*\*\s*&nbsp;\s*(전문|웹페이지|미확인)", body)
+    if m:
+        return m.group(1)
+    m = re.search(r"원문 판독 방식[^\n]*", body)
+    if not m:
+        return ""
+    return "전문" if "PDF 원문" in m.group(0) else "미확인"
+
+
 def parse_paper(body: str) -> dict:
     """검토 댓글 본문(종합의견)에서 논문 대시보드용 필드 추출."""
-    data = {k: "" for k in ("experiment", "data_type", "privacy", "copyright", "summary", "model")}
+    data = {k: "" for k in ("experiment", "data_type", "privacy", "copyright", "summary", "model", "source_read")}
     if not body:
         return data
     data["model"] = parse_model(body)
+    data["source_read"] = source_read(body)
 
     exp = _field(body, r"실험\s*데이터셋\s*사용\s*논문\s*여부")
     # 결론 섹션의 'Dataset을 이용한 실험 논문인가?'도 보조 근거로 사용
@@ -163,6 +181,7 @@ def main() -> int:
             "url": it.get("html_url", ""),
             "state": it.get("state", ""),
             "comments": it.get("comments", 0),
+            "source_read": parsed["source_read"],
         })
 
     return 0 if write_outputs("papers", CSV_FIELDS, rows, "summary") else 1

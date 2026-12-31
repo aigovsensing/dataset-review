@@ -229,6 +229,32 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(out["done"], sum(p["status"] == "reviewed" for p in papers))
         self.assertIn("자동 집계 데이터로 표시합니다", out["text"])
 
+    def test_unread_papers_are_flagged_and_urls_are_checked_before_submitting(self) -> None:
+        scenario = """
+          const papers = [["읽은 논문", "전문"], ["못 읽은 논문", "미확인"], ["예전 논문", undefined]].map(([title, source_read], i) => ({
+            issue: i + 1, title, status: "reviewed", copyright: "문제없음", summary: "요약", source_read }));
+          window.fetch = (u, o) => String(u).includes("data/papers.json")
+            ? Promise.resolve(new Response(JSON.stringify({ rows: papers }))) : realFetch(u, o);
+          location.hash = "paper-dashboard"; await wait(); await wait();
+          const r = { badges: $$("#paper-dash-tbody tr.ds-row").map((x) => x.innerText.includes(BADGE)),
+                      intro: document.querySelector("#paper-dash-body .read-warn").innerText };
+          $$("#paper-dash-tbody tr.ds-row")[1].click();
+          r.detail = $$("#paper-dash-tbody tr.detail-row")[1].innerText;
+          const box = document.querySelector("#paper-url"), note = document.querySelector("#paper-url-check");
+          const check = (v) => { box.value = v; box.dispatchEvent(new Event("input")); return note.hidden ? "" : note.className; };
+          r.kinds = [check("https://arxiv.org/abs/1512.03385"), check("https://www.sciencedirect.com/journal/water-research"),
+                     check("https://openreview.net/forum?id=x"), check("https://www.researchgate.net/x.pdf"),
+                     check("https://www.researchgate.net/x\\nhttps://example.org/a.pdf"), check("")];
+          return r;"""
+        out = self.open("#how", scenario.replace("BADGE", '"원문 미확인"'), ready=".tab")
+        self.assertEqual(out["badges"], [False, True, False])
+        self.assertIn("1편", out["intro"])
+        self.assertIn("PDF 를 첨부", out["detail"])
+        self.assertEqual(out["kinds"], ["url-check ok", "url-check warn", "url-check info", "url-check warn", "url-check ok", ""])
+        en = self.open("#how", scenario.replace("BADGE", '"not verified"'), ready=".tab", lang="en")
+        self.assertEqual(en["badges"], [False, True, False])
+        self.assertNotRegex(en["intro"] + en["detail"].replace("요약", ""), "[가-힣]")
+
     def test_live_issue_with_a_result_is_not_shown_as_failed(self) -> None:
         out = self.open("#how", """
           const issue = (n, ...l) => ({ number: n, title: "t" + n, html_url: "https://github.com/o/r/issues/" + n, state: "open", comments: 1,

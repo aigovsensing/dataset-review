@@ -355,7 +355,7 @@ def strip_cites(s: str) -> str:
     """표시용 정리: 자동 각주 `[N](url)`·`([출처](url))`·굵게·백틱·개행을 제거."""
     if not s:
         return ""
-    s = re.sub(r"\s*\[\d+\]\((?:https?:)?//[^)]*\)", "", s)          # [N](grounding url)
+    s = re.sub(r"\s*\[\d+\](?:\((?:https?:)?//[^)]*\))?", "", s)     # [N](grounding url) · 줄인 형태 [N]
     s = re.sub(r"\s*\(\[출처\]\([^)]*\)(?:\s*,\s*\[출처\]\([^)]*\))*\)", "", s)  # ([출처](url), …)
     s = s.replace("**", "").replace("`", "")
     s = re.sub(r"^[\-*•·]\s+", "", s.strip())  # 앞머리 목록 기호 제거

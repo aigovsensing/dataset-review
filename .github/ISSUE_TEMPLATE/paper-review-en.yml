@@ -27,7 +27,8 @@ body:
       label: Paper PDF / website URL
       description: >
         Enter a direct link to the paper PDF (recommended) or the URL of the web page where the paper is published.
-        For arXiv, both abs and pdf links work. PDFs are read directly; web pages are read and reviewed.
+        For arXiv, both abs and pdf links work. PDFs are read directly; for web pages, the PDF listed on the page is used.
+        Enter one address per line. If the paper needs a login, drag and drop the PDF file into the "Description" box below.
       placeholder: |
         https://arxiv.org/pdf/1512.03385
         https://arxiv.org/abs/1512.03385

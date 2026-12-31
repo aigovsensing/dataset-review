@@ -177,6 +177,9 @@ KO_DETAILS_SUMMARY = (
 
 def compose_bilingual(en: str, ko: str, limit: int = 64000) -> str:
     """영어 본문 + 접힌 한국어 원문. 전체가 댓글 길이 제한을 넘으면 한국어 원문을 줄인다."""
+    if len(en) + len(ko) > limit - 1000:  # 두 언어를 합치면 길어지므로, 자르기 전에 본문 인용의 긴 URL 부터 줄인다.
+        import dataset_review as R
+        ko, en = R.compact_citations(ko), R.compact_citations(en)
     head = en.rstrip() + "\n\n---\n\n"
     open_tag = f"<details>\n<summary>{KO_DETAILS_SUMMARY}</summary>\n\n"
     close_tag = "\n\n</details>\n"

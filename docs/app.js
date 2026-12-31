@@ -603,6 +603,33 @@
       window.open(buildPaperIssueUrl(v), "_blank", "noopener");
     });
   }
+  // 입력한 주소로 논문 전문을 읽을 수 있는지 제출 전에 알려준다(검토 스크립트 paper_source.py 의 규칙과 같다).
+  const PAPER_BLOCKED = /(^|\.)(researchgate\.net|academia\.edu|sciencedirect\.com|ieeexplore\.ieee\.org)$/i;
+  const PAPER_FULLTEXT = /^https?:\/\/(?:(?:www\.|export\.)?arxiv\.org\/(?:abs|pdf|html)\/|(?:www\.)?aclanthology\.org\/[\w.-]*\d|huggingface\.co\/papers\/\d|github\.com\/user-attachments\/)|\.pdf(?:[?#]|$)/i;
+  const paperUrlBox = $("#paper-url");
+  const paperUrlCheck = $("#paper-url-check");
+  function checkPaperUrls() {
+    const urls = paperUrlBox.value.match(/https?:\/\/[^\s<>"']+/g) || [];
+    const host = (u) => { try { return new URL(u).hostname; } catch (_) { return ""; } };
+    const blocked = urls.map(host).filter((h) => PAPER_BLOCKED.test(h));
+    let kind = "", msg = "";
+    if (urls.some((u) => PAPER_FULLTEXT.test(u) && !PAPER_BLOCKED.test(host(u)))) {
+      kind = "ok";
+      msg = t("✅ 논문 전문(PDF)을 직접 읽을 수 있는 주소입니다.");
+    } else if (blocked.length) {
+      kind = "warn";
+      msg = t("⚠️ {host} 는 자동으로 읽을 수 없습니다. 다음 화면(GitHub 이슈 작성)의 본문에 논문 PDF 를 첨부해 주세요.",
+        { host: blocked[0] });
+    } else if (urls.length) {
+      kind = "info";
+      msg = t("ℹ️ 페이지에 안내된 PDF 를 찾아 읽습니다. PDF 를 찾지 못하면 페이지에 보이는 내용만으로 검토합니다.");
+    }
+    paperUrlCheck.className = "url-check " + kind;
+    paperUrlCheck.textContent = msg;
+    paperUrlCheck.hidden = !msg;
+  }
+  if (paperUrlBox && paperUrlCheck) paperUrlBox.addEventListener("input", checkPaperUrls);
+
   const paperPreviewBtn = $("#paper-preview-btn");
   if (paperPreviewBtn) {
     paperPreviewBtn.addEventListener("click", () => {
@@ -740,6 +767,7 @@
     }
     const total = rows.length;
     const n = (pred) => rows.filter(pred).length;
+    const unread = n((r) => r.source_read === "미확인");
     const experiments = n((r) => r.experiment === "예");
     const external = n((r) => r.data_type === "외부 Dataset");
     const selfgen = n((r) => r.data_type === "자체 생성");
@@ -774,6 +802,8 @@
     body.innerHTML =
       `<p class="dash-updated dim">최근 집계: ${escapeHtml(latest)} · 총 <strong>${total}</strong>건</p>` +
       `<div class="dash-section"><h4>🧭 검토 현황</h4>` +
+      (unread ? `<p class="read-warn">⚠️ 원문을 읽었는지 확인되지 않은 결과가 <strong>${unread}편</strong> 있습니다. ` +
+        `아래 표의 ‘원문 미확인’ 표시를 확인하세요.</p>` : "") +
       `<p class="st-intro">지금까지 <strong>${total}편</strong>의 논문을 법무 검토했습니다. ` +
       `그중 <strong class="st-hl-ok">${experiments}편</strong>이 데이터셋을 이용한 실험 논문으로 판정되었습니다.</p>` +
       `<div class="st-risks">` +
@@ -812,6 +842,14 @@
     return paperDash.rows.filter((r) => String(r.title || "").toLowerCase().includes(q));
   }
 
+  // 검토가 무엇을 읽고 작성됐는지(집계의 source_read). 원문을 읽지 않은 판정을 확정된 것으로 오해하지 않게 한다.
+  const READ_NOTE = {
+    "전문": `<p class="dim">📖 논문 전문(PDF)을 읽고 작성한 결과입니다.</p>`,
+    "웹페이지": `<p class="dim">📖 논문 웹페이지에 공개된 내용(초록 등)만 읽고 작성한 결과입니다.</p>`,
+    "미확인": `<p class="read-warn">⚠️ 논문 원문을 읽었는지 확인되지 않은 결과입니다. 이슈 본문에 논문 PDF 를 첨부한 뒤 ` +
+      `<code>/재검토</code> 댓글을 달아 다시 검토하세요.</p>`,
+  };
+
   function renderPaperTbody() {
     const tbody = $("#paper-dash-tbody");
     if (!tbody) return;
@@ -832,7 +870,8 @@
       const date = r.created_at ? new Date(r.created_at).toLocaleDateString(LOCALE) : "-";
       const main =
         `<tr class="ds-row" data-pidx="${idx}">` +
-        `<td><span class="ds-link">${escapeHtml(r.title || ("#" + r.issue))}</span></td>` +
+        `<td><span class="ds-link">${escapeHtml(r.title || ("#" + r.issue))}</span>` +
+        (r.source_read === "미확인" ? ` <span class="pbadge fail">⚠️ 원문 미확인</span>` : "") + `</td>` +
         `<td>${pbadge(r.experiment)}</td>` +
         `<td>${pbadge(r.data_type)}</td>` +
         `<td>${pbadge(r.privacy)}</td>` +
@@ -842,7 +881,7 @@
       const summary = r.summary ? `<p style="margin:0 0 8px">${escapeHtml(r.summary)}</p>` : "";
       const detail =
         `<tr class="detail-row" data-pdetail="${idx}" hidden><td colspan="7">` +
-        `<div class="detail-inner">${summary}` +
+        `<div class="detail-inner">${summary}${READ_NOTE[r.source_read] || ""}` +
         `<p class="di-foot"><a class="btn ghost small" href="${escapeHtml(r.url || "#")}" ` +
         `target="_blank" rel="noopener">GitHub 이슈 #${r.issue} 상세 보기 →</a></p></div></td></tr>`;
       return main + detail;

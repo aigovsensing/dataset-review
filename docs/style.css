@@ -998,3 +998,11 @@ table.dash-table tr.ds-row:focus-visible, .th-sort:focus-visible { outline: 2px 
 .results-pager[hidden] { display: none; } /* 위 display:flex 가 hidden 속성을 덮어쓰지 않게 */
 .results-pager .btn[disabled] { opacity: 0.4; cursor: default; }
 .page-info { font-size: 0.88rem; color: var(--text-dim); min-width: 8em; text-align: center; }
+
+/* 논문 주소 확인 안내 · 원문 미확인 경고 */
+.url-check { display: block; margin-top: 6px; font-size: 0.86rem; }
+.url-check[hidden] { display: none; }
+.url-check.ok { color: var(--accent); }
+.url-check.warn { color: var(--warn); }
+.url-check.info { color: var(--text-dim); }
+.read-warn { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--warn); border-radius: 4px; background: rgba(210, 153, 34, 0.12); }
