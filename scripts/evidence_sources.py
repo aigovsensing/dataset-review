@@ -19,7 +19,10 @@ arXiv, Zenodo, 데이터셋 홈페이지)에 직접 적혀 있다. 이 모듈은
 from __future__ import annotations
 
 import base64
+import codecs
+import contextlib
 import html as htmllib
+import http.client
 import ipaddress
 import json
 import os
@@ -27,10 +30,12 @@ import re
 import socket
 import ssl
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
@@ -44,7 +49,8 @@ MAX_SECONDS = 40             # 응답 하나를 받는 전체 시간 상한. TIM
 
 Evidence = tuple[str, str, str]  # (제목, URL, 내용 요약)
 
-URL_RE = re.compile(r"https?://[A-Za-z0-9\-._~:/?#@!$&*+,;=%\[\]]+")
+# 쉼표로 이어 적은 두 주소는 나누고, 짝이 맞는 괄호(위키백과·DOI)와 '/' 바로 뒤의 한글 경로는 주소에 포함한다.
+URL_RE = re.compile(r"https?://(?:(?![,;]https?://)[A-Za-z0-9\-._~:/?#@!$&*+,;=%\[\]]|(?<!\])\([^\s()가-힣]*\)|(?<=/)[가-힣][\w%\-]*)+")
 KEYWORDS = (
     "license", "licence", "licensed", "terms of use", "terms and conditions", "copyright", "consent", "privacy",
     "personal", "pii", "biometric", "face", "ethic", "scrap", "crawl", "collected", "source", "citation",
@@ -76,18 +82,71 @@ def _check_url(url: str) -> None:
         raise kind("도메인 확인 실패") from exc
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
-        if (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved
-                or ip.is_multicast or ip.is_unspecified):
+        if ip.version == 6:  # IPv4 주소를 감싼 IPv6 는 안에 든 주소로 판단한다
+            ip = ip.ipv4_mapped or (ipaddress.ip_address(int(ip) & 0xFFFFFFFF) if ip in _NAT64 else ip)
+        if not ip.is_global or ip.is_reserved or ip.is_multicast or str(ip) == "168.63.129.16":  # 끝은 Azure 내부 주소(Actions 실행 환경)
             raise ValueError("내부/예약 주소는 조회하지 않는다")
 
 
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
 _SSL = ssl.create_default_context()  # 요청마다 인증서 목록을 다시 읽지 않도록 함께 쓴다
 
 
 class _SafeRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D401
         _check_url(newurl)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and new.host != req.host:
+            new.remove_header("Authorization")  # 다른 사이트로 옮겨 가면 토큰을 보내지 않는다
+        return new
+
+
+@contextlib.contextmanager
+def open_url(request: urllib.request.Request, timeout: float, seconds: float):
+    """응답을 연다. timeout 은 '아무것도 오지 않는 시간'만 재므로, 머리글을 조금씩 보내는 서버도 seconds 뒤에는 끊는다."""
+    socks: list[socket.socket] = []
+    expired = threading.Event()
+
+    def connection(base):
+        class Connection(base):
+            def connect(self):
+                super().connect()
+                socks.append(self.sock)
+        return Connection
+
+    class Http(urllib.request.HTTPHandler):
+        def http_open(self, req):
+            return self.do_open(connection(http.client.HTTPConnection), req)
+
+    class Https(urllib.request.HTTPSHandler):
+        def https_open(self, req):
+            return self.do_open(connection(http.client.HTTPSConnection), req, context=_SSL)
+
+    def cut() -> None:
+        expired.set()
+        for s in socks:
+            with contextlib.suppress(OSError):
+                socket.socket.shutdown(s, socket.SHUT_RDWR)
+
+    timer = threading.Timer(seconds, cut)
+    timer.daemon = True
+    timer.start()
+    try:
+        with urllib.request.build_opener(_SafeRedirect, Http, Https).open(request, timeout=timeout) as response:
+            yield response
+    except (OSError, http.client.HTTPException) as exc:
+        if expired.is_set() and not isinstance(exc, urllib.error.HTTPError):
+            raise TimeoutError("응답이 너무 느립니다") from exc
+        raise
+    finally:
+        timer.cancel()
+    if expired.is_set():
+        raise TimeoutError("응답이 너무 느립니다")
+
+
+class Truncated(http.client.IncompleteRead):
+    def __str__(self) -> str:
+        return "전송이 중간에 끊겼습니다"
 
 
 def _read(response, max_bytes: int, seconds: float = 0) -> bytes:
@@ -97,7 +156,27 @@ def _read(response, max_bytes: int, seconds: float = 0) -> bytes:
         raw += chunk
         if time.monotonic() > deadline:
             raise TimeoutError("응답이 너무 느립니다")
+    left = getattr(response, "length", None)
+    if len(raw) < max_bytes and isinstance(left, int) and left > 0:  # 전송이 끊긴 문서를 전문으로 여기지 않는다
+        raise Truncated(b"", left)
     return bytes(raw)
+
+
+def decode(raw: bytes, ctype: str = "") -> str:
+    """본문을 글자로 바꾼다. UTF-8 이 아니면 서버나 문서가 밝힌 인코딩(예: euc-kr)을 쓴다."""
+    try:
+        return codecs.getincrementaldecoder("utf-8")().decode(raw)  # 상한에서 글자 중간이 잘린 것은 오류가 아니다
+    except UnicodeDecodeError:
+        pass
+    declared = re.search(r"charset=[\"']?([\w\-]+)", ctype, re.I) or re.search(rb"<meta[^>]{0,200}charset=[\"']?([\w\-]+)", raw[:4096], re.I)
+    name = declared.group(1) if declared else "utf-8"
+    name = (name.decode("ascii", "ignore") if isinstance(name, bytes) else name).lower()
+    if name in ("euc-kr", "ks_c_5601-1987", "ksc5601"):
+        name = "cp949"  # 웹에서 euc-kr 로 표시된 문서는 대개 확장 완성형까지 쓴다
+    try:
+        return raw.decode(name, errors="replace")
+    except LookupError:
+        return raw.decode("utf-8", errors="replace")
 
 
 def http_get(url: str, headers: dict[str, str] | None = None, max_bytes: int = MAX_BYTES) -> tuple[int, str, str]:
@@ -105,14 +184,30 @@ def http_get(url: str, headers: dict[str, str] | None = None, max_bytes: int = M
     _check_url(url)
     h = {"User-Agent": UA, "Accept": "*/*"}
     h.update(headers or {})
-    opener = urllib.request.build_opener(_SafeRedirect, urllib.request.HTTPSHandler(context=_SSL))
     try:
-        with opener.open(urllib.request.Request(url, headers=h), timeout=TIMEOUT) as r:
+        with open_url(urllib.request.Request(url, headers=h), TIMEOUT, MAX_SECONDS) as r:
             raw = _read(r, max_bytes)
+            if raw[:2] == b"\x1f\x8b":  # 요청하지 않아도 압축해 보내는 서버가 있다
+                raw = zlib.decompressobj(31).decompress(raw, max_bytes)
             ctype = r.headers.get("Content-Type", "")
-            return r.status, ctype, raw.decode("utf-8", errors="replace")
+            return r.status, ctype, decode(raw, ctype)
     except urllib.error.HTTPError as e:
         return e.code, e.headers.get("Content-Type", "") if e.headers else "", ""
+
+
+RETRY_WAIT = 2.0  # 초
+
+
+def get(url: str, headers: dict[str, str] | None = None, max_bytes: int = MAX_BYTES) -> tuple[int, str, str]:
+    """http_get 과 같되, 잠깐의 거절(429·5xx)이나 끊김이면 한 번 더 시도한다. 근거 하나가 빠지면 검토가 달라지기 때문이다."""
+    try:
+        result = http_get(url, headers, max_bytes)
+        if result[0] != 429 and result[0] < 500:
+            return result
+    except (http.client.HTTPException, ConnectionError):
+        pass
+    time.sleep(RETRY_WAIT)
+    return http_get(url, headers, max_bytes)
 
 
 # ───────────────────────── 텍스트 도우미 ─────────────────────────
@@ -127,23 +222,39 @@ def strip_tags(s: str) -> str:
     return htmllib.unescape(re.sub(r"<[^>]+>", " ", s or ""))
 
 
-def keyword_windows(text: str, width: int = 240, max_windows: int = 6) -> str:
-    """긴 문서에서 라이선스·개인정보 등 핵심 키워드 주변 문장만 뽑는다(겹치는 구간은 병합)."""
-    low = text.lower()
-    spans: list[tuple[int, int]] = []
-    for kw in KEYWORDS:
-        for m in re.finditer(re.escape(kw), low):
-            spans.append((max(0, m.start() - width), min(len(text), m.end() + width)))
-            if len(spans) > 200:
-                break
-    spans.sort()
-    merged: list[list[int]] = []
-    for a, b in spans:
-        if merged and a <= merged[-1][1]:
-            merged[-1][1] = max(merged[-1][1], b)
-        else:
-            merged.append([a, b])
-    return " … ".join(clean(text[a:b], 700) for a, b in merged[:max_windows])
+_LICENSE_HEAD_RE = re.compile(
+    r"^[ \t]*(?:#{1,6}|\*\*|<h[1-6][^>]*>)[^\n]{0,40}?(?:licen[cs]|terms of|라이[선센]스|이용 ?(?:약관|조건))[^\n]*", re.I | re.M)
+_LICENSE_RE = re.compile(r"licen[cs]e|terms of (?:use|service)|terms and conditions|라이[선센]스|이용 ?(?:약관|조건)|저작권|copyright", re.I)
+_TERMS_RE = re.compile(
+    r"\bCC[ -]?(?:BY|0)|creative commons|\bMIT\b|apache|\bBSD\b|\bGPL|\bODC|\bODbL|commercial|research (?:use|purpose)|redistribut|permission|"
+    r"released under|licensed under|agree|비영리|상업|연구 ?목적|재배포|허락", re.I)
+_KEYWORD_RE = re.compile("|".join(map(re.escape, KEYWORDS)), re.I)
+
+
+def keyword_windows(text: str, width: int = 240, max_windows: int = 6, limit: int = 2000, start: int = 0) -> str:
+    """긴 문서의 start 뒤에서 핵심 문장만 뽑는다(앞부분은 따로 실린다). 문서 끝에 있기 쉬운 라이선스 절과 이용 조건을 먼저 담고, 남은 분량에 개인정보·출처를 담는다."""
+    def around(m: re.Match) -> tuple[int, int]:
+        return max(0, m.start() - width), min(len(text), m.end() + width)
+
+    def windows():
+        for m in _LICENSE_HEAD_RE.finditer(text):  # 제목 다음이 내용이다
+            yield m.start(), min(len(text), m.end() + 2 * width)
+        spans = [around(m) for _, m in zip(range(200), _LICENSE_RE.finditer(text))]
+        score = [len({h.lower() for h in _TERMS_RE.findall(text[a:b])}) for a, b in spans]
+        yield from (spans[i] for i in sorted(range(len(spans)), key=lambda i: (-score[i], i))[:12])
+        yield from (around(m) for _, m in zip(range(200), _KEYWORD_RE.finditer(text)))
+
+    merged: list[tuple[int, int]] = []
+    for a, b in windows():
+        a = max(a, start)
+        if a >= b:
+            continue
+        rest = [(x, y) for x, y in merged if y < a or x > b]
+        hit = [(x, y) for x, y in merged if not (y < a or x > b)]
+        trial = sorted([*rest, (min([a, *(x for x, _ in hit)]), max([b, *(y for _, y in hit)]))])
+        if len(trial) <= max_windows and sum(y - x for x, y in trial) + 3 * len(trial) <= limit:
+            merged = trial
+    return " … ".join(clean(text[a:b], limit) for a, b in merged)
 
 
 class _Page(HTMLParser):
@@ -299,17 +410,35 @@ def cited_paper(tags: list[str], readme: str) -> str:
     """데이터셋 카드가 출처로 적은 논문의 arXiv 번호. 태그에는 본문에서 언급만 한 논문도 섞여 있어, 제목까지 적힌 첫 논문을 고른다."""
     flat = re.sub(r"\W+", "", readme.lower())
     for arxiv_id in [t[6:] for t in tags if re.fullmatch(r"arxiv:\d{4}\.\d{4,5}", t)][:5]:
-        status, _, body = http_get(f"https://huggingface.co/api/papers/{arxiv_id}")
+        status, _, body = get(f"https://huggingface.co/api/papers/{arxiv_id}")
         title = re.sub(r"\W+", "", str(json.loads(body).get("title") or "").lower()) if status == 200 else ""
         if len(title) >= 10 and title in flat:
             return arxiv_id
     return ""
 
 
+def license_text(repo_id: str, link: str, mark: str = "") -> list[Evidence]:
+    """license=other 인 저장소가 가리키는 전용 약관의 원문."""
+    page = f"https://huggingface.co/datasets/{repo_id}"
+    url = link if re.match(r"https?://", link) else f"{page}/blob/main/{urllib.parse.quote(link.removeprefix('./').lstrip('/'))}"
+    try:
+        status, ctype, body = get(re.sub(r"^(https://huggingface\.co/.+?)/blob/", r"\1/raw/", url), max_bytes=400_000)
+    except Exception as exc:  # noqa: BLE001 - 약관을 못 읽어도 카드는 근거로 쓴다
+        print(f"[diag] 약관 조회 실패: {type(exc).__name__}", file=sys.stderr)
+        return []
+    if status != 200 or not re.search("text|html", ctype, re.I):
+        return []
+    text = parse_html(body)["text"] if "html" in ctype.lower() else body
+    if len(clean(text)) < 40:
+        return []
+    return [(f"Hugging Face 저장소의 전용 약관{f' — {mark}' if mark else ''} · {repo_id}", url,
+             clean(f"{clean(text, 900)} … {keyword_windows(text, limit=1000, start=900)}"))]
+
+
 def hf_dataset(repo_id: str, with_readme: bool = True, candidate: bool = False, papers: list[str] | None = None) -> list[Evidence]:
     """papers 를 주면 카드가 인용한 논문의 arXiv 번호를 담아 준다."""
     page = f"https://huggingface.co/datasets/{repo_id}"
-    status, _, body = http_get(hf_api_url(repo_id))
+    status, _, body = get(hf_api_url(repo_id))
     if status != 200:
         return []
     d = json.loads(body)
@@ -322,6 +451,8 @@ def hf_dataset(repo_id: str, with_readme: bool = True, candidate: bool = False, 
         f"gated={d.get('gated')}", f"author={d.get('author')}", f"lastModified={d.get('lastModified')}",
         f"downloads={d.get('downloads')}", f"tags={', '.join(pick[:12])}",
     ]
+    if card.get("license_name") or card.get("license_link"):  # license=other 일 때 실제 이름과 약관 위치
+        facts.append(f"license_name={card.get('license_name')}, license_link={card.get('license_link')}")
     if card.get("source_datasets"):
         facts.append(f"source_datasets={card.get('source_datasets')}")
     if card.get("pretty_name"):
@@ -329,11 +460,16 @@ def hf_dataset(repo_id: str, with_readme: bool = True, candidate: bool = False, 
     desc = clean(strip_tags(d.get("description") or ""), 600)
     label = "Hugging Face 데이터셋 카드(메타데이터)" + (f" — {CANDIDATE}" if candidate else "")
     out: list[Evidence] = [(f"{label} · {repo_id}", page, clean("; ".join(facts) + (f" | 설명: {desc}" if desc else "")))]
+    if "other" in str(lic) and card.get("license_link"):
+        out += license_text(repo_id, str(card["license_link"]), CANDIDATE if candidate else "")
     if with_readme:
-        s2, _, readme = http_get(f"https://huggingface.co/datasets/{repo_id}/raw/main/README.md", max_bytes=400_000)
+        s2, _, readme = get(f"https://huggingface.co/datasets/{repo_id}/raw/main/README.md", max_bytes=400_000)
+        if s2 in (401, 403):  # 이용 신청이 필요한 저장소는 파일을 받을 수 없지만, 설명은 웹페이지에 공개돼 있다
+            out += [(f"Hugging Face 데이터셋 페이지 발췌(이용 신청 필요){f' — {CANDIDATE}' if candidate else ''} · {repo_id}", page + "#readme", text)
+                    for _, _, text in generic_page(page)]
         if s2 == 200 and readme:
             body_text = re.sub(r"^---.*?---\s*", "", readme, count=1, flags=re.S)
-            snippet = clean(body_text, 700) + " … " + keyword_windows(body_text)
+            snippet = clean(body_text, 700) + " … " + keyword_windows(body_text, start=700)
             mark = f" — {CANDIDATE}" if candidate else ""
             if len(clean(body_text)) >= 40:  # 설명이 비어 있는 카드도 많다
                 out.append((f"Hugging Face 데이터셋 카드(README 발췌){mark} · {repo_id}", page + "#readme", clean(snippet)))
@@ -347,7 +483,7 @@ def hf_dataset(repo_id: str, with_readme: bool = True, candidate: bool = False, 
 
 def _search_json(url: str, headers: dict[str, str] | None = None):
     """검색 API 응답. 거절되면(호출 한도 등) 이유를 로그에 남기고 None."""
-    status, _, body = http_get(url, headers)
+    status, _, body = http_get(url, headers)  # 호출 한도를 아끼려고 다시 시도하지 않는다
     if status == 200:
         return json.loads(body)
     print(f"[diag] 검색 거절 HTTP {status}: {urllib.parse.urlparse(url).netloc}", file=sys.stderr)
@@ -398,7 +534,7 @@ def github_search(name: str) -> list[Evidence]:
 def github_repo(owner: str, repo: str) -> list[Evidence]:
     hdr = _github_headers()
     base = f"https://api.github.com/repos/{owner}/{repo}"
-    status, _, body = http_get(base, hdr)
+    status, _, body = get(base, hdr)
     if status != 200:
         return []
     d = json.loads(body)
@@ -412,7 +548,7 @@ def github_repo(owner: str, repo: str) -> list[Evidence]:
         facts.append(f"설명: {clean(d['description'], 240)}")
     url = d.get("html_url") or f"https://github.com/{owner}/{repo}"
     out: list[Evidence] = [(f"GitHub 저장소 메타데이터 · {owner}/{repo}", url, clean("; ".join(facts)))]
-    s2, _, lb = http_get(f"{base}/license", hdr)
+    s2, _, lb = get(f"{base}/license", hdr)
     if s2 == 200:
         j = json.loads(lb)
         try:
@@ -421,7 +557,7 @@ def github_repo(owner: str, repo: str) -> list[Evidence]:
             text = ""
         if text:
             out.append((f"GitHub LICENSE 파일 · {owner}/{repo}", j.get("html_url") or url, clean(text, 1200)))
-    s3, _, rb = http_get(f"{base}/readme", hdr)
+    s3, _, rb = get(f"{base}/readme", hdr)
     if s3 == 200:
         j = json.loads(rb)
         try:
@@ -430,7 +566,7 @@ def github_repo(owner: str, repo: str) -> list[Evidence]:
             readme = ""
         if readme:
             out.append((f"GitHub README 발췌 · {owner}/{repo}", j.get("html_url") or url,
-                        clean(clean(readme, 600) + " … " + keyword_windows(readme))))
+                        clean(clean(readme, 600) + " … " + keyword_windows(readme, start=600))))
     return out
 
 
@@ -566,7 +702,7 @@ def paper_body(arxiv_id: str, title: str, name: str = "", mark: str = "") -> lis
     """논문 본문 발췌(있을 때만). 초록만으로는 수집 방법과 개인정보 서술을 알 수 없다."""
     url = f"https://arxiv.org/html/{arxiv_id}"
     try:
-        status, _, page = http_get(url, max_bytes=3_000_000)
+        status, _, page = get(url, max_bytes=3_000_000)
     except Exception as exc:  # noqa: BLE001 - 본문이 없어도 초록은 근거로 쓴다
         print(f"[diag] arXiv 본문 조회 실패: {type(exc).__name__}", file=sys.stderr)
         return []
@@ -587,12 +723,13 @@ def _arxiv_abs(page: str) -> dict:
 
 
 def arxiv_paper(arxiv_id: str, name: str = "", mark: str = "") -> list[Evidence]:
-    status, _, page = http_get(f"https://arxiv.org/abs/{arxiv_id}", max_bytes=300_000)
-    m = re.search(r'href="(https?://[^"]*licenses?/[^"]*)"', page) if status == 200 else None
+    status, _, page = get(f"https://arxiv.org/abs/{arxiv_id}", max_bytes=300_000)
+    m = (re.search(r'abs-license"[^>]*>\s*<a[^>]*?href="([^"]+)"', page)
+         or re.search(r'href="(https?://(?!info\.arxiv)[^"]*(?:licenses?|publicdomain)/[^"]*)"', page)) if status == 200 else None
     lic = m.group(1) if m else ""
     e = _arxiv_abs(page) if status == 200 else {}
     if not e.get("title"):
-        status, _, xml_text = http_get(f"https://export.arxiv.org/api/query?id_list={urllib.parse.quote(arxiv_id)}")
+        status, _, xml_text = get(f"https://export.arxiv.org/api/query?id_list={urllib.parse.quote(arxiv_id)}")
         entries = _arxiv_entries(xml_text) if status == 200 else []
         if not entries or not entries[0]["title"]:
             return []
@@ -650,7 +787,7 @@ def arxiv_search(name: str, limit: int = 2) -> list[Evidence]:
 
 
 def zenodo_record(rec_id: str) -> list[Evidence]:
-    status, _, body = http_get(f"https://zenodo.org/api/records/{rec_id}")
+    status, _, body = get(f"https://zenodo.org/api/records/{rec_id}")
     if status != 200:
         return []
     d = json.loads(body)
@@ -665,7 +802,7 @@ def zenodo_record(rec_id: str) -> list[Evidence]:
 
 
 def crossref_doi(doi: str) -> list[Evidence]:
-    status, _, body = http_get(f"https://api.crossref.org/works/{urllib.parse.quote(doi)}")
+    status, _, body = get(f"https://api.crossref.org/works/{urllib.parse.quote(doi)}")
     if status != 200:
         return []
     m = json.loads(body).get("message") or {}
@@ -677,7 +814,7 @@ def crossref_doi(doi: str) -> list[Evidence]:
 
 
 def generic_page(url: str) -> list[Evidence]:
-    status, ctype, body = http_get(url)
+    status, ctype, body = get(url)
     if status != 200 or not body:
         return []
     if "html" not in ctype.lower() and "<html" not in body[:2000].lower():
@@ -689,7 +826,8 @@ def generic_page(url: str) -> list[Evidence]:
     ld = jsonld_facts(pg["jsonld"])
     if ld:
         parts.append(f"구조화 메타데이터(JSON-LD): {ld}")
-    kw = keyword_windows(pg["text"])
+    room = SNIPPET_MAX - sum(map(len, parts)) - min(len(pg["text"]), 500) - 60  # 뒤에 붙는 핵심 문장이 잘리지 않게
+    kw = keyword_windows(pg["text"], limit=min(room, 2000), start=500)
     parts.append(f"본문 발췌: {clean(pg['text'], 500)}" + (f" … 핵심 문장: {kw}" if kw else ""))
     return [(f"웹 문서 · {pg['title'] or urllib.parse.urlparse(url).netloc}", url, clean(" | ".join(parts)))]
 
@@ -698,7 +836,7 @@ def wikipedia_summary(name: str) -> list[Evidence]:
     """이름이 같은 영문 위키백과 문서. 데이터셋 문서가 아니면(같은 이름의 인물·낱말 등) 쓰지 않는다."""
     for variant in name_variants(name)[:3]:
         title = urllib.parse.quote(variant.replace(" ", "_"), safe="")
-        status, _, body = http_get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{title}")
+        status, _, body = get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{title}")
         if status != 200:
             continue
         d = json.loads(body)
@@ -716,6 +854,7 @@ def classify_url(url: str) -> tuple[str, tuple]:
     except ValueError:  # "https://[미정]/terms" 처럼 주소가 아닌 글. 조회 단계에서 걸러진다
         return "generic", (url,)
     host, parts = (p.hostname or "").lower(), [x for x in p.path.split("/") if x]
+    host = "huggingface.co" if host == "hf.co" else host
     if host in ("huggingface.co", "www.huggingface.co") and len(parts) >= 3 and parts[0] == "datasets":
         return "hf", (f"{parts[1]}/{parts[2]}",)
     if host in ("huggingface.co", "www.huggingface.co") and len(parts) == 2 and parts[0] == "datasets":
@@ -726,21 +865,37 @@ def classify_url(url: str) -> tuple[str, tuple]:
         return "arxiv", (re.sub(r"(\.pdf|v\d+)$", "", "/".join(parts[1:]).removesuffix(".pdf")),)
     if host == "zenodo.org" and len(parts) >= 2 and parts[0] in ("records", "record"):
         return "zenodo", (parts[1],)
-    if host in ("doi.org", "dx.doi.org") and parts:
+    if host == "huggingface.co" and len(parts) == 2 and parts[0] == "papers" and re.fullmatch(r"\d{4}\.\d{4,5}", parts[1]):
+        return "arxiv", (parts[1],)
+    if host in ("doi.org", "dx.doi.org", "www.doi.org") and parts:
+        # 이 두 곳의 DOI 는 Crossref 에 없고, 원래 자료에 라이선스가 적혀 있다
+        if m := re.fullmatch(r"10\.5281/zenodo\.(\d+)", "/".join(parts), re.I):
+            return "zenodo", (m.group(1),)
+        if m := re.fullmatch(r"10\.48550/arxiv\.(\d{4}\.\d{4,5})(?:v\d+)?", "/".join(parts), re.I):
+            return "arxiv", (m.group(1),)
         return "doi", ("/".join(parts),)
     return "generic", (url,)
+
+
+def find_urls(text: str) -> list[str]:
+    """글에 적힌 주소들(중복 제거). 문장 부호는 떼고 한글 경로는 조회할 수 있는 꼴로 바꾼다."""
+    urls = (u.rstrip(".,;:]'\"") for u in URL_RE.findall(text or ""))
+    return list(dict.fromkeys(urllib.parse.quote(u, safe="%/:?#[]@!$&'()*+,;=~") for u in urls))
 
 
 def extract_urls(fields: dict[str, str]) -> list[str]:
     order = ("dataset_repo_url", "homepage_url", "paper_urls", "code_repo_url", "litigation_url",
              "related_datasets", "extra_notes")
-    urls: list[str] = []
-    for key in order:
-        for u in URL_RE.findall(fields.get(key) or ""):
-            u = u.rstrip(".,;:)]'\"")
-            if u not in urls:
-                urls.append(u)
-    return urls
+    return list(dict.fromkeys(u for key in order for u in find_urls(fields.get(key) or "")))
+
+
+def was_read(url: str, evidence: list[Evidence]) -> bool:
+    """요청한 주소의 자료가 근거에 들어 있는가. 저장소·논문은 표기가 달라도(판 번호, 하위 경로) 같은 자료로 본다."""
+    kind, args = classify_url(url)
+    if kind == "generic":
+        return any(url.rstrip("/") == e[1].rstrip("/") for e in evidence)
+    key = re.escape("/".join(args).lower())
+    return any(re.search(rf"/{key}(?:$|[/#?]|v\d)", e[1].lower()) for e in evidence)
 
 
 def _fetch(kind: str, args: tuple, name: str = "", papers: list[str] | None = None) -> list[Evidence]:

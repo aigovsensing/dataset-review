@@ -47,7 +47,7 @@ class PaperSource:
 
 def input_urls(text: str) -> list[str]:
     """입력란의 URL 을 순서대로 모두 추출한다(중복 제거). 스킴 없이 적은 주소도 한 줄에 하나면 받아 준다."""
-    found = [u.rstrip(").,;]") for u in re.findall(r"https?://[^\s<>\"']+", text or "")]
+    found = ES.find_urls(text)
     if not found:
         for line in (text or "").splitlines():
             line = line.strip()
@@ -114,7 +114,7 @@ def fetch_bytes(url: str) -> tuple[bytes, str]:
         ),
         "Accept": "application/pdf,text/html;q=0.9,*/*;q=0.8",
     })
-    with urllib.request.build_opener(ES._SafeRedirect).open(req, timeout=60) as resp:
+    with ES.open_url(req, 60, 240) as resp:
         ctype = (resp.headers.get("Content-Type") or "").lower()
         data = ES._read(resp, MAX_PDF_BYTES + 1, seconds=180)
     if len(data) > MAX_PDF_BYTES:
@@ -182,7 +182,7 @@ def collect(urls: list[str], attachments: list[str], title: str = "") -> PaperSo
         if "html" not in ctype and b"<html" not in data[:4000].lower():
             out.failures.append(f"{url} — PDF 가 아닌 파일({ctype.split(';')[0] or '형식 불명'})")
             continue
-        html = data[:4_000_000].decode("utf-8", errors="replace")
+        html = ES.decode(data[:4_000_000], ctype)
         queue[:0] = [(u, "논문 페이지에 안내된 PDF") for u in pdf_links(html, url)[:2]]
         text = ES.parse_html(html)["text"]
         if len(text) >= MIN_PAGE_TEXT:

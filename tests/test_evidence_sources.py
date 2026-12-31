@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import base64
+import gzip
 import json
+import os
+import socket
+import threading
 import time
 import sys
 import unittest
@@ -414,6 +418,157 @@ class NameSearchTest(unittest.TestCase):
         self.assertEqual(ev, [])
         self.assertIn("HTTP 429: huggingface.co", log.getvalue())
         self.assertLessEqual(len(web.calls), 8)  # 검색 한도를 아낀다
+
+
+class RealSocketTest(unittest.TestCase):
+    """실제 소켓으로 응답하는 서버를 상대로, 끊기거나 느리거나 다른 인코딩인 응답을 확인한다."""
+
+    def setUp(self) -> None:
+        for patch in (mock.patch.object(ES, "_check_url", lambda url: None), mock.patch.object(ES, "RETRY_WAIT", 0),
+                      mock.patch.dict(os.environ, {"no_proxy": "127.0.0.1,localhost"})):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def serve(self, *answers) -> str:
+        """answers 는 접속 순서대로 쓰는 응답(bytes) 또는 연결을 받는 함수. 마지막 것은 되풀이한다."""
+        server = socket.create_server(("127.0.0.1", 0))
+        self.addCleanup(server.close)
+        self.requests: list[str] = []
+
+        def handle(conn, answer) -> None:
+            with conn:
+                try:
+                    self.requests.append(conn.recv(65536).decode())
+                    answer(conn) if callable(answer) else conn.sendall(answer)
+                except OSError:
+                    pass
+
+        def loop() -> None:
+            for i in range(20):
+                try:
+                    conn, _ = server.accept()
+                except OSError:
+                    return
+                threading.Thread(target=handle, args=(conn, answers[min(i, len(answers) - 1)]), daemon=True).start()
+        threading.Thread(target=loop, daemon=True).start()
+        return f"http://127.0.0.1:{server.getsockname()[1]}/"
+
+    @staticmethod
+    def http(body: bytes, ctype: str = "text/html", length: int | None = None, extra: str = "") -> bytes:
+        return f"HTTP/1.1 200 OK\r\nContent-Type: {ctype}\r\nContent-Length: {length or len(body)}\r\n{extra}\r\n".encode() + body
+
+    def test_a_cut_off_document_is_not_taken_as_the_whole(self) -> None:
+        url = self.serve(self.http(b"<html>partial", length=500_000))
+        with self.assertRaises(ES.Truncated) as caught:
+            ES.http_get(url)
+        self.assertIn("끊겼습니다", str(caught.exception))
+        self.assertEqual(ES.http_get(url, max_bytes=5)[2], "<html")  # 필요한 만큼만 읽는 것은 끊긴 것이 아니다
+
+    def test_a_short_outage_is_retried_once(self) -> None:
+        busy = b"HTTP/1.1 503 Busy\r\nContent-Length: 0\r\n\r\n"
+        self.assertEqual(ES.get(self.serve(busy, self.http(b"ok")))[2], "ok")
+        self.assertEqual(ES.get(self.serve(self.http(b"cut", length=99), self.http(b"whole")))[2], "whole")
+        self.assertEqual(ES.get(self.serve(busy))[0], 503)
+        self.assertEqual(len(self.requests), 2)
+
+    def test_a_server_dripping_its_headers_is_given_up(self) -> None:
+        def drip(conn) -> None:
+            conn.sendall(b"HTTP/1.1 200 OK\r\nX: ")
+            while True:
+                conn.sendall(b"a")
+                time.sleep(0.05)
+        began = time.monotonic()
+        with mock.patch.object(ES, "MAX_SECONDS", 0.4), self.assertRaises(TimeoutError):
+            ES.http_get(self.serve(drip))
+        self.assertLess(time.monotonic() - began, 5)
+
+    def test_korean_pages_in_other_encodings_and_compressed_pages_are_readable(self) -> None:
+        page = "<html><head>{}<title>음성 말뭉치</title></head><p>라이선스: 비상업적 연구 목적으로만 이용. 똠방</p></html>"
+        for ctype, meta in (("text/html; charset=euc-kr", ""), ("text/html", '<meta charset="euc-kr">'), ("text/html; charset=nope", "")):
+            text = ES.http_get(self.serve(self.http(page.format(meta).encode("cp949"), ctype)))[2]
+            self.assertEqual("음성 말뭉치" in text and "똠방" in text, "nope" not in ctype, ctype)
+        utf8 = self.http(page.format("").encode(), "text/html; charset=iso-8859-1")  # 서버 설정이 틀린 흔한 경우
+        self.assertIn("비상업적", ES.http_get(self.serve(utf8))[2])
+        packed = self.http(gzip.compress(page.format("").encode()), extra="Content-Encoding: gzip\r\n")
+        self.assertIn("비상업적", ES.http_get(self.serve(packed))[2])
+
+    def test_the_token_is_not_sent_to_another_site(self) -> None:
+        target = self.serve(self.http(b"ok"))
+        seen = self.requests
+        move = f"HTTP/1.1 302 Found\r\nLocation: {target.replace('127.0.0.1', 'localhost')}\r\nContent-Length: 0\r\n\r\n".encode()
+        self.assertEqual(ES.http_get(self.serve(move), {"Authorization": "Bearer secret"})[2], "ok")
+        self.assertIn("secret", self.requests[0])
+        self.assertNotIn("secret", "".join(seen))
+
+
+class CompletenessTest(unittest.TestCase):
+    """검토를 좌우하는 문장과 자료가 빠지지 않는가."""
+
+    def test_the_license_section_at_the_end_of_a_long_card_is_kept(self) -> None:
+        noise = "The source data was collected from web pages with consent and citation. " + "word " * 120 + "\n"
+        text = "# Name\n" + noise * 30 + "## Licensing Information\n\nReleased under CC BY-NC 4.0 for research only.\n" + noise * 3
+        found = ES.keyword_windows(text, start=700)
+        self.assertIn("Released under CC BY-NC 4.0 for research only.", found)
+        self.assertIn("collected from web pages", found)
+        self.assertLessEqual(len(found), 2100)
+
+    def test_the_sentence_with_conditions_wins_over_mere_mentions(self) -> None:
+        text = ("See the license page. " + "pad " * 200) * 12 + "This data is licensed under CC BY-ND and commercial use needs permission. " + "pad " * 300
+        self.assertIn("CC BY-ND and commercial use needs permission", ES.keyword_windows(text))
+
+    def test_a_long_description_does_not_push_out_the_terms(self) -> None:
+        page = (f'<html><head><meta name="description" content="{"d " * 400}"></head><body><p>{"intro " * 200}</p>'
+                "<p>Terms of use: non-commercial research only, ENDMARK.</p></body></html>")
+        with mock.patch.object(ES, "http_get", FakeWeb({"": (200, "text/html", page)})):
+            self.assertIn("ENDMARK", ES.generic_page("https://x.org/")[0][2])
+
+    def test_a_gated_dataset_is_described_from_its_public_page(self) -> None:
+        page = "<html><title>a/b</title><p>You need to agree. The license allows research and commercial purposes.</p></html>"
+        web = FakeWeb({"/api/datasets/a/b": (200, "", HF_JSON), "README.md": (401, "", ""), "/datasets/a/b": (200, "text/html", page)})
+        with mock.patch.object(ES, "http_get", web):
+            items = ES.hf_dataset("a/b")
+        self.assertIn("이용 신청 필요", items[1][0])
+        self.assertIn("commercial purposes", items[1][2])
+
+    def test_a_custom_license_is_named_and_its_text_read(self) -> None:
+        card = json.dumps({"cardData": {"license": "other", "license_name": "my-terms", "license_link": "LICENSE.md"}, "tags": []})
+        web = FakeWeb({"/api/datasets/a/b": (200, "", card), "raw/main/LICENSE.md": (200, "text/plain", "You may not use this data to train models. " * 3)})
+        with mock.patch.object(ES, "http_get", web):
+            items = ES.hf_dataset("a/b")
+        self.assertIn("license_name=my-terms", items[0][2])
+        self.assertEqual(items[1][1], "https://huggingface.co/datasets/a/b/blob/main/LICENSE.md")
+        self.assertIn("may not use this data", items[1][2])
+
+    def test_addresses_are_read_as_written(self) -> None:
+        for text, want in (
+            ("https://a.org/x,https://b.org/y", ["https://a.org/x", "https://b.org/y"]),
+            ("(https://en.wikipedia.org/wiki/Shift_(dataset))", ["https://en.wikipedia.org/wiki/Shift_(dataset)"]),
+            ("https://ko.wikipedia.org/wiki/한국어 참고", ["https://ko.wikipedia.org/wiki/%ED%95%9C%EA%B5%AD%EC%96%B4"]),
+            ("[a](https://a.co/x)에서, https://a.co/y에서", ["https://a.co/x", "https://a.co/y"]),
+            ("[https://a.co/x](https://a.co/x)", ["https://a.co/x"]),
+        ):
+            self.assertEqual(ES.find_urls(text), want, text)
+
+    def test_the_same_source_is_recognised_under_other_addresses(self) -> None:
+        for url, want in (("https://doi.org/10.5281/zenodo.123", ("zenodo", ("123",))), ("https://hf.co/datasets/a/b", ("hf", ("a/b",))),
+                          ("https://doi.org/10.48550/arXiv.2401.00001", ("arxiv", ("2401.00001",))),
+                          ("https://huggingface.co/papers/2401.00001", ("arxiv", ("2401.00001",))),
+                          ("https://www.doi.org/10.1/x", ("doi", ("10.1/x",)))):
+            self.assertEqual(ES.classify_url(url), want)
+
+    def test_the_paper_license_is_read_from_its_own_box(self) -> None:
+        page = ('<meta name="citation_title" content="T"/><a href="https://info.arxiv.org/help/license/index.html">x</a>'
+                '<div class="abs-license"><a href="http://creativecommons.org/publicdomain/zero/1.0/" title="r">')
+        with mock.patch.object(ES, "http_get", FakeWeb({"/abs/": (200, "text/html", page)})):
+            self.assertIn("publicdomain/zero", ES.arxiv_paper("2401.00001")[0][2])
+
+    def test_wrapped_and_cloud_internal_addresses_are_blocked(self) -> None:
+        for ip in ("168.63.129.16", "100.64.0.1", "::ffff:169.254.169.254", "64:ff9b::7f00:1"):
+            info = [(0, 0, 0, "", (ip, 443))]
+            with mock.patch.object(ES.socket, "getaddrinfo", return_value=info), self.assertRaises(ValueError, msg=ip):
+                ES._check_url("https://x.org/")
+        with mock.patch.object(ES.socket, "getaddrinfo", return_value=[(0, 0, 0, "", ("64:ff9b::808:808", 443))]):
+            ES._check_url("https://x.org/")
 
 
 if __name__ == "__main__":

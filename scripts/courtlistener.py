@@ -90,12 +90,12 @@ def find_lawsuits(name: str, related: str = "", token: str | None = None) -> lis
         query = urllib.parse.urlencode({"type": "r", "q": build_query(n), "highlight": "on"})
         try:
             rows = _get_json(f"{SEARCH_URL}?{query}", token.strip())["results"]
+            items = [_to_evidence(row, n) for row in rows[:MAX_CASES]]
         except Exception as exc:  # noqa: BLE001 - 조회 실패가 검토를 막지 않게(한도 초과 429 포함)
             print(f"[diag] courtlistener 실패: {type(exc).__name__} {getattr(exc, 'code', '')}", file=sys.stderr)
             failed = True
             break
-        for row in rows[:MAX_CASES]:
-            item = _to_evidence(row, n)
+        for item in items:
             if item and all(item[1] != e[1] for e in found):
                 found.append(item)
     print(f"[diag] courtlistener names={len(names)} cases={len(found)} failed={failed}", file=sys.stderr)

@@ -38,12 +38,12 @@ def pick_repo(dataset: str, *texts: str) -> str:
 
 
 # ── 라이선스 비교 ──────────────────────────────────────────────────
-_CC_RE = re.compile(r"\bcc[\s\-_]*by((?:[\s\-_]*(?:nc|sa|nd)\b)*)|creative commons attribution((?:[\s\-]*(?:non-?commercial|share-?\s?alike|no-?deriv\w*))*)", re.I)
+_CC_RE = re.compile(r"\b(?:cc|creative commons)[\s\-_]*by((?:[\s\-_]*(?:nc|sa|nd)\b)*)|creative commons attribution((?:[\s\-]*(?:non-?commercial|share-?\s?alike|no-?deriv\w*))*)", re.I)
 _CC_KO_RE = re.compile(r"(?:\bcc|커먼즈)(?:\s*라이선스)?[\s\-:]*저작자\s*표시((?:[\s\-]*(?:비영리|변경\s*금지|동일\s*조건\s*변경\s*허락))*)", re.I)
 _OTHERS = (
-    ("cc0", r"\bcc[\s\-]?0\b|\bcc0|public domain|퍼블릭 도메인"), ("mit", r"\bmit\b"), ("apache", r"\bapache"),
-    ("bsd", r"\bbsd\b"), ("odc-by", r"\bodc[\s\-]*by\b|open data commons attribution"), ("odbl", r"\bodbl\b"),
-    ("cdla", r"\bcdla\b"), ("gpl", r"\b[al]?gpl"), ("openrail", r"openrail"), ("llama", r"\bllama\b.{0,12}licen"),
+    ("cc0", r"\bcc[\s\-]?0\b|\bcc0|creative commons zero|public domain|퍼블릭 도메인"), ("mit", r"\bmit\b"), ("apache", r"\bapache"),
+    ("bsd", r"\bbsd\b"), ("odc-by", r"\bodc[\s\-]*by\b|open data commons attribution"), ("odbl", r"\bodbl\b|open database licen"),
+    ("cdla", r"\bcdla\b|community data licen[sc]e agreement"), ("gpl", r"\b[al]?gpl|general public licen"), ("openrail", r"openrail"), ("llama", r"\bllama\b.{0,12}licen"),
     ("pddl", r"\bpddl\b"), ("c-uda", r"c-uda"),
 )
 _NC_RE = re.compile(r"비영리|비상업|상업적[^.\n]{0,12}(?:금지|불가|제한)|non-?commercial|\bnc\b|연구\s*목적[^.\n]{0,8}(?:한정|만|제한)|research[- ]only", re.I)
@@ -52,6 +52,7 @@ _UNSTATED_RE = re.compile(r"미명시|미지정|미표기|미확인|불명|명�
 
 def terms(text: str) -> tuple[set[str], set[str]]:
     """(라이선스 계열, 이용 제한). 제한은 nc(비영리)·nd(변경 금지)·sa(동일 조건 공유)."""
+    text = re.sub("[\u2010-\u2015]", "-", text or "")
     names: set[str] = set()
     limits: set[str] = set()
     for m in _CC_RE.finditer(text or ""):
@@ -73,6 +74,17 @@ def terms(text: str) -> tuple[set[str], set[str]]:
     return names, limits
 
 
+_CODE_RE = re.compile(r"코드|\bcode\b|소프트웨어|software", re.I)
+
+
+def data_part(review: str) -> str:
+    """'코드는 MIT, 데이터는 CC BY-NC' 처럼 나누어 적었으면 코드에 관한 부분을 뺀다."""
+    clauses = re.split(r"[,;()（）\n]|\.\s|\s/\s|(?<=이며)\s|(?<=이고)\s", review)
+    code = [c for c in clauses if _CODE_RE.search(c) and not re.search(r"데이터|\bdata", c, re.I)]
+    rest = ", ".join(c for c in clauses if c not in code)
+    return rest if code and terms(rest)[0] else review
+
+
 def compare(review: str, live: str | None) -> str:
     """검토에 적힌 라이선스(문장)와 저장소에 표시된 라이선스(식별자)를 비교한다. 비교할 수 없으면 빈 문자열."""
     if live is None:
@@ -81,11 +93,13 @@ def compare(review: str, live: str | None) -> str:
         return "미표시"
     if not (review or "").strip():
         return ""
-    live_names, live_limits = terms(live)
-    names, limits = terms(review)
+    own = re.fullmatch(r"other \((.*)\)", live)
+    # 전용 약관의 이름(mit-modified 등)에 든 낱말은 그 라이선스라는 뜻이 아니다. 표준 이름을 그대로 적은 경우만 비교한다.
+    live_names, live_limits = terms(live) if not own or re.fullmatch(r"cc[-_ ]?(?:by|0)[\w.\- ]*", own.group(1), re.I) else (set(), set())
+    names, limits = terms(data_part(review))
     if not live_names:  # 'other' 처럼 이름만으로는 조건을 알 수 없는 라이선스
-        return "일치" if live.lower() in review.lower() else "별도 조건" if names else ""
-    if names & live_names:
+        return "일치" if (own.group(1) if own else live).lower() in review.lower() else "별도 조건" if names else ""
+    if names & live_names and live_limits <= limits:
         return "일치"
     if _UNSTATED_RE.search(review) and not names:
         return "새로 표시됨"

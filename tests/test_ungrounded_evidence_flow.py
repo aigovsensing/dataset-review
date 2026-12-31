@@ -75,6 +75,12 @@ class UngroundedEvidenceFlowTest(unittest.TestCase):
         self.assertIn("https://huggingface.co/datasets/stanfordnlp/imdb", out)   # 실제 출처 링크가 달린다
         self.assertNotIn("검색 없음", out)
 
+    def test_the_requester_is_told_which_addresses_could_not_be_read(self) -> None:
+        self.assertNotIn("📭", self.run_flow(EVIDENCE)[0])
+        out, prompt = self.run_flow(EVIDENCE[1:])
+        self.assertIn("읽지 못한 곳:** `https://huggingface.co/datasets/stanfordnlp/imdb`", out)
+        self.assertIn("[조회하지 못한 URL]", prompt)
+
     def test_footer_uses_no_github_only_html(self) -> None:
         """<sub>/<code>/<details> 는 GitHub 이슈에서만 호환되므로 쓰지 않는다(푸터는 표준 Markdown 이탤릭)."""
         for primary in (EVIDENCE, []):
@@ -215,6 +221,14 @@ class GroundingSwitchTests(unittest.TestCase):
 
 
 class UnreadUrlTests(unittest.TestCase):
+    def test_every_kind_of_source_that_failed_is_listed(self):
+        fields = {"dataset_repo_url": "https://huggingface.co/datasets/A/B", "code_repo_url": "https://github.com/o/r.git",
+                  "paper_urls": "https://arxiv.org/abs/2401.00001v2 https://doi.org/10.5281/zenodo.12"}
+        self.assertEqual(len(R.unread_request_urls(fields, [])), 4)
+        read = [("", "https://huggingface.co/datasets/A/B#readme", ""), ("", "https://github.com/O/R/blob/main/LICENSE", ""),
+                ("", "https://arxiv.org/abs/2401.00001", ""), ("", "https://zenodo.org/records/123", "")]
+        self.assertEqual(R.unread_request_urls(fields, read), ["https://doi.org/10.5281/zenodo.12"])
+
     def test_unread_generic_urls_listed(self):
         fields = {"homepage_url": "https://materialsproject.org/",
                   "dataset_repo_url": "https://github.com/a/b"}

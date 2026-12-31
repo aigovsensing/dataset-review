@@ -65,6 +65,24 @@ class CompareTest(unittest.TestCase):
             self.assertEqual(L.compare(review, live), want, (review, live))
 
 
+class CompareWordingTest(unittest.TestCase):
+    def test_agreement_is_claimed_only_when_the_restrictions_agree_too(self) -> None:
+        for review, live, want in (
+            ("소스코드는 MIT License, 데이터셋은 CC BY-NC 4.0", "mit", "다름"),
+            ("데이터셋은 CC BY-NC 4.0 (코드: MIT)", "cc-by-nc-4.0", "일치"),
+            ("코드와 데이터 모두 MIT", "mit", "일치"),
+            ("코드: Apache 2.0", "apache-2.0", "일치"),
+            ("CC BY 4.0", "cc-by-4.0, cc-by-nc-4.0", "더 엄격"),
+            ("MIT", "other (mit-modified)", "별도 조건"),
+            ("CC BY 4.0", "other (cc-by-nc-4.0)", "더 엄격"),
+            ("Creative Commons BY\u2011NC 4.0", "cc-by-nc-4.0", "일치"),
+            ("GNU General Public License v3", "gpl-3.0", "일치"),
+            ("Open Database License", "odbl", "일치"),
+            ("Creative Commons Zero", "cc0-1.0", "일치"),
+        ):
+            self.assertEqual(L.compare(review, live), want, (review, live))
+
+
 class UpdateTest(unittest.TestCase):
     rows = [{"issue": 1, "hf_repo": "o/a", "license_check": "MIT"}, {"issue": 2, "hf_repo": "o/b", "license_check": "MIT"},
             {"issue": 3, "hf_repo": "", "license_check": "MIT"}]

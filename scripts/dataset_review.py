@@ -1887,12 +1887,10 @@ def mark_unread_links(text: str, read_urls: list[str]) -> tuple[str, int]:
 
 
 def unread_request_urls(fields: dict[str, str], primary: list[tuple[str, str, str]]) -> list[str]:
-    """요청에 포함됐지만 조회되지 않은(차단·JS 렌더링 등) 일반 웹페이지 URL 목록."""
+    """요청에 포함됐지만 조회되지 않은(차단·일시 장애·JS 렌더링 등) URL 목록."""
     try:
         import evidence_sources as ES
-        got = {e[1].rstrip("/") for e in primary}
-        return [u for u in ES.extract_urls(fields)[:8]
-                if ES.classify_url(u)[0] == "generic" and u.rstrip("/") not in got]
+        return [u for u in ES.extract_urls(fields)[:8] if not ES.was_read(u, primary)]
     except Exception:  # noqa: BLE001
         return []
 
@@ -2016,6 +2014,10 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
         if unread_links:
             warning += (f"  \n> 본문에서 `{UNVERIFIED_LINK}`로 표시된 링크 {unread_links}개는 AI 가 기억으로 적었거나 "
                         "요청에 있던 주소이며, 이번 검토에서 열어 확인하지 않았습니다.")
+        if unread:
+            warning += ("  \n> 📭 **요청에 적힌 주소 중 읽지 못한 곳:** " + ", ".join(f"`{u}`" for u in unread) +
+                        " — 접속이 막혔거나 화면이 동적으로 그려지는 곳입니다. 그 내용은 검토에 반영되지 않았으니 직접 확인하거나, "
+                        "라이선스 문구를 이슈의 설명(Description)에 붙여 넣고 `/재검토` 하세요.")
         header = f"> 🤖 **검토 모델 ({mode})** &nbsp;`{resolved}`"
         source_details = ""
         if sources:

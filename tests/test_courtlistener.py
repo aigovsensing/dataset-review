@@ -45,7 +45,7 @@ class FindLawsuitsTest(unittest.TestCase):
 
     def test_empty_result_differs_from_failure(self) -> None:
         self.assertEqual(self.find([{"results": []}]), [])
-        for failure in (http_error(429), http_error(401), TimeoutError(), {"detail": "x"}):
+        for failure in (http_error(429), http_error(401), TimeoutError(), {"detail": "x"}, {"results": ["x"]}, {"results": {"a": 1}}, ["x"]):
             self.assertIsNone(self.find([failure]))
         self.assertIsNone(self.find([{"results": []}, http_error(429)], related="LAION-5B"))  # 원본 조회만 실패
         self.assertNotIn("secret-token", self.err.getvalue())

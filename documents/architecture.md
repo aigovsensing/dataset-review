@@ -157,6 +157,6 @@ flowchart TD
 | `scripts/dataset_review.py` | Gemini 호출 + 검토 보고서 생성 스크립트 |
 | `scripts/export_dataset_reviews.py` | 검토 결과 이슈를 파싱해 `docs/data/reviews.csv`·`reviews.json` 생성 |
 | `prompt-book/system_prompt_dataset_review_base.md` | 법적 리스크 검토 에이전트 시스템 프롬프트(검토 지침) |
-| `scripts/evidence_sources.py` | 그라운딩 없이 근거를 모으는 1차 자료 직접 조회(HF·GitHub·arXiv·Zenodo·Crossref·홈페이지·Wikipedia). 주소가 없으면 이름이 비슷한 저장소·논문을 찾아 "공식 여부 미확인" 후보로 제공 |
+| `scripts/evidence_sources.py` | 그라운딩 없이 근거를 모으는 1차 자료 직접 조회(HF·GitHub·arXiv·Zenodo·Crossref·홈페이지·Wikipedia). 긴 문서는 라이선스 절을 먼저 발췌하고, 이용 신청이 필요한 저장소는 공개 페이지를, `license: other` 는 전용 약관 원문을 읽는다. 주소가 없으면 이름이 비슷한 저장소·논문을 찾아 "공식 여부 미확인" 후보로 제공. 요청에 적힌 주소를 읽지 못하면 댓글에 📭 로 표시 |
 | `tools/gemini_api_key_test.sh` | Gemini API 키 동작을 curl 로 확인하는 진단 스크립트 |
 | `tools/gemini_capability_probe.py` + `.github/workflows/gemini-probe.yml` | 키×모델별 그라운딩·URL 읽기 가능 여부 실측(수동 실행, 키 값 미출력) |
