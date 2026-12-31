@@ -159,13 +159,13 @@ class ExportTriggerTest(unittest.TestCase):
 
 
 class RecheckUnsourcedTest(unittest.TestCase):
-    """근거 없는 검토의 일괄 재검토: 사람이 실행할 때만, 정한 건수만."""
+    """확인이 필요한 검토의 일괄 재검토: 사람이 실행하거나 하루 건수를 정했을 때만, 정한 건수만."""
 
     ROWS = [{"issue": n, "dataset": f"d{n}", "verdict": v, "evidence": e, "state": s} for n, v, e, s in (
         (1, "사용 비권고", "없음", "open"), (2, "사용 가능", "없음", "open"), (3, "사용 가능", "공개 자료", "open"),
         (4, "사용 가능", "없음", "closed"), (5, "추가 검토 필요", "없음", "open"), (6, "사용 가능", "없음", "open"), (7, "", "", "open"))]
 
-    def run_main(self, env: dict, stale=(), checks=None, sources=None):
+    def run_main(self, env: dict, stale=(), checks=None, sources=None, failures=()):
         sent, issue = [], {"state": "open", "labels": [{"name": "dataset-review"}, {"name": "reviewed"}], "updated_at": "2026-01-01T00:00:00Z"}
         now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         busy = {**issue, "labels": issue["labels"] + [{"name": "reviewing"}], "updated_at": now}
@@ -179,14 +179,14 @@ class RecheckUnsourcedTest(unittest.TestCase):
             if sources is not None:
                 links.write_text(json.dumps({"rows": [{"issue": n, "problems": [{}]} for n in sources]}), encoding="utf-8")
             with mock.patch.object(RU, "SOURCES", links), mock.patch.object(RU, "LICENSES", licenses), mock.patch.object(RU, "DATA", data), mock.patch.object(RU, "INTERVAL", 0), \
-                    mock.patch.object(RU, "gh_get", lambda url, _t: busy if int(url.rsplit("/", 1)[1]) in stale else issue), \
+                    mock.patch.object(RU, "gh_get", lambda url, _t: list(failures) if "labels=review-failed" in url else busy if int(url.rsplit("/", 1)[1]) in stale else issue), \
                     mock.patch.object(RU, "dispatch", lambda _r, w, n, _t: sent.append((w, n))), \
                     mock.patch.dict("os.environ", {"GITHUB_TOKEN": "t", "GITHUB_REPOSITORY": "o/r", **env}):
                 code = RU.main()
         return code, [n for _, n in sent]
 
     def test_risky_verdicts_first_and_only_unsourced_open_issues(self) -> None:
-        self.assertEqual([r["issue"] for r in RU.candidates(self.ROWS)], [6, 2, 5, 1])
+        self.assertEqual([r["issue"] for r in RU.candidates(self.ROWS, RU.find_problems(self.ROWS, [], []))], [6, 2, 5, 1])
         self.assertEqual(self.run_main({"RECHECK_LIMIT": "3", "RECHECK_VERDICT": "전체"}), (0, [6, 2, 5]))
         self.assertEqual(self.run_main({"RECHECK_VERDICT": "사용 가능"}), (0, [6, 2]))
 
@@ -194,7 +194,7 @@ class RecheckUnsourcedTest(unittest.TestCase):
         """다시 검토해도 해결되지 않는 이슈가 매번 앞자리를 차지하면 나머지는 순서가 오지 않는다."""
         ago = lambda days: (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
         rows = [{**r, "updated_at": ago(2 if r["issue"] in (6, 2) else 30 + r["issue"])} for r in self.ROWS]
-        self.assertEqual([r["issue"] for r in RU.candidates(rows)], [5, 1, 6, 2])
+        self.assertEqual([r["issue"] for r in RU.candidates(rows, RU.find_problems(rows, [], []))], [5, 1, 6, 2])
 
     def test_license_mismatches_can_be_chosen_instead(self) -> None:
         env = {"RECHECK_TARGET": "라이선스 불일치"}
@@ -214,6 +214,31 @@ class RecheckUnsourcedTest(unittest.TestCase):
         with mock.patch.object(self, "ROWS", rows, create=True):
             self.assertEqual(self.run_main({"RECHECK_TARGET": "항목 판단 불일치", "RECHECK_VERDICT": "전체"}), (0, [3, 5]))
 
+    def test_the_run_page_lists_what_would_be_reviewed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "summary.md"
+            self.run_main({"RECHECK_DRY_RUN": "1", "RECHECK_LIMIT": "2", "GITHUB_STEP_SUMMARY": str(page)})
+            text = page.read_text(encoding="utf-8")
+        self.assertIn("| [#6](https://github.com/o/r/issues/6) | d6 | 사용 가능 | 근거 없음 |", text)
+        self.assertIn("대상 2건 (남은 대상 약 2건)", text)
+
+    def test_all_problems_can_be_chosen_at_once_worst_first(self) -> None:
+        env = {"RECHECK_TARGET": "전체", "RECHECK_VERDICT": "전체"}
+        # 6·2 는 근거 없음, 3 은 저장소가 더 엄격함(사용 가능), 5 는 근거 없음 + 출처 문제, 1 은 근거 없음(비권고)
+        self.assertEqual(self.run_main(env, checks=[(3, "더 엄격"), (6, "일치")], sources=[5, 2]), (0, [3, 2, 6, 5, 1]))
+        self.assertEqual(self.run_main(env), (0, [6, 2, 5, 1]))  # 대조 기록이 없어도 나머지는 고른다
+
+    def test_daily_run_is_off_by_default_and_never_repeats_itself(self) -> None:
+        old, new = "2026-11-01T00:00:00Z", datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        rows = [{**r, "reviewed_at": {6: new, 1: ""}.get(r["issue"], old)} for r in self.ROWS]
+        auto = {"RECHECK_AUTO": "1", "RECHECK_TARGET": "전체"}
+        with mock.patch.object(self, "ROWS", rows, create=True):
+            for limit in ("", "0"):
+                self.assertEqual(self.run_main({**auto, "RECHECK_LIMIT": limit}), (0, []))
+            self.assertEqual(self.run_main({**auto, "RECHECK_LIMIT": "5"}), (0, [2, 5]))  # 6 은 새 방식으로 이미 다시 썼고, 1 은 날짜를 모른다
+            self.assertEqual(self.run_main({**auto, "RECHECK_LIMIT": "1"}), (0, [2]))
+            self.assertEqual(self.run_main({**auto, "RECHECK_LIMIT": "5"}, failures=[{"number": 9}]), (0, []))  # 한도가 부족한 날은 쉰다
+
     def test_a_review_that_died_midway_can_be_chosen_again(self) -> None:
         now = datetime(2026, 1, 3, tzinfo=timezone.utc)
         labels = [{"name": n} for n in ("dataset-review", "reviewed", "reviewing")]
@@ -226,9 +251,16 @@ class RecheckUnsourcedTest(unittest.TestCase):
         self.assertEqual(self.run_main({"RECHECK_LIMIT": "x"}), (2, []))
 
     @unittest.skipUnless(yaml, "PyYAML 필요")
-    def test_workflow_only_runs_by_hand_and_defaults_to_dry_run(self) -> None:
+    def test_workflow_runs_by_hand_or_only_when_a_daily_number_is_set(self) -> None:
         workflow = load("recheck-unsourced")
-        self.assertEqual(set(workflow[True]), {"workflow_dispatch"})
+        self.assertEqual(set(workflow[True]), {"workflow_dispatch", "schedule"})
+        job = workflow["jobs"]["recheck"]
+        daily = lambda number: {"github": {"event_name": "schedule"}, "vars": {"RECHECK_PER_DAY": number} if number else {}, "inputs": {}}  # noqa: E731
+        by_hand = {"github": {"event_name": "workflow_dispatch"}, "vars": {}, "inputs": {"target": "근거 없음", "limit": "5"}}
+        self.assertEqual([bool(evaluate(job["if"], c)) for c in (daily(""), daily("3"), by_hand)], [False, True, True])
+        keys = ("RECHECK_AUTO", "RECHECK_TARGET", "RECHECK_LIMIT")
+        self.assertEqual([render(job["steps"][-1]["env"][k], daily("3")) for k in keys], ["1", "전체", "3"])
+        self.assertEqual([render(job["steps"][-1]["env"][k], by_hand) for k in keys], ["", "근거 없음", "5"])
         self.assertIs(workflow[True]["workflow_dispatch"]["inputs"]["dry_run"]["default"], True)
         self.assertEqual(tuple(workflow[True]["workflow_dispatch"]["inputs"]["target"]["options"]), RU.TARGETS)
         env = workflow["jobs"]["recheck"]["steps"][-1]["env"]
