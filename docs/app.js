@@ -192,7 +192,7 @@
       // 이미 렌더된 상태면(재방문/해시 변경) 해당 섹션으로 즉시 전환
       if (wasLoaded && wantSub) activateDashSection(wantSub);
       // 주소의 조건을 표에 반영하고, 조건을 둔 채 돌아왔으면 주소창에 다시 적는다.
-      if (wasLoaded && wantSub === "table") { syncTableControls(); renderDashTbody(); }
+      if (wasLoaded && dashState.section === "table") { syncTableControls(); renderDashTbody(); }
     }
   }
 
@@ -1256,10 +1256,10 @@
     return '<span class="badge wait">대기</span>';
   }
 
-  // reviewed 와 review-failed 가 함께 있으면 유효한 결과가 있으므로 완료로 본다(status_from_labels 와 같은 규칙).
+  // reviewed 와 review-failed 가 함께 있으면 유효한 결과가 있으므로 완료로, 실패한 이슈를 다시 검토하는 중이면 검토 중으로 본다(status_from_labels 와 같은 규칙).
   function issueStatus(labels) {
     const names = (labels || []).map((l) => l.name);
-    return ["reviewed", "review-failed", "reviewing"].find((n) => names.includes(n)) || "pending";
+    return ["reviewed", "reviewing", "review-failed"].find((n) => names.includes(n)) || "pending";
   }
 
   // 목록에 판정을 덧붙인다(부가 정보라 실패해도 목록은 그대로 둔다).

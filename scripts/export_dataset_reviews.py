@@ -243,8 +243,9 @@ def status_from_labels(labels: list[str]) -> str:
     """이슈 라벨을 상태 하나로 줄인다(논문 집계와 공용).
 
     reviewed 와 review-failed 가 함께 있으면 유효한 결과가 있고 그 전후의 다른 실행만 실패한 것이므로 완료로 본다.
+    실패한 이슈를 다시 검토하는 동안에는 review-failed 와 reviewing 이 함께 있으므로 검토 중으로 본다.
     """
-    for name in ("reviewed", "review-failed", "reviewing"):
+    for name in ("reviewed", "reviewing", "review-failed"):
         if name in labels:
             return name
     return "pending"
@@ -298,7 +299,7 @@ def evidence_level(body: str) -> str:
 
 
 # 판정의 엄격한 정도. "추가 검토 불필요" 같은 부정형은 세지 않는다.
-_STRICTNESS = (("사용 비권고", re.compile(r"비권고(?![^(（—–.,;\n]{0,8}(?:없|아님|아니|않))")), ("추가 검토 필요", re.compile(r"추가\s*검토[가는]?\s*필요(?!(?:성[이은]?)?\s*(?:없|하지\s*않|치\s*않))")), ("사용 가능", None))
+_STRICTNESS = (("사용 비권고", re.compile(r"비권고(?!(?:\s*(?:할|될|하|대상|사유|이유|정도|수준))*\s*(?:[은는이가도지]|까지는)?\s*(?:없|아님|아니|아닌|않))")), ("추가 검토 필요", re.compile(r"추가\s*검토[가는]?\s*필요(?!(?:성[이은]?)?\s*(?:없|하지\s*않|치\s*않))")), ("사용 가능", None))
 GAP_ITEMS = (("license", "라이선스"), ("collection", "수집·생성"), ("privacy", "개인정보"))
 
 

@@ -207,6 +207,18 @@ class PaperBodyTest(unittest.TestCase):
         self.assertLess(out.index("3 Data Collection"), out.index("4 Ethics"))  # 문서 순서를 유지
         self.assertEqual(ES.paper_passages("<p>" + "Nothing relevant is written here at all. " * 5 + "</p>"), "")
 
+    def test_passage_always_contains_the_words_it_was_chosen_for(self) -> None:
+        for n in range(20, 900, 40):
+            text = "The corpus " + "word " * (n // 5) + "is released under Apache terms and " + "tail " * 60
+            out = ES.paper_passages(f"<h2>Data</h2><p>{text}</p>", "X")
+            self.assertIn("released under Apache", out, n)
+            self.assertNotIn("… he corpus", out)
+            # 앞 주제가 분량을 거의 다 써도 찾은 표현은 남는다
+            busy = "<h2>Data</h2><p>" + "We release it under a license with copyright and fair use. " * 9 + f"</p><p>{text}</p>"
+            out = ES.paper_passages(busy, "X", 900)
+            if "word word" in out:
+                self.assertIn("Apache", out, n)
+
     def test_length_limit_and_unclosed_markup(self) -> None:
         many = "".join(f"<h2>Data {i}</h2><p>We collected and annotated part {i} under a license with consent. {'word ' * 200}</p>" for i in range(50))
         self.assertLessEqual(len(ES.paper_passages(many)), ES.SNIPPET_MAX)

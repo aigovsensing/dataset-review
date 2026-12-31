@@ -150,10 +150,11 @@ def update(rows: list[dict], old: dict, now: datetime, check=check, budget: floa
     def one(url: str):
         return (url, check(url, sorted(datasets[url]))) if time.monotonic() < deadline else (url, None)
 
-    left = lost = 0
-    tried = sum((known.get(u) or {}).get("s") in ("ok", "dead") for u in due)
+    left = lost = tried = 0
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for url, entry in pool.map(one, due):
+            # 시간이 모자라 열어 보지 못한 링크는 세지 않는다. 함께 세면 느린 장애에서 실패 비율이 낮게 나온다.
+            tried += entry is not None and (known.get(url) or {}).get("s") in ("ok", "dead")
             if entry is None:
                 left += 1
             elif entry["s"] == "unknown" and (known.get(url) or {}).get("s") in ("ok", "dead"):

@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
-import json
 import io
+import json
+import os
+import runpy
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import dataset_review as R  # noqa: E402
 from dataset_review import (  # noqa: E402
     build_ungrounded_model_chain,
     build_external_search_query,
@@ -240,6 +244,32 @@ class ApiKeyRotationTest(unittest.TestCase):
             self.assertEqual(grounded.call_count, 2)
             plain.assert_called_once_with("", "", "a")
             self.assertIn("PLAIN WARNING", (Path(tmp) / "review.md").read_text(encoding="utf-8"))
+
+
+class TimeLimitTest(unittest.TestCase):
+    def test_a_server_side_timeout_moves_on_to_the_next_model(self) -> None:
+        class ServerError(Exception):
+            code = 504
+        calls = []
+
+        class Client:
+            class models:  # noqa: N801 - SDK 모양
+                @staticmethod
+                def generate_content(**_kw):
+                    calls.append(1)
+                    raise ServerError("DEADLINE_EXCEEDED")
+        with self.assertRaises(ServerError), mock.patch.object(R.time, "sleep"):
+            R.generate_with_retry(Client, "m", "c", None)
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(R.is_fallbackable(ServerError("DEADLINE_EXCEEDED")))
+
+    def test_running_the_script_does_not_load_a_second_copy(self) -> None:
+        """번역 모듈이 import dataset_review 로 새 사본을 받으면 제한 시간이 처음부터 다시 흐른다."""
+        with mock.patch.dict(sys.modules), mock.patch.dict(os.environ, {"REVIEW_OUTPUT": os.devnull}, clear=True), mock.patch.object(sys, "stderr", io.StringIO()):
+            sys.modules.pop("dataset_review", None)
+            with self.assertRaises(SystemExit):
+                runpy.run_path(R.__file__, run_name="__main__")
+            self.assertIn("dataset_review", sys.modules)  # 실행 중인 모듈이 이 이름으로 등록돼 있다
 
 
 if __name__ == "__main__":

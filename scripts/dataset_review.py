@@ -1072,7 +1072,9 @@ def is_connection_error(exc: Exception) -> bool:
 
 
 def is_timeout(exc: Exception) -> bool:
-    return isinstance(exc, TimeoutError) or any(c.__name__ == "TimeoutException" for c in type(exc).__mro__)
+    """응답을 기다리다 시간이 다 된 오류. 서버가 같은 제한 시간에 먼저 끊으면 504 로 온다."""
+    return (isinstance(exc, TimeoutError) or getattr(exc, "code", None) == 504
+            or any(c.__name__ == "TimeoutException" for c in type(exc).__mro__))
 
 
 def is_transient(exc: Exception) -> bool:
@@ -2156,4 +2158,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # 다른 모듈(번역)이 import dataset_review 로 새 사본을 만들면 제한 시간이 처음부터 다시 흐른다. 지금 모듈을 함께 쓰게 한다.
+    sys.modules["dataset_review"] = sys.modules[__name__]
     raise SystemExit(main())

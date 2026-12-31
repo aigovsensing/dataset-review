@@ -78,7 +78,8 @@ def _decide(value: str, *rules: tuple[str, str]) -> str:
     value = (value or "").strip()
     head = re.split(r"[(（—–:：.,;]|\s-\s", value, maxsplit=1)[0]
     for text in (head, value):
-        if re.search(r"확인\s*불가|(?:언급|명시|기재|정보)[이가는]?\s*없", text):
+        # "정보 없음"은 모른다는 뜻이지만 "개인정보 없음"은 미포함이라는 답이다.
+        if re.search(r"확인\s*불가|(?:언급|명시|기재|(?<!개인)(?<!개인 )(?<!식별)(?<!식별 )정보)[이가는]?\s*없", text):
             break
         for pattern, result in rules:
             if re.search(pattern, text):
@@ -100,6 +101,8 @@ def norm_privacy(s: str) -> str:
 
 
 def norm_copyright(s: str) -> str:
+    if re.search(r"(?:명시|언급|기재)[^.\n]{0,12}검토\s*필요(?![가는]?\s*(?:없|하지))", s or ""):
+        return "검토 필요"  # "라이선스 명시 없음 → 검토 필요": 적혀 있지 않아 검토하라는 결론이 분명하다
     return _decide(s, (r"필요[가는]?\s*(?:없|하지\s*않)|불필요", "문제없음"),
                    (r"문제\s*없.*(?:수\s*없|어렵|않)", "검토 필요"), (r"문제\s*없", "문제없음"), (r"필요", "검토 필요"))
 

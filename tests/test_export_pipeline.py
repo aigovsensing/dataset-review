@@ -54,7 +54,7 @@ class BulkCommentsTest(unittest.TestCase):
 class ResultSelectionTest(unittest.TestCase):
     def test_a_valid_result_outranks_a_failed_run(self) -> None:
         for labels, status in ((["reviewed", "review-failed"], "reviewed"), (["review-failed"], "review-failed"), (["reviewing"], "reviewing"),
-                               (["reviewed", "reviewing"], "reviewed"), (["review-failed", "reviewing"], "review-failed"), ([], "pending")):
+                               (["reviewed", "reviewing"], "reviewed"), (["review-failed", "reviewing"], "reviewing"), ([], "pending")):
             self.assertEqual(E.status_from_labels(["dataset-review", *labels]), status)
         self.assertIs(P.status_from_labels, E.status_from_labels)
 
@@ -284,11 +284,13 @@ class PaperFieldsTest(unittest.TestCase):
             (P.norm_privacy, {"미포함": "미포함", "포함": "포함", "확인 불가": "확인 불가", "": "확인 불가", "없음": "미포함",
                               "포함 — 얼굴 영상 (동의 절차 언급 없음)": "포함", "포함(이름). 익명화 조치 없음": "포함",
                               "확인 불가 (원문에 언급 없음)": "확인 불가", "미포함 (논문에 명시 없음)": "미포함", "포함되지 않음": "미포함",
-                              "논문에 명시 없음": "확인 불가", "얼굴 영상 포함": "포함"}),
+                              "논문에 명시 없음": "확인 불가", "얼굴 영상 포함": "포함",
+                              "개인정보 없음": "미포함", "식별 가능한 개인 정보 없음": "미포함", "관련 정보 없음": "확인 불가"}),
             (P.norm_data_type, {"외부 Dataset(AI Dataset) 사용": "외부 Dataset", "연구자 자체 생성(실험) 데이터": "자체 생성", "혼합": "혼합",
                                 "미사용 (외부 Dataset 없음)": "미사용", "확인 불가": "확인 불가", "자체 생성 (외부 데이터 없음)": "자체 생성"}),
             (P.norm_copyright, {"문제없음": "문제없음", "문제 없음 (추가 확인 필요 없음)": "문제없음", "검토 필요": "검토 필요",
-                                "문제없음으로 단정할 수 없음": "검토 필요", "검토 필요 없음": "문제없음", "검토 필요 (문제없음 확인 불가)": "검토 필요"}),
+                                "문제없음으로 단정할 수 없음": "검토 필요", "검토 필요 없음": "문제없음", "검토 필요 (문제없음 확인 불가)": "검토 필요",
+                                "라이선스 명시 없음 → 검토 필요": "검토 필요", "저작권 정보 없음": "확인 불가"}),
             (P.norm_experiment, {"예": "예", "아니오": "아니오", "확인 불가 (예: 코드만 공개)": "확인 불가", "예 (ImageNet 사용)": "예",
                                  "아니오 — 예비 실험": "아니오", "": "확인 불가"}),
         ):

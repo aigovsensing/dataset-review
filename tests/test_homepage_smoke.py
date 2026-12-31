@@ -366,6 +366,13 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(out["hash"], "#dashboard/stats")
         self.assertEqual((out["range"], out["days"][-1]), ("(검토가 있던 최근 2일)", out["local"]))
 
+    def test_filters_return_to_the_address_bar_after_visiting_another_tab(self) -> None:
+        out = self.open("#dashboard/table?gap=1", """
+          location.hash = "request"; await wait(); await wait();
+          document.querySelector('.tab[data-tab="dashboard"]').click(); await wait(); await wait();
+          return { hash: location.hash, listed: names() };""", rows=[row(2, "Gap", "사용 가능", verdict_gap="개인정보: 추가 검토 필요"), row(1, "Fine", "사용 가능")])
+        self.assertEqual(out, {"hash": "#dashboard/table?gap=1", "listed": ["Gap"]})
+
     def test_paper_rows_open_with_the_keyboard(self) -> None:
         out = self.open("#paper-dashboard", """
           const el = document.querySelector("#paper-dash-tbody tr.ds-row"); el.focus();

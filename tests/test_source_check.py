@@ -132,6 +132,16 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(first["failed"], 0)
         self.assertEqual(C.update(rows, first, NOW + timedelta(days=30), lambda *_: {"s": "unknown"})["failed"], 12)
 
+    def test_a_slow_outage_is_recorded_even_when_most_links_were_not_opened(self) -> None:
+        rows = [row(n, "Good", f"https://ok{n}.example/") for n in range(200)]
+        first = C.update(rows, {}, NOW, self.fake)
+        def slow(*_a):
+            time.sleep(0.05)
+            return {"s": "unknown"}
+        out = C.update(rows, first, NOW + timedelta(days=30), slow, budget=0.15)
+        self.assertGreater(out["left"], 100)
+        self.assertGreaterEqual(out["failed"], 10)
+
     def test_time_limit_leaves_the_rest_for_the_next_run(self) -> None:
         out = C.update(self.ROWS, {}, NOW, self.fake, budget=-1)
         self.assertEqual((out["left"], out["links"], out["rows"]), (3, {}, []))

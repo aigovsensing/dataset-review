@@ -550,8 +550,13 @@ def paper_passages(page: str, name: str = "", limit: int = SNIPPET_MAX) -> str:
             head, text = blocks[i]
             first = pattern.search(text).start()
             # 문장 중간에서 자르지 않도록 앞 문장의 끝부터 시작한다.
-            start = 0 if first < 200 else max(text.rfind(". ", 0, first - 60) + 2, first - 300)
-            piece = text[start:start + min(room, 550)]
+            size = min(room, 550)
+            start = 0
+            if first >= min(200, size // 3):  # 찾은 표현이 발췌 안에 들어오도록 앞부분은 발췌 길이의 절반까지만 둔다
+                floor = max(first - min(300, size // 2), 0)
+                stop = text.rfind(". ", floor, max(first - 60, floor))
+                start = stop + 2 if stop >= 0 else floor and (text.find(" ", floor, first) + 1 or floor)
+            piece = text[start:start + size]
             room -= len(piece)
             picked[i] = [label, f"{'… ' if start else ''}{piece}{' …' if start + len(piece) < len(text) else ''}"]
     return clean(" ".join(f"[{label} | {blocks[i][0] or '본문'}] {piece}" for i, (label, piece) in sorted(picked.items())), limit)
