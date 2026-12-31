@@ -840,6 +840,8 @@ class HomepageSmokeTest(unittest.TestCase):
           r.kinds = [check("https://arxiv.org/abs/1512.03385"), check("https://www.sciencedirect.com/journal/water-research"),
                      check("https://openreview.net/forum?id=x"), check("https://www.researchgate.net/x.pdf"),
                      check("https://www.researchgate.net/x\\nhttps://example.org/a.pdf"), check("")];
+          r.two = [check("https://arxiv.org/abs/1810.04805\\nhttps://arxiv.org/abs/1907.11692"), note.textContent,
+                   check("https://arxiv.org/abs/1810.04805\\nhttps://arxiv.org/pdf/1810.04805v2")];
           r.typo = ["10.1109/CVPR.2016.90", "arxiv.org/abs/1", "Deep Residual Learning", "file:///C:/a.pdf"].map((v) => [check(v), note.textContent]);
           return r;"""
         out = self.open("#how", scenario.replace("BADGE", '"원문 미확인"'), ready=".tab")
@@ -847,10 +849,12 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertIn("1편", out["intro"])
         self.assertIn("PDF 를 첨부", out["detail"])
         self.assertEqual(out["kinds"], ["url-check ok", "url-check warn", "url-check info", "url-check warn", "url-check ok", ""])
+        self.assertEqual((out["two"][0], out["two"][2]), ("url-check warn", "url-check ok"))
+        self.assertIn("논문 주소가 2개", out["two"][1])
         self.assertEqual({k for k, _ in out["typo"]}, {"url-check warn"})
         self.assertEqual([m.split("예: ")[-1] for _, m in out["typo"][:2]], ["https://doi.org/10.1109/CVPR.2016.90", "https://arxiv.org/abs/1"])
         en = self.open("#how", scenario.replace("BADGE", '"not verified"'), ready=".tab", lang="en")
-        self.assertNotRegex(str(en["typo"]), "[가-힣]")
+        self.assertNotRegex(str(en["typo"]) + str(en["two"]), "[가-힣]")
         self.assertEqual(en["badges"], [False, True, False])
         self.assertNotRegex(en["intro"] + en["detail"].replace("요약", ""), "[가-힣]")
 

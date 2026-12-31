@@ -19,6 +19,7 @@ window.I18N_EN = {
   "집계 데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.": "Could not load the results. Please try again shortly.",
   "다시 시도": "Try again",
   "⚠️ 이미 검토된 데이터셋인지 확인하지 못했습니다. 등록하기 전에 '검토 결과' 메뉴에서 이름을 검색해 보세요.": "⚠️ Could not check whether this dataset has already been reviewed. Before submitting, search for its name in the 'Results' menu.",
+  "⚠️ 서로 다른 논문 주소가 {n}개 있습니다. 요청 하나에는 논문 한 편만 검토하니 나머지는 따로 요청해 주세요.": "⚠️ These are {n} different papers. One request reviews one paper, so please request the others separately.",
   "⚠️ https:// 로 시작하는 주소를 적어 주세요. 예: {url}": "⚠️ Enter an address that starts with https://. For example: {url}",
   "⚠️ 논문 주소가 아닙니다. https:// 로 시작하는 주소를 적거나, 다음 화면(GitHub 이슈 작성)의 설명 칸에 논문 PDF 를 첨부해 주세요.": "⚠️ This is not a paper address. Enter one that starts with https://, or attach the PDF in the description field on the next screen (the GitHub issue form).",
   "검토한 적이 없습니다.": "Not reviewed yet.",

@@ -207,16 +207,31 @@ def http_get(url: str, headers: dict[str, str] | None = None, max_bytes: int = M
 RETRY_WAIT = 2.0  # 초
 
 
+_statuses: list[int] = []  # 지금 조회하는 주소에서 받은 응답 코드(collect_primary_evidence 가 주소마다 비운다)
+missing_urls: set[str] = set()  # 요청에 적혔지만 존재하지 않는 주소
+
+
 def get(url: str, headers: dict[str, str] | None = None, max_bytes: int = MAX_BYTES) -> tuple[int, str, str]:
     """http_get 과 같되, 잠깐의 거절(429·5xx)이나 끊김이면 한 번 더 시도한다. 근거 하나가 빠지면 검토가 달라지기 때문이다."""
     try:
         result = http_get(url, headers, max_bytes)
         if result[0] != 429 and result[0] < 500:
+            _statuses.append(result[0])
             return result
     except (http.client.HTTPException, ConnectionError):
         pass
     time.sleep(RETRY_WAIT)
-    return http_get(url, headers, max_bytes)
+    result = http_get(url, headers, max_bytes)
+    _statuses.append(result[0])
+    return result
+
+
+def _is_missing(kind: str, exc: Exception | None = None) -> bool:
+    """방금 조회한 주소가 '막힌 것'이 아니라 '없는 것'인가. Hugging Face 는 없는(또는 비공개) 저장소에 401 로 답한다."""
+    if exc is not None:
+        reason = getattr(exc, "reason", exc)
+        return isinstance(reason, socket.gaierror) and reason.errno in (socket.EAI_NONAME, getattr(socket, "EAI_NODATA", socket.EAI_NONAME))
+    return bool(_statuses) and (_statuses[0] in (404, 410) or kind == "hf" and _statuses[0] == 401)
 
 
 # ───────────────────────── 텍스트 도우미 ─────────────────────────
@@ -1037,13 +1052,21 @@ def collect_primary_evidence(name: str, fields: dict[str, str], max_items: int =
                 evidence.append(it)
 
     name = (name or "").strip()
-    requested = [classify_url(url) for url in extract_urls(fields)[:8]]
+    urls = extract_urls(fields)[:8]
+    requested = [classify_url(url) for url in urls]
     # 요청에 논문 주소가 없으면 데이터셋 카드가 인용한 논문을 찾는다.
     papers: list[str] | None = None if any(kind == "arxiv" for kind, _ in requested) else []
-    for kind, args in requested:
+    for url, (kind, args) in zip(urls, requested):
+        _statuses.clear()
+        missing_urls.discard(url)
         try:
-            add(_fetch(kind, args, name, papers), kind)
+            found = _fetch(kind, args, name, papers)
+            if not found and _is_missing(kind):
+                missing_urls.add(url)
+            add(found, kind)
         except Exception as exc:  # noqa: BLE001 - 한 원천의 실패가 전체를 막지 않게
+            if _is_missing(kind, exc):
+                missing_urls.add(url)
             print(f"[diag] evidence {kind} 실패: {type(exc).__name__}: {str(exc)[:80]}", file=sys.stderr)
 
     # 이름 기반 보강: 요청에 저장소·논문 주소가 없을 때만(공식 여부는 미확인으로 표시)

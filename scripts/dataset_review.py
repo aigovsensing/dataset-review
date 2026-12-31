@@ -1948,6 +1948,15 @@ def unread_request_urls(fields: dict[str, str], primary: list[tuple[str, str, st
         return []
 
 
+def missing_request_urls() -> set[str]:
+    """요청 주소 가운데 사이트가 '없다'고 답한 것(막힌 것과 달리 요청자가 주소를 고쳐야 한다)."""
+    try:
+        import evidence_sources as ES
+        return ES.missing_urls
+    except Exception:  # noqa: BLE001
+        return set()
+
+
 TRUNCATED_NOTE = (
     "\n> ⚠️ 모델 출력이 토큰 한도로 중간에 잘렸을 수 있습니다. "
     "`/재검토` 댓글로 다시 검토하거나 입력 범위를 좁혀 다시 시도하세요."
@@ -2009,7 +2018,7 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
     unread = unread_request_urls(fields, primary)
     if unread:
         evidence_prompt += (
-            "\n\n[조회하지 못한 URL] 요청에 포함됐지만 자동 조회가 되지 않아(접근 차단·동적 페이지 등) 내용을 모르는 URL: "
+            "\n\n[조회하지 못한 URL] 요청에 포함됐지만 자동 조회가 되지 않아(접근 차단·동적 페이지·없는 주소 등) 내용을 모르는 URL: "
             + ", ".join(unread) + " — 이 URL의 내용(특히 라이선스·약관)을 추측해 인용하지 말고, 해당 사실은 '확인 불가'로 표시하라."
         )
 
@@ -2068,8 +2077,13 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
         if unread_links:
             warning += (f"  \n> 본문에서 `{UNVERIFIED_LINK}`로 표시된 링크 {unread_links}개는 AI 가 기억으로 적었거나 "
                         "요청에 있던 주소이며, 이번 검토에서 열어 확인하지 않았습니다.")
-        if unread:
-            warning += ("  \n> 📭 **요청에 적힌 주소 중 읽지 못한 곳:** " + ", ".join(f"`{u}`" for u in unread) +
+        gone = [u for u in unread if u in missing_request_urls()]
+        blocked = [u for u in unread if u not in gone]
+        if gone:
+            warning += ("  \n> 📭 **요청에 적힌 주소 중 없는 곳:** " + ", ".join(f"`{u}`" for u in gone) +
+                        " — 사이트가 없는 주소라고 답했거나 비공개입니다. 잘못 적은 글자가 없는지 확인해 이슈의 주소를 고친 뒤 `/재검토` 하세요.")
+        if blocked:
+            warning += ("  \n> 📭 **요청에 적힌 주소 중 읽지 못한 곳:** " + ", ".join(f"`{u}`" for u in blocked) +
                         " — 접속이 막혔거나 화면이 동적으로 그려지는 곳입니다. 그 내용은 검토에 반영되지 않았으니 직접 확인하거나, "
                         "라이선스 문구를 이슈의 설명(Description)에 붙여 넣고 `/재검토` 하세요.")
         header = f"> 🤖 **검토 모델 ({mode})** &nbsp;`{resolved}`"

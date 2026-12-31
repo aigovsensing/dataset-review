@@ -11,6 +11,7 @@ import threading
 import time
 import sys
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -616,6 +617,20 @@ class CompletenessTest(unittest.TestCase):
         self.assertIn("license=CC BY 4.0 https://creativecommons.org/licenses/by/4.0/", found[0][2])
         self.assertIn("Recorded with consent.", found[0][2])
         self.assertTrue(ES.was_read("https://doi.org/10.1/data", found) and ES.has_dataset_source(found))
+
+    def test_addresses_that_do_not_exist_are_told_from_blocked_ones(self) -> None:
+        def web(url, _headers=None, max_bytes=0):
+            if "nohost.example" in url:
+                raise urllib.error.URLError(socket.gaierror(socket.EAI_NONAME, "Name or service not known"))
+            if "slow.example" in url:
+                raise TimeoutError("slow")
+            return {"api/datasets/o/typo": 401, "api.github.com/repos/o/gone": 404, "gone.example": 410, "blocked.example": 403}.get(
+                next((k for k in ("api/datasets/o/typo", "api.github.com/repos/o/gone", "gone.example", "blocked.example") if k in url), ""), 200), "text/html", ""
+        missing = ["https://huggingface.co/datasets/o/typo", "https://github.com/o/gone", "https://gone.example/x", "https://nohost.example/"]
+        present = ["https://blocked.example/a", "https://slow.example/a", "https://empty.example/a"]
+        with mock.patch.object(ES, "http_get", web), mock.patch.object(ES.time, "sleep"):
+            ES.collect_primary_evidence("", {"dataset_repo_url": "\n".join(missing + present)})
+        self.assertEqual({u for u in missing + present if u in ES.missing_urls}, set(missing))
 
     def test_two_addresses_written_without_a_space(self) -> None:
         self.assertEqual(ES.find_urls("https://a.org/x.pdfhttps://a.org/y.pdf"), ["https://a.org/x.pdf", "https://a.org/y.pdf"])

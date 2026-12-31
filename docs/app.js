@@ -947,11 +947,16 @@
       kind = "info";
       msg = t("ℹ️ 페이지에 안내된 PDF 를 찾아 읽습니다. PDF 를 찾지 못하면 페이지에 보이는 내용만으로 검토합니다.");
     } else if (paperUrlBox.value.trim()) {
-      const text = paperUrlBox.value.trim(), doi = /^(?:doi:\s*)?(10\.\d{4,9}\/\S+)$/i.exec(text);
-      const guess = doi ? `https://doi.org/${doi[1]}` : /^(?:www\.)?[a-z\d-]+(?:\.[a-z\d-]+)*\.[a-z]{2,}\/\S+$/i.test(text) ? `https://${text}` : "";
+      const text = paperUrlBox.value.trim(), doi = /^(?:doi:\s*)?(10\.\d{4,9}\/\S+)$/i.exec(text), arxiv = /^(?:arxiv:\s*)?(\d{4}\.\d{4,5}(?:v\d+)?)$/i.exec(text);
+      const guess = doi ? `https://doi.org/${doi[1]}` : arxiv ? `https://arxiv.org/abs/${arxiv[1]}` : /^(?:www\.)?[a-z\d-]+(?:\.[a-z\d-]+)*\.[a-z]{2,}\/\S+$/i.test(text) ? `https://${text}` : "";
       kind = "warn";
       msg = guess ? t("⚠️ https:// 로 시작하는 주소를 적어 주세요. 예: {url}", { url: guess })
         : t("⚠️ 논문 주소가 아닙니다. https:// 로 시작하는 주소를 적거나, 다음 화면(GitHub 이슈 작성)의 설명 칸에 논문 PDF 를 첨부해 주세요.");
+    }
+    const papers = new Set(urls.map((u) => (/(?:arxiv\.org\/(?:abs|pdf|html)|huggingface\.co\/papers)\/(\d{4}\.\d{4,5})/i.exec(u) || [])[1]).filter(Boolean));
+    if (papers.size > 1) {
+      kind = "warn";
+      msg = t("⚠️ 서로 다른 논문 주소가 {n}개 있습니다. 요청 하나에는 논문 한 편만 검토하니 나머지는 따로 요청해 주세요.", { n: papers.size });
     }
     paperUrlCheck.className = "url-check " + kind;
     paperUrlCheck.textContent = msg;

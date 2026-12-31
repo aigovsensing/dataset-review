@@ -80,6 +80,11 @@ class UngroundedEvidenceFlowTest(unittest.TestCase):
         out, prompt = self.run_flow(EVIDENCE[1:])
         self.assertIn("읽지 못한 곳:** `https://huggingface.co/datasets/stanfordnlp/imdb`", out)
         self.assertIn("[조회하지 못한 URL]", prompt)
+        self.assertNotIn("없는 곳:**", out)
+        with mock.patch("evidence_sources.missing_urls", {"https://huggingface.co/datasets/stanfordnlp/imdb"}):
+            out = self.run_flow(EVIDENCE[1:])[0]
+        self.assertIn("없는 곳:** `https://huggingface.co/datasets/stanfordnlp/imdb`", out)
+        self.assertNotIn("읽지 못한 곳:**", out)
 
     def test_footer_uses_no_github_only_html(self) -> None:
         """<sub>/<code>/<details> 는 GitHub 이슈에서만 호환되므로 쓰지 않는다(푸터는 표준 Markdown 이탤릭)."""
