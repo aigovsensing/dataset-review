@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import time
 import sys
 import unittest
 from pathlib import Path
@@ -171,6 +172,100 @@ class SourceFetchTest(unittest.TestCase):
         with mock.patch.object(ES, "http_get", FakeWeb({"example.org": (200, "text/html", doc)})):
             ev = ES.generic_page("https://example.org/celeba")
         self.assertIn("non-commercial", ev[0][2])
+
+
+PAPER_HTML = """<html><nav><p>We crawled the menu which is not part of the paper at all, please ignore this.</p></nav>
+<section><h2>1 Introduction</h2><p>Language models are improving quickly and need harder tests, as many others have already argued.</p>
+<h2>2 Related Work</h2><p>Earlier datasets were crawled from the web, scraped and annotated by crowdworkers on Mechanical Turk [ 3 , 4 ] .</p>
+<h2>3 Data Collection</h2><p>We collected <math alttext="15908" class="x"><mn>15908</mn></math> questions from public websites; students
+wrote answers 2 2 2 and <math alttext="\\alpha+1"><mi>a</mi></math> were removed.</p>
+<h2>4 Ethics</h2><p>All participants gave informed consent, and names were anonymized before the release of the data.</p></section>
+<section id="bib" class="ltx_bibliography"><h2>References</h2><p>License to crawl: a study of consent and privacy in personal data, 2020.</p></section></html>"""
+
+
+class PaperBodyTest(unittest.TestCase):
+    def test_passages_come_from_the_relevant_sections(self) -> None:
+        out = ES.paper_passages(PAPER_HTML, "X")
+        self.assertIn("[수집·생성 방법 | 3 Data Collection] We collected 15908 questions from public websites; students wrote answers and were removed.", out)
+        self.assertIn("[개인정보·윤리 | 4 Ethics] All participants gave informed consent", out)
+        self.assertNotIn("menu", out)
+        self.assertNotIn("License to crawl", out)      # 참고문헌은 이 논문의 내용이 아니다
+        self.assertLess(out.index("3 Data Collection"), out.index("4 Ethics"))  # 문서 순서를 유지
+        self.assertEqual(ES.paper_passages("<p>" + "Nothing relevant is written here at all. " * 5 + "</p>"), "")
+
+    def test_length_limit_and_unclosed_markup(self) -> None:
+        many = "".join(f"<h2>Data {i}</h2><p>We collected and annotated part {i} under a license with consent. {'word ' * 200}</p>" for i in range(50))
+        self.assertLessEqual(len(ES.paper_passages(many)), ES.SNIPPET_MAX)
+        started = time.monotonic()
+        ES.paper_passages("<p><math ><script >" * 20_000)
+        self.assertLess(time.monotonic() - started, 10)
+
+    def test_paper_survives_a_rejected_api_and_a_missing_body(self) -> None:
+        page = ('<meta name="citation_title" content="A &amp; B" /><meta name="citation_author" content="Kim, A" />'
+                '<meta name="citation_date" content="2024/01/02" /><meta name="citation_abstract" content="We test." />'
+                '<td class="tablecell comments mathjax">ICLR <a href="x">2024</a></td>' + ARXIV_ABS)
+        web = FakeWeb({"export.arxiv.org": (429, "", ""), "arxiv.org/abs/": (200, "text/html", page)})
+        with mock.patch.object(ES, "http_get", web):
+            ev = ES.arxiv_paper("2401.00001")
+        self.assertEqual([e[0] for e in ev], ["arXiv 논문 · A & B"])
+        for text in ("Kim, A", "2024-01-02", "nonexclusive-distrib", "ICLR 2024", "초록: We test."):
+            self.assertIn(text, ev[0][2])
+        self.assertFalse(any("export.arxiv.org" in c for c in web.calls))
+        web.routes["arxiv.org/html/"] = (200, "text/html", PAPER_HTML)
+        with mock.patch.object(ES, "http_get", web):
+            ev = ES.arxiv_paper("2401.00001")
+        self.assertEqual([e[1] for e in ev], ["https://arxiv.org/abs/2401.00001", "https://arxiv.org/html/2401.00001"])
+
+    def test_body_of_a_paper_found_by_name_is_marked_as_a_candidate(self) -> None:
+        web = FakeWeb({"export.arxiv.org": (200, "", ARXIV_XML.replace("Deep Residual Learning for Image Recognition", "SomeSet: A Dataset")),
+                       "arxiv.org/html/1512.03385": (200, "text/html", PAPER_HTML)})
+        with mock.patch.object(ES, "http_get", web):
+            ev = ES.arxiv_search("SomeSet")
+        self.assertEqual(len(ev), 2)
+        self.assertTrue(all(ES.CANDIDATE in e[0] for e in ev))
+
+
+class CitedPaperTest(unittest.TestCase):
+    """제목에 데이터셋 이름이 없는 논문은 데이터셋 카드를 통해 찾는다."""
+
+    README = "---\nlicense: mit\n---\nA benchmark dataset.\n@article{x, title={Measuring Massive  Language\n Understanding}}"
+    CARD = json.dumps({"id": "cais/mmlu", "cardData": {"license": "mit"}, "tags": ["arxiv:2005.14165", "arxiv:2009.03300", "license:mit"], "downloads": 5})
+
+    def web(self, **more):
+        return FakeWeb({"papers/2005.14165": (200, "", json.dumps({"title": "Language Models are Few-Shot Learners"})),
+                        "papers/2009.03300": (200, "", json.dumps({"title": "Measuring Massive Language\nUnderstanding"})),
+                        "/api/datasets?": (200, "", json.dumps([{"id": "cais/mmlu", "downloads": 5}])),
+                        "/api/datasets/cais/mmlu": (200, "", self.CARD), "/raw/main/README.md": (200, "", self.README),
+                        "arxiv.org/abs/2009.03300": (200, "", '<meta name="citation_title" content="Measuring Massive Language Understanding" />'),
+                        "arxiv.org/html/2009.03300": (200, "", PAPER_HTML), **more})
+
+    def collect(self, web, **fields):
+        with mock.patch.object(ES, "http_get", web):
+            return ES.collect_primary_evidence("MMLU", {"dataset_repo_url": "", "paper_urls": "", "code_repo_url": "", **fields})
+
+    def test_the_cited_paper_is_used_and_its_origin_is_shown(self) -> None:
+        for fields, mark in (({}, ES.CANDIDATE), ({"dataset_repo_url": "https://huggingface.co/datasets/cais/mmlu"}, "데이터셋 카드가 인용한 논문")):
+            web = self.web()
+            papers = [e for e in self.collect(web, **fields) if "arxiv.org" in e[1]]
+            self.assertEqual([e[1] for e in papers], ["https://arxiv.org/abs/2009.03300", "https://arxiv.org/html/2009.03300"])
+            self.assertTrue(all(mark in e[0] for e in papers), papers)
+            self.assertFalse(any("search_query" in c for c in web.calls))
+
+    def test_a_requested_paper_is_not_replaced(self) -> None:
+        web = self.web(**{"arxiv.org/abs/2401.00001": (200, "", '<meta name="citation_title" content="Mine" />')})
+        urls = [e[1] for e in self.collect(web, dataset_repo_url="https://huggingface.co/datasets/cais/mmlu", paper_urls="https://arxiv.org/abs/2401.00001")]
+        self.assertIn("https://arxiv.org/abs/2401.00001", urls)
+        self.assertNotIn("https://arxiv.org/abs/2009.03300", urls)
+
+    def test_derived_datasets_are_not_the_same_paper(self) -> None:
+        for title in ("MMLU-Pro: A More Robust Benchmark", "MMLU+: Harder", "CMMLU: Chinese", "Multi-MMLU: More"):
+            self.assertFalse(ES._title_mentions("MMLU", title), title)
+        for title in ("MMLU: A Benchmark", "Are We Done with MMLU?", "MMLU - a benchmark"):
+            self.assertTrue(ES._title_mentions("MMLU", title), title)
+
+    def test_empty_card_is_not_evidence(self) -> None:
+        with mock.patch.object(ES, "http_get", self.web(**{"/raw/main/README.md": (200, "", "---\nlicense: mit\n---\n")})):
+            self.assertEqual(len(ES.hf_dataset("cais/mmlu")), 1)
 
 
 class CollectTest(unittest.TestCase):

@@ -259,7 +259,8 @@ def _describes_dataset(text: str) -> bool:
 def _title_mentions(name: str, title: str) -> bool:
     """논문 제목이 이 이름을 가리키는가. 흔한 낱말로 된 이름(예: Shift)은 'Shift: …' 꼴일 때만 인정한다."""
     distinctive = any(re.search(r"[A-Z].*[A-Z]|\d", word) for word in re.split(r"[\s\-]+", name))
-    pattern = rf"(?<![A-Za-z0-9]){re.escape(name)}(?![A-Za-z0-9])"
+    # 'MMLU-Pro', 'GSM8K-V' 는 MMLU, GSM8K 와 다른 데이터셋이다.
+    pattern = rf"(?<![A-Za-z0-9])(?<![A-Za-z0-9][-+]){re.escape(name)}(?![A-Za-z0-9]|[-+][A-Za-z0-9]|\+)"
     if distinctive:
         return bool(re.search(pattern, title, re.I if len(name) >= 6 else 0))  # 짧은 약어는 대소문자까지 같아야 한다
     return bool(re.match(rf"{re.escape(name)}\s*[:：]", title, re.I))
@@ -272,7 +273,19 @@ def hf_api_url(repo_id: str) -> str:
     return f"https://huggingface.co/api/datasets/{repo_id}?" + "&".join(f"expand[]={f}" for f in fields)
 
 
-def hf_dataset(repo_id: str, with_readme: bool = True, candidate: bool = False) -> list[Evidence]:
+def cited_paper(tags: list[str], readme: str) -> str:
+    """데이터셋 카드가 출처로 적은 논문의 arXiv 번호. 태그에는 본문에서 언급만 한 논문도 섞여 있어, 제목까지 적힌 첫 논문을 고른다."""
+    flat = re.sub(r"\W+", "", readme.lower())
+    for arxiv_id in [t[6:] for t in tags if re.fullmatch(r"arxiv:\d{4}\.\d{4,5}", t)][:5]:
+        status, _, body = http_get(f"https://huggingface.co/api/papers/{arxiv_id}")
+        title = re.sub(r"\W+", "", str(json.loads(body).get("title") or "").lower()) if status == 200 else ""
+        if len(title) >= 10 and title in flat:
+            return arxiv_id
+    return ""
+
+
+def hf_dataset(repo_id: str, with_readme: bool = True, candidate: bool = False, papers: list[str] | None = None) -> list[Evidence]:
+    """papers 를 주면 카드가 인용한 논문의 arXiv 번호를 담아 준다."""
     page = f"https://huggingface.co/datasets/{repo_id}"
     status, _, body = http_get(hf_api_url(repo_id))
     if status != 200:
@@ -299,7 +312,14 @@ def hf_dataset(repo_id: str, with_readme: bool = True, candidate: bool = False) 
         if s2 == 200 and readme:
             body_text = re.sub(r"^---.*?---\s*", "", readme, count=1, flags=re.S)
             snippet = clean(body_text, 700) + " … " + keyword_windows(body_text)
-            out.append((f"Hugging Face 데이터셋 카드(README 발췌) · {repo_id}", page + "#readme", clean(snippet)))
+            mark = f" — {CANDIDATE}" if candidate else ""
+            if len(clean(body_text)) >= 40:  # 설명이 비어 있는 카드도 많다
+                out.append((f"Hugging Face 데이터셋 카드(README 발췌){mark} · {repo_id}", page + "#readme", clean(snippet)))
+            if papers is not None and not papers:
+                try:
+                    papers += [found] if (found := cited_paper(tags, body_text)) else []
+                except Exception as exc:  # noqa: BLE001 - 논문을 못 찾아도 카드는 근거로 쓴다
+                    print(f"[diag] 카드의 논문 확인 실패: {type(exc).__name__}", file=sys.stderr)
     return out
 
 
@@ -318,7 +338,7 @@ def _rank(name: str, found: dict[str, int], min_ratio: float) -> list[str]:
     return [rid for ratio, _, rid in sorted(scored, key=lambda x: (-x[0], -x[1], x[2])) if ratio >= min_ratio]
 
 
-def hf_search(name: str, limit: int = 2) -> list[Evidence]:
+def hf_search(name: str, limit: int = 2, papers: list[str] | None = None) -> list[Evidence]:
     """이름으로 찾은 Hugging Face 데이터셋 카드. 소유자 이름만 같은 저장소는 제외한다."""
     found: dict[str, int] = {}
     for variant in name_variants(name):
@@ -326,8 +346,8 @@ def hf_search(name: str, limit: int = 2) -> list[Evidence]:
         rows = _search_json(f"https://huggingface.co/api/datasets?{query}") or []
         found.update({d["id"]: d.get("downloads") or 0 for d in rows if d.get("id")})
     out: list[Evidence] = []
-    for rid in _rank(name, found, MIN_RATIO)[:limit]:
-        out += hf_dataset(rid, with_readme=False, candidate=True)
+    for i, rid in enumerate(_rank(name, found, MIN_RATIO)[:limit]):
+        out += hf_dataset(rid, with_readme=i == 0, candidate=True, papers=papers)
     return out
 
 
@@ -412,25 +432,151 @@ def _arxiv_entries(xml_text: str) -> list[dict]:
     return out
 
 
-def arxiv_paper(arxiv_id: str) -> list[Evidence]:
-    status, _, xml_text = http_get(f"https://export.arxiv.org/api/query?id_list={urllib.parse.quote(arxiv_id)}")
-    if status != 200:
+# 논문 본문에서 찾을 내용. 항목마다 점수가 높은 단락을 골라 초록에 없는 사실(수집 방법·동의·이용 조건)을 근거로 준다.
+_TOPICS = (
+    ("이용 조건", re.compile(
+        r"licen[sc]e[ds]?\b|terms of (?:use|service)|copyright|fair use|\b(?:non-?)?commercial (?:use|purpose)|redistribut|\bCC[ -]BY|Creative Commons|"
+        r"\bApache\b|publicly (?:available|release)|research (?:use|purposes) only", re.I)),
+    ("개인정보·윤리", re.compile(
+        r"\bconsent|privacy|personal(?:ly)? (?:information|data|identif)|anonymi[sz]|de-?identif|\bPII\b|\bIRB\b|institutional review|"
+        r"ethic(?:s|al) (?:review|approv|statement|committee|consideration|concern)|human subjects|biometric|sensitive (?:information|data|content)|"
+        r"(?:blur\w*|identifiable) (?:\w+ )?faces?|faces? (?:\w+ )?blur", re.I)),
+    ("수집·생성 방법", re.compile(
+        r"crawl|scrap(?:e|ed|ing)\b|\b(?:we|were|was|is|are) (?:\w+ )?(?:collect|gather|sourced?\b|download|curat|recruit)|data collection|"
+        r"annotators?\b|annotated by|crowd-?(?:sourc|work)|Mechanical Turk|(?:generated|written|created|translated) (?:by|using|with)\b|"
+        r"Common Crawl|synthetic(?:ally)? (?:data|generat)", re.I)),
+)
+_USEFUL_HEAD_RE = re.compile(r"data ?set|collect|construct|curat|annotat|source|licen|ethic|privacy|consent|release|availab|limitation|impact", re.I)
+_OTHER_HEAD_RE = re.compile(r"related work|background|result|conclusion|acknowledg", re.I)
+
+
+class _Paper(HTMLParser):
+    """arXiv 본문 HTML 을 (절 제목, 단락) 으로 나눈다. 참고문헌·메뉴는 빼고, 수식은 단순한 숫자만 남긴다."""
+
+    BLOCKS = {"p", "figcaption", "h1", "h2", "h3", "h4", "h5", "h6"}
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.blocks: list[tuple[str, str]] = []
+        self._heading, self._tag, self._buf = "", "", []
+        self._skip = ""       # 건너뛰는 중인 태그 이름
+        self._depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        if self._skip:
+            self._depth += tag == self._skip
+            return
+        a = dict(attrs)
+        if tag in ("script", "style", "nav", "math") or (tag == "section" and "ltx_bibliography" in (a.get("class") or "")):
+            self._skip, self._depth = tag, 1
+            alt = a.get("alttext") or ""
+            if tag == "math" and "\\" not in alt:
+                self._buf.append(f" {alt} ")
+        elif tag in self.BLOCKS:
+            self._flush()
+            self._tag = tag
+
+    def handle_endtag(self, tag):
+        if self._skip:
+            self._depth -= tag == self._skip
+            if not self._depth:
+                self._skip = ""
+        elif tag == self._tag:
+            self._flush()
+
+    def handle_data(self, data):
+        if self._tag and not self._skip:
+            self._buf.append(data)
+
+    def _flush(self) -> None:
+        text, tag = "".join(self._buf), self._tag
+        self._tag, self._buf = "", []
+        # 인용 번호 "[ 12 , 3 ]" 와 각주 표시 "2 2 2" 는 내용이 아니다.
+        text = re.sub(r"\[ ?\d+(?: ?[,–-] ?\d+)* ?\]|\b(\d+) \1 \1\b", "", clean(text, 4000))
+        text = re.sub(r"\s+([.,;:)])", r"\1", clean(text))
+        if tag.startswith("h"):
+            self._heading = text[:80]
+        elif len(text) >= 60:
+            self.blocks.append((self._heading, text))
+
+
+def paper_passages(page: str, name: str = "", limit: int = SNIPPET_MAX) -> str:
+    """arXiv 본문 HTML 에서 주제별로 관련이 큰 단락을 원문 그대로 뽑는다(참고문헌 제외)."""
+    parser = _Paper()
+    try:
+        parser.feed(page)
+    except Exception:  # noqa: BLE001 - 깨진 HTML 도 읽은 만큼 사용
+        pass
+    blocks = parser.blocks
+    picked: dict[int, list[str]] = {}
+    room = 0
+    for label, pattern in _TOPICS:
+        scored = []
+        for i, (head, text) in enumerate(blocks):
+            hits = {m.group(0).lower() for m in pattern.finditer(text)}
+            if hits:
+                own = bool(name) and name.lower() in text.lower()
+                score = 2 * len(hits) + 2 * bool(_USEFUL_HEAD_RE.search(head)) - 3 * bool(_OTHER_HEAD_RE.search(head)) + own
+                scored.append((-score - bool(re.search(r"\b(?:we|our)\b", text, re.I)), i))
+        room += limit // len(_TOPICS) - 60  # 앞 주제에서 남은 분량은 다음 주제가 쓴다(마지막이 수집 방법)
+        for _, i in sorted(scored)[:4]:
+            if room < 120:
+                break
+            if i in picked:
+                picked[i][0] += f", {label}"
+                continue
+            head, text = blocks[i]
+            first = pattern.search(text).start()
+            # 문장 중간에서 자르지 않도록 앞 문장의 끝부터 시작한다.
+            start = 0 if first < 200 else max(text.rfind(". ", 0, first - 60) + 2, first - 300)
+            piece = text[start:start + min(room, 550)]
+            room -= len(piece)
+            picked[i] = [label, f"{'… ' if start else ''}{piece}{' …' if start + len(piece) < len(text) else ''}"]
+    return clean(" ".join(f"[{label} | {blocks[i][0] or '본문'}] {piece}" for i, (label, piece) in sorted(picked.items())), limit)
+
+
+def paper_body(arxiv_id: str, title: str, name: str = "", mark: str = "") -> list[Evidence]:
+    """논문 본문 발췌(있을 때만). 초록만으로는 수집 방법과 개인정보 서술을 알 수 없다."""
+    url = f"https://arxiv.org/html/{arxiv_id}"
+    try:
+        status, _, page = http_get(url, max_bytes=3_000_000)
+    except Exception as exc:  # noqa: BLE001 - 본문이 없어도 초록은 근거로 쓴다
+        print(f"[diag] arXiv 본문 조회 실패: {type(exc).__name__}", file=sys.stderr)
         return []
-    entries = _arxiv_entries(xml_text)
-    if not entries or not entries[0]["title"]:
-        return []
-    e = entries[0]
-    lic = ""
-    s2, _, absp = http_get(f"https://arxiv.org/abs/{arxiv_id}", max_bytes=300_000)
-    if s2 == 200:
-        m = re.search(r'href="(https?://[^"]*licenses?/[^"]*)"', absp)
-        lic = m.group(1) if m else ""
+    found = paper_passages(page, name) if status == 200 else ""
+    return [(f"arXiv 논문 본문 발췌{mark} · {title}", url, found)] if found else []
+
+
+def _arxiv_abs(page: str) -> dict:
+    """초록 페이지의 색인용 정보. API 가 요청을 거절해도(공용 IP 는 429 가 잦다) 논문 근거를 잃지 않게 한다."""
+    def metas(key: str) -> list[str]:
+        return [htmllib.unescape(v) for v in re.findall(rf'name="citation_{key}" content="(.*?)"', page, re.S)]
+    comment = re.search(r'class="tablecell comments[^>]*>(.*?)</td>', page, re.S)
+    journal = re.search(r'class="tablecell jref[^>]*>(.*?)</td>', page, re.S)
+    return {"title": clean(" ".join(metas("title")[:1]), 240), "summary": clean(" ".join(metas("abstract")[:1]), 900),
+            "published": " ".join(metas("date")[:1]).replace("/", "-"), "authors": "; ".join(metas("author")[:6]),
+            "comment": clean(strip_tags(comment.group(1)), 200) if comment else "",
+            "journal": clean(strip_tags(journal.group(1)), 200) if journal else ""}
+
+
+def arxiv_paper(arxiv_id: str, name: str = "", mark: str = "") -> list[Evidence]:
+    status, _, page = http_get(f"https://arxiv.org/abs/{arxiv_id}", max_bytes=300_000)
+    m = re.search(r'href="(https?://[^"]*licenses?/[^"]*)"', page) if status == 200 else None
+    lic = m.group(1) if m else ""
+    e = _arxiv_abs(page) if status == 200 else {}
+    if not e.get("title"):
+        status, _, xml_text = http_get(f"https://export.arxiv.org/api/query?id_list={urllib.parse.quote(arxiv_id)}")
+        entries = _arxiv_entries(xml_text) if status == 200 else []
+        if not entries or not entries[0]["title"]:
+            return []
+        e = entries[0]
     facts = f"저자: {e['authors']}; 게재일: {e['published']}; 논문 라이선스: {lic or '확인 불가'}"
     if e["journal"]:
         facts += f"; 게재지: {e['journal']}"
     if e["comment"]:
         facts += f"; 저자 코멘트: {e['comment']}"
-    return [(f"arXiv 논문 · {e['title']}", f"https://arxiv.org/abs/{arxiv_id}", clean(f"{facts} | 초록: {e['summary']}"))]
+    return [(f"arXiv 논문{mark} · {e['title']}", f"https://arxiv.org/abs/{arxiv_id}", clean(f"{facts} | 초록: {e['summary']}")),
+            *paper_body(arxiv_id, e["title"], name, mark)]
 
 
 def find_papers(phrase: str, limit: int = 10) -> list[dict]:
@@ -466,9 +612,13 @@ def arxiv_search(name: str, limit: int = 2) -> list[Evidence]:
                             clean(f"저자: {p['authors']}; 게재일: {p['published']} | 초록: {p['summary']}")))
         if out:
             break
+    if out:
+        # 가장 유력한 논문 한 편은 본문도 읽는다. 두 번째 후보는 초록만 둔다(근거 분량과 요청 수 제한).
+        arxiv_id = re.sub(r"v\d+$", "", out[0][1].split("/abs/")[-1])
+        out[1:1] = paper_body(arxiv_id, out[0][0].split(" · ", 1)[1], name, f" — {CANDIDATE}")
     # 제목이 '이름: … 데이터셋' 이면 바로 그 논문이므로, 이름만 같은 다른 논문은 붙이지 않는다.
     if out and _DATASET_WORD_RE.search(out[0][0]) and re.search(rf"· {re.escape(variant)}\s*:", out[0][0], re.I):
-        return out[:1]
+        return [e for e in out if e[1] == out[0][1] or "/html/" in e[1]]
     return out
 
 
@@ -563,13 +713,13 @@ def extract_urls(fields: dict[str, str]) -> list[str]:
     return urls
 
 
-def _fetch(kind: str, args: tuple) -> list[Evidence]:
+def _fetch(kind: str, args: tuple, name: str = "", papers: list[str] | None = None) -> list[Evidence]:
     if kind == "hf":
-        return hf_dataset(args[0])
+        return hf_dataset(args[0], papers=papers)
     if kind == "github":
         return github_repo(*args)
     if kind == "arxiv":
-        return arxiv_paper(args[0])
+        return arxiv_paper(args[0], name)
     if kind == "zenodo":
         return zenodo_record(args[0])
     if kind == "doi":
@@ -617,22 +767,27 @@ def collect_primary_evidence(name: str, fields: dict[str, str], max_items: int =
             if it[1] and all(it[1] != e[1] for e in evidence) and len(evidence) < max_items:
                 evidence.append(it)
 
-    for url in extract_urls(fields)[:8]:
-        kind, args = classify_url(url)
+    name = (name or "").strip()
+    requested = [classify_url(url) for url in extract_urls(fields)[:8]]
+    # 요청에 논문 주소가 없으면 데이터셋 카드가 인용한 논문을 찾는다.
+    papers: list[str] | None = None if any(kind == "arxiv" for kind, _ in requested) else []
+    for kind, args in requested:
         try:
-            add(_fetch(kind, args), kind)
+            add(_fetch(kind, args, name, papers), kind)
         except Exception as exc:  # noqa: BLE001 - 한 원천의 실패가 전체를 막지 않게
             print(f"[diag] evidence {kind} 실패: {type(exc).__name__}: {str(exc)[:80]}", file=sys.stderr)
 
     # 이름 기반 보강: 요청에 저장소·논문 주소가 없을 때만(공식 여부는 미확인으로 표시)
-    name = (name or "").strip()
     searches = []
+    paper_mark = " — 데이터셋 카드가 인용한 논문"
     if name and not any(u in ("hf", "zenodo") for u in used):
-        searches.append(("hf-search", hf_search))
+        paper_mark = f" — {CANDIDATE}"
+        searches.append(("hf-search", lambda n: hf_search(n, papers=papers)))
         if "github" not in used:
             searches.append(("github-search", github_search))
-    if name and "arxiv" not in used:
-        searches.append(("arxiv-search", arxiv_search))
+    if "arxiv" not in used:
+        # 제목에 이름이 없는 논문(MMLU, GSM8K 등)은 이름 검색으로 찾을 수 없다. 카드가 알려 준 논문을 먼저 쓴다.
+        searches.append(("arxiv", lambda n: (arxiv_paper(papers[0], n, paper_mark) if papers else []) or (arxiv_search(n) if n else [])))
     if name:
         searches.append(("wikipedia", wikipedia_summary))
     for label, search in searches:
