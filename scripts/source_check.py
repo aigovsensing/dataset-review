@@ -175,7 +175,7 @@ def annotate(review: str, check=check) -> str:
     opened = sum(e["s"] == "ok" for e in known.values()) - sum(p["kind"] == PAPER for p in bad)
     if bad:
         def text(p: dict) -> str:
-            title = re.sub(r"[<>*_`|\[\]]", " ", p["title"])
+            title = re.sub(r"[<>*_`|\[\]]", " ", p["title"])[:120]
             return f"<{p['url']}> 의 실제 제목은 “{title}”"
         dead, papers = ([p for p in bad if p["kind"] == k] for k in (DEAD, PAPER))
         parts = []

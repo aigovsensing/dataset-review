@@ -472,6 +472,7 @@ def main() -> int:
             result = RT.english_unavailable_notice() + result + ko_note
     else:
         result += ko_note
+    result = R.enforce_length_limit(result)  # 덧붙인 안내까지 합쳐 한도를 넘으면 GitHub 가 댓글 전체를 거절한다
     output_path.write_text(result, encoding="utf-8")
     print(f"논문 검토 결과를 {output_path} 에 저장했습니다 ({len(result)} chars).")
     return 0

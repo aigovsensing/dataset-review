@@ -213,7 +213,8 @@ def jsonld_facts(blocks: list[str]) -> str:
 CANDIDATE = "이름 검색 후보(공식 여부 미확인)"
 MIN_RATIO = 0.6  # 이름이 이보다 덜 겹치면 파생·변형 데이터셋으로 본다(예: musique ↔ loft-rag-musique-128k)
 _FILLER = ("datasets", "dataset", "data")
-_DATASET_WORD_RE = re.compile(r"\b(?:data\s?-?sets?|benchmark(?:s|ing)?|corpus|corpora|databases?|test suite)\b|데이터셋|말뭉치", re.I)
+_DATASET_WORD_RE = re.compile(r"\b(?:data\s?-?sets?|benchmark(?:s|ing)?|corpus|corpora)\b|데이터셋|말뭉치", re.I)
+_DATABASE_RE = re.compile(r"\bdatabases?\b", re.I)  # 논문·백과에서는 데이터셋을 뜻하지만 GitHub 에서는 대개 DB 도구다
 
 
 def name_variants(name: str) -> list[str]:
@@ -249,6 +250,10 @@ def name_similarity(dataset: str, repo_id: str) -> float:
         if len(name) >= 3 and len(repo) >= 3 and (name in repo or repo in name):
             best = max(best, min(len(name), len(repo)) / max(len(name), len(repo)))
     return best
+
+
+def _describes_dataset(text: str) -> bool:
+    return bool(_DATASET_WORD_RE.search(text) or _DATABASE_RE.search(text))
 
 
 def _title_mentions(name: str, title: str) -> bool:
@@ -452,7 +457,7 @@ def arxiv_search(name: str, limit: int = 2) -> list[Evidence]:
     out: list[Evidence] = []
     for variant in name_variants(name)[:3]:
         hits = [p for p in find_papers(variant) if _title_mentions(variant, p["title"])
-                and _DATASET_WORD_RE.search(f"{p['title']} {p['summary']}")]
+                and _describes_dataset(f"{p['title']} {p['summary']}")]
         # '이름: 설명' 꼴이 데이터셋을 처음 소개한 논문일 가능성이 가장 크다. 그다음은 먼저 나온 논문.
         hits.sort(key=lambda p: (not p["title"].lower().startswith(variant.lower()), p["published"]))
         for p in hits:
@@ -521,7 +526,7 @@ def wikipedia_summary(name: str) -> list[Evidence]:
             continue
         d = json.loads(body)
         extract = d.get("extract") or ""
-        if d.get("type") != "disambiguation" and _DATASET_WORD_RE.search(extract):
+        if d.get("type") != "disambiguation" and _describes_dataset(extract):
             return [(f"Wikipedia · {d.get('title')}", (d.get("content_urls") or {}).get("desktop", {}).get("page", ""),
                      clean(extract, 900))]
     return []

@@ -259,7 +259,7 @@ class NameSearchTest(unittest.TestCase):
         def repo(full, stars, description, **kw):
             return {"full_name": full, "stargazers_count": stars, "description": description, **kw}
         rows = {"items": [repo("tool/alfred", 900, "A utility library"), repo("askforalfred/alfred", 500, "A Benchmark for Instructions"),
-                          repo("copy/alfred", 999, "A Benchmark", fork=True), repo("x/alfred-tools-collection", 800, "dataset tools")]}
+                          repo("copy/alfred", 999, "A Benchmark", fork=True), repo("db/alfred", 950, "Shard your MySQL database"), repo("x/alfred-tools-collection", 800, "dataset tools")]}
         routes = {"/search/repositories": (200, "", json.dumps(rows)), "/license": (200, "", GH_LICENSE), "/readme": (200, "", GH_README),
                   "api.github.com/repos/askforalfred/alfred": (200, "", GH_REPO)}
         ev, _ = self.collect("ALFRED", routes)

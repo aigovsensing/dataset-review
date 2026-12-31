@@ -668,6 +668,10 @@ def insert_grounding_citations(raw_text: str, response) -> str:
 
 # GitHub 이슈/댓글 본문 최대 길이(65,536자)보다 안전 여유를 둔 상한
 MAX_COMMENT_CHARS = 64000
+TRUNCATED_NOTICE = (
+    "\n\n---\n> ⚠️ 검토 내용이 GitHub 댓글 길이 제한(65,536자)을 초과하여 "
+    "이후 내용이 생략되었습니다. 전체 내용은 검토 로그를 참고하세요."
+)
 
 
 def strip_preamble(text: str) -> str:
@@ -726,11 +730,8 @@ def enforce_length_limit(text: str, limit: int = MAX_COMMENT_CHARS) -> str:
     text = compact_citations(text)
     if len(text) <= limit:
         return text
-    notice = (
-        "\n\n---\n> ⚠️ 검토 내용이 GitHub 댓글 길이 제한(65,536자)을 초과하여 "
-        "이후 내용이 생략되었습니다. 전체 내용은 검토 로그를 참고하세요."
-    )
-    return text[: limit - len(notice)].rstrip() + notice
+    text = text.split(TRUNCATED_NOTICE)[0]  # 이미 줄인 글에 안내를 덧붙여 다시 길어진 경우
+    return text[: limit - len(TRUNCATED_NOTICE)].rstrip() + TRUNCATED_NOTICE
 
 
 # 판정 → (배지 이모지, 색상 라벨). 가장 보수적인 순서로 탐색한다.
@@ -2085,6 +2086,7 @@ def main() -> int:
             result = RT.english_unavailable_notice() + result + ko_note
     else:
         result += ko_note
+    result = enforce_length_limit(result)  # 위에서 덧붙인 안내까지 합쳐 한도를 넘으면 GitHub 가 댓글 전체를 거절한다
     output_path.write_text(result, encoding="utf-8")
     print(f"검토 결과를 {output_path} 에 저장했습니다 ({len(result)} chars).")
     return 0

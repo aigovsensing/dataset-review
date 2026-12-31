@@ -211,6 +211,17 @@ class MainFlowTest(unittest.TestCase):
         self.assertEqual(rc, 0)
         return out.read_text(encoding="utf-8")
 
+    def test_notes_added_after_the_review_never_exceed_the_comment_limit(self) -> None:
+        """한도까지 찬 검토에 확인 결과·키 전환 안내가 덧붙어도 GitHub 가 거절하지 않는 길이로 게시한다."""
+        full = R.enforce_length_limit(KO_DATASET + "\n" + "가나다라 " * 20000)
+        self.assertGreater(len(full), 63000)
+        for module, runner in ((R, "run_review"), (P, "run_paper_review")):
+            with mock.patch.object(R, "key_rotation_note", lambda *_a: "\n\n안내 " * 900):
+                text = self.run_main(module, runner, full, "### 데이터셋 명칭\n\nBooks3", lambda *a, **k: None)
+            self.assertLessEqual(len(text), R.MAX_COMMENT_CHARS)
+            self.assertEqual(text.count("이후 내용이 생략되었습니다"), 1)
+            self.assertTrue(text.startswith(full[:200]))
+
     def test_english_request_is_korean_only_by_default(self) -> None:
         """기본값(REVIEW_ENGLISH_OUTPUT 미설정)에서는 영어 이슈 양식 요청이어도 한국어만 게시한다."""
         def boom(*a, **k):
