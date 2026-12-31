@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""자료를 조회하지 않고 작성된 검토를 골라 다시 검토한다(수동 실행 전용).
+"""다시 볼 필요가 있는 검토를 골라 다시 검토한다(수동 실행 전용).
 
-집계(docs/data/reviews.json)의 evidence 열이 '없음'인 결과는 모델의 기억만으로 작성된 것이다. 지금의 검토는 공식 자료를
-직접 조회하므로, 다시 검토하면 근거가 붙는다. Gemini 무료 한도를 쓰고 이슈마다 댓글이 달리므로 자동으로는 실행하지 않는다.
+대상은 둘 중 하나다.
+ - 근거 없음: 집계(docs/data/reviews.json)의 evidence 열이 '없음'. 모델의 기억만으로 작성된 결과다.
+ - 라이선스 불일치: 저장소에 표시된 라이선스와 다른 결과(docs/data/licenses.json).
+지금의 검토는 공식 자료를 직접 조회하므로 다시 검토하면 근거가 붙는다. Gemini 무료 한도를 쓰고 이슈마다 댓글이 달리므로
+자동으로는 실행하지 않는다.
 
 순서: '사용 가능'(잘못되면 가장 위험하다) → '추가 검토 필요' → '사용 비권고', 같은 판정 안에서는 최근 요청부터.
 
 환경 변수: GITHUB_TOKEN·GITHUB_REPOSITORY(필수), RECHECK_LIMIT(기본 5, 최대 20), RECHECK_VERDICT(판정 하나만),
+          RECHECK_TARGET(근거 없음(기본) / 라이선스 불일치),
           RECHECK_DRY_RUN=1(대상만 출력)
 """
 from __future__ import annotations
@@ -22,17 +26,23 @@ from export_dataset_reviews import API, gh_get
 from review_watchdog import WORKFLOWS, _time, dispatch
 
 DATA = Path(__file__).resolve().parents[1] / "docs" / "data" / "reviews.json"
+LICENSES = DATA.with_name("licenses.json")
+TARGETS = ("근거 없음", "라이선스 불일치")
+# 다시 검토하면 저장소의 표시를 읽고 고쳐 쓸 수 있는 결과. '열 수 없음'은 다시 검토해도 그대로라 제외한다.
+MISMATCH = ("더 엄격", "다름", "별도 조건", "새로 표시됨")
 VERDICT_ORDER = ("사용 가능", "추가 검토 필요", "사용 비권고")
 MAX_LIMIT = 20
 RECENT = timedelta(hours=24)   # 방금 다시 검토했지만 집계에 아직 반영되지 않은 이슈를 또 실행하지 않는다
 INTERVAL = 20                  # 초. 한꺼번에 시작하면 Gemini 분당 한도에 걸린다
 
 
-def candidates(rows: list[dict], verdict: str = "") -> list[dict]:
+def candidates(rows: list[dict], verdict: str = "", mismatch: dict[int, str] | None = None) -> list[dict]:
+    """mismatch(이슈 → 대조 결과)를 주면 라이선스가 어긋난 검토를, 없으면 근거 없이 작성된 검토를 고른다."""
     rank = {v: i for i, v in enumerate(VERDICT_ORDER)}
-    picked = [r for r in rows if r.get("evidence") == "없음" and r.get("state") == "open"
-              and (not verdict or r.get("verdict") == verdict)]
-    return sorted(picked, key=lambda r: (rank.get(r.get("verdict"), len(rank)), -int(r["issue"])))
+    picked = [r for r in rows if r.get("state") == "open" and (not verdict or r.get("verdict") == verdict)
+              and (r.get("evidence") == "없음" if mismatch is None else mismatch.get(r["issue"]) in MISMATCH)]
+    return sorted(picked, key=lambda r: (rank.get(r.get("verdict"), len(rank)),
+                                         (mismatch or {}).get(r["issue"]) != "더 엄격", -int(r["issue"])))
 
 
 def is_ready(issue: dict, now: datetime) -> bool:
@@ -57,10 +67,21 @@ def main() -> int:
         verdict = ""  # '전체'
     dry_run = os.environ.get("RECHECK_DRY_RUN") == "1"
 
-    rows = candidates(json.loads(DATA.read_text(encoding="utf-8"))["rows"], verdict)
+    target = (os.environ.get("RECHECK_TARGET") or TARGETS[0]).strip()
+    if target not in TARGETS:
+        print(f"::error::RECHECK_TARGET 는 {' / '.join(TARGETS)} 중 하나여야 합니다.", file=sys.stderr)
+        return 2
+    mismatch = None
+    if target == TARGETS[1]:
+        if not LICENSES.exists():
+            print("::error::라이선스 대조 기록이 없습니다. '검토 결과 CSV 내보내기'를 먼저 실행하세요.", file=sys.stderr)
+            return 1
+        mismatch = {r["issue"]: r["result"] for r in json.loads(LICENSES.read_text(encoding="utf-8"))["rows"]}
+
+    rows = candidates(json.loads(DATA.read_text(encoding="utf-8"))["rows"], verdict, mismatch)
     now = datetime.now(timezone.utc)
     done = failed = 0
-    print(f"조회한 자료 없이 작성된 검토 {len(rows)}건 중 최대 {limit}건을 {'확인만' if dry_run else '다시 검토'}합니다.")
+    print(f"[{target}] 검토 {len(rows)}건 중 최대 {limit}건을 {'확인만' if dry_run else '다시 검토'}합니다.")
     for row in rows:
         if done + failed >= limit:
             break

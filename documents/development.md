@@ -34,6 +34,7 @@ python3 -m unittest discover -s tests -p "test_*.py"
 | `test_workflow_events.py` | 워크플로 파일의 실제 조건식을 계산해, 이벤트별로 검토·집계가 의도대로 실행되거나 건너뛰는지 확인 |
 | `test_paper_source.py` | 논문 원문 확보 순서, 원문을 읽지 못한 결과의 표시, 긴 댓글 축약 |
 | `test_ungrounded_evidence_flow.py` | 공개 자료를 근거로 쓰는 검토와 AI 가 제안한 주소의 실제 조회, `미조회` 링크 표시 |
+| `test_real_sdk_flow.py` | 실제 google-genai SDK 와 로컬 가짜 Gemini 서버로 데이터셋·논문 검토를 처음부터 끝까지 실행(SDK 가 없으면 건너뜀) |
 | `test_license_check.py` | 비교할 저장소 선택, 라이선스 비교 결과, 변경 기록과 조회 실패 시 이전 값 유지 |
 | `test_workflow_steps.py` | 검토 워크플로의 셸 단계를 가짜 `gh` 로 실제 실행 — 성공·실패·중단 어느 경우에도 이슈에 결과와 올바른 라벨이 남음 |
 | `test_export_pipeline.py` | 댓글 일괄 조회와 대체 경로, 비정상 감소 차단, 푸시 충돌 재시도(로컬 git 원격), 자동 재시도 대상 선정 |
@@ -42,6 +43,9 @@ python3 -m unittest discover -s tests -p "test_*.py"
 
 GitHub 이나 Gemini 에 접속하지 않습니다. CI(`tests.yml`)는 여기에 더해 `actionlint` 로 워크플로 문법을
 검사하고, 도구가 없어 건너뛰는 테스트가 있으면 실패로 처리합니다(`REQUIRE_ALL_TESTS=1`).
+
+검토에 쓰는 SDK 는 `scripts/requirements.txt` 에 확인된 버전으로 고정돼 있습니다. 새 버전은 Dependabot 이 매달 PR 로 제안하며,
+CI 가 통과한 PR 만 병합하세요.
 
 ## 참고
 

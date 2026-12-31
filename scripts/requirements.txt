@@ -1,1 +1,3 @@
-google-genai>=1.0.0,<4
+# 검토가 실행될 때마다 설치된다. 새 버전이 예고 없이 검토를 멈추게 하지 않도록 확인된 버전으로 고정한다.
+# 올릴 때는 tests/test_real_sdk_flow.py 가 통과해야 한다(매달 Dependabot 이 새 버전 PR 을 만들면 CI 가 확인한다).
+google-genai==3.12.0

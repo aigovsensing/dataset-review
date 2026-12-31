@@ -15,6 +15,7 @@ class RequiredToolsTest(unittest.TestCase):
             self.assertIsNotNone(shutil.which(tool), tool)
         self.assertTrue(any(map(shutil.which, ("google-chrome", "google-chrome-stable", "chromium"))), "Chrome")
         self.assertIsNotNone(importlib.util.find_spec("yaml"), "PyYAML")
+        self.assertIsNotNone(importlib.util.find_spec("google.genai"), "google-genai (scripts/requirements.txt)")
 
 
 if __name__ == "__main__":

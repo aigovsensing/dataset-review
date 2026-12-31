@@ -1,0 +1,14 @@
+# 새 버전을 한 달에 한 번 PR 로 제안한다. PR 에서는 tests.yml 이 실제 SDK 로 검토 전체를 시험하므로, 통과한 것만 병합하면 된다.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /scripts
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

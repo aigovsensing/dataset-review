@@ -1,10 +1,15 @@
-name: 근거 없는 검토 다시 검토 (수동)
+name: 확인이 필요한 검토 다시 검토 (수동)
 
-# 자료를 조회하지 않고 작성된 예전 검토를 골라 다시 검토한다. Gemini 무료 한도를 쓰고 이슈마다 새 댓글이 달리므로
+# 자료를 조회하지 않고 작성됐거나 저장소의 라이선스 표시와 다른 예전 검토를 골라 다시 검토한다. Gemini 무료 한도를 쓰고 이슈마다 새 댓글이 달리므로
 # 사람이 실행할 때만 동작한다. 먼저 dry_run 을 켠 채로 대상을 확인하고, 끄고 다시 실행한다.
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: "무엇을 다시 검토할지"
+        type: choice
+        options: ["근거 없음", "라이선스 불일치"]
+        default: "근거 없음"
       limit:
         description: "한 번에 다시 검토할 건수 (최대 20)"
         default: "5"
@@ -43,6 +48,7 @@ jobs:
       - name: 대상 확인 및 재검토 요청
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RECHECK_TARGET: ${{ inputs.target }}
           RECHECK_LIMIT: ${{ inputs.limit }}
           RECHECK_VERDICT: ${{ inputs.verdict }}
           RECHECK_DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
