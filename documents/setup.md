@@ -87,6 +87,8 @@ gh label create rerun-review   --repo $R --color 5319e7 --description "재검토
 > **검토 유형 2가지:** 이 저장소는 **데이터셋 검토**(`dataset-review` 라벨 → `scripts/dataset_review.py`)와
 > **연구논문 법무 검토**(`paper-review` 라벨 → `scripts/paper_review.py`) 두 워크플로를 제공합니다.
 > 홈페이지 상단의 **🗂️ 데이터셋 리뷰 / 📄 논문 리뷰** 전환 버튼으로 각 요청 폼·결과 목록을 이용합니다.
+> 그 옆의 **🔎 데이터셋 사용 논문 조회** 는 모드 전환이 아니라
+> [외부 사이트](https://aigovsensing.github.io/dataset-based-company-paper/)로 이동하는 링크입니다(새 탭).
 > 논문 검토는 PDF 링크(원문 직접 판독) 또는 논문 웹페이지 URL 을 입력받아 **개인정보 · 저작권 ·
 > 데이터셋 검증(외부 Dataset 사용 vs 자체 생성 데이터)** 을 논문 원문 기반으로 검토합니다.
 
