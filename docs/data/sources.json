@@ -1,6 +1,7 @@
 {
- "checked_at": "2026-12-31T12:04:37Z",
+ "checked_at": "2026-12-31T12:18:07Z",
  "left": 0,
+ "failed": 0,
  "rows": [
   {
    "issue": 384,
