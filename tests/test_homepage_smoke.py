@@ -83,6 +83,7 @@ class HomepageSmokeTest(unittest.TestCase):
                 if licenses is not None:
                     checks.write_text(json.dumps({"rows": list(licenses)}), encoding="utf-8")
             page = (site / "index.html").read_text(encoding="utf-8")
+            (site / "plain.html").write_text(page, encoding="utf-8")  # 좁은 화면 확인용(시험 코드가 없는 원본)
             harness = HARNESS % {"lang": lang, "scenario": scenario, "ready": json.dumps(ready)}
             (site / "index.html").write_text(page.replace("<head>", "<head>" + harness, 1), encoding="utf-8")
             server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(site)))
@@ -281,6 +282,23 @@ class HomepageSmokeTest(unittest.TestCase):
                         ready='[data-section-panel="stats"] .st-card', licenses=None)
         self.assertIn("검토 현황", out)
         self.assertNotIn("라이선스 확인 필요", out)
+
+    def test_no_page_scrolls_sideways_on_a_phone(self) -> None:
+        pages = ["request", "results", "dashboard/stats", "dashboard/table", "dashboard/litigation", "dashboard/charts",
+                 "dashboard/trend", "how", "paper-request", "paper-results", "paper-dashboard"]
+        out = self.open("#request", """
+          const f = document.createElement("iframe"); f.style.cssText = "width:360px;height:1500px;border:0";
+          f.src = "plain.html"; document.body.append(f); await new Promise((r) => { f.onload = r; });
+          const over = {};
+          for (const p of PAGES) {
+            f.contentWindow.location.hash = p; for (let i = 0; i < 4; i++) await wait();
+            const w = f.contentDocument.documentElement.scrollWidth; if (w > 360) over[p] = w;
+          }
+          return { over, width: f.contentWindow.innerWidth, table: f.contentDocument.querySelectorAll("tr.ds-row").length,
+                   papers: f.contentDocument.querySelectorAll(".paper-item").length };""".replace("PAGES", json.dumps(pages)), ready="#dataset-name")
+        self.assertEqual((out["over"], out["width"]), ({}, 360))
+        self.assertGreater(out["table"], 0)
+        self.assertGreater(out["papers"], 0)
 
     def test_paper_list_falls_back_to_exported_data(self) -> None:
         out = self.open("#how", """

@@ -37,7 +37,8 @@ python3 -m unittest discover -s tests -p "test_*.py"
 | `test_license_check.py` | 비교할 저장소 선택, 라이선스 비교 결과, 변경 기록과 조회 실패 시 이전 값 유지 |
 | `test_workflow_steps.py` | 검토 워크플로의 셸 단계를 가짜 `gh` 로 실제 실행 — 성공·실패·중단 어느 경우에도 이슈에 결과와 올바른 라벨이 남음 |
 | `test_export_pipeline.py` | 댓글 일괄 조회와 대체 경로, 비정상 감소 차단, 푸시 충돌 재시도(로컬 git 원격), 자동 재시도 대상 선정 |
-| `test_homepage_smoke.py` | 실제 Chrome 으로 모든 메뉴와 표의 정렬·필터·공유 링크·CSV 확인(Chrome 이 없으면 건너뜀) |
+| `test_color_contrast.py` | 두 테마의 글자·배경 명암비(WCAG AA) |
+| `test_homepage_smoke.py` | 실제 Chrome 으로 모든 메뉴와 표의 정렬·필터·공유 링크·CSV, 휴대폰 폭에서 가로 넘침이 없는지 확인(Chrome 이 없으면 건너뜀) |
 
 GitHub 이나 Gemini 에 접속하지 않습니다. CI(`tests.yml`)는 여기에 더해 `actionlint` 로 워크플로 문법을
 검사하고, 도구가 없어 건너뛰는 테스트가 있으면 실패로 처리합니다(`REQUIRE_ALL_TESTS=1`).

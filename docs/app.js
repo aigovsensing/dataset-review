@@ -840,7 +840,7 @@
       `<div class="dash-section"><h4>🗂️ 논문별 검토 결과</h4>` +
       `<div class="lit-controls">` +
       `<input type="search" id="paper-dash-search" class="results-search" ` +
-      `placeholder="🔍 논문 제목으로 검색" value="${escapeHtml(paperDash.search || "")}" />` +
+      `placeholder="🔍 논문 제목으로 검색" aria-label="논문 제목으로 검색" value="${escapeHtml(paperDash.search || "")}" />` +
       `<label class="page-size">페이지당 <select id="paper-dash-size">${sizeOpts}</select> 편</label>` +
       `</div>` +
       `<div class="dash-table-wrap"><table class="dash-table"><thead><tr>` +

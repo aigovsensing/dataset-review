@@ -130,6 +130,7 @@ window.I18N_EN = {
   "데이터 유형 분포": "Data type distribution",
   "데이터셋": "Dataset",
   "데이터셋 검색": "Search datasets",
+  "논문 제목으로 검색": "Search by paper title",
   "데이터셋 명칭": "Dataset name",
   "데이터셋 명칭 <span>*</span>": "Dataset name <span>*</span>",
   "데이터셋 명칭을 입력해 주세요.": "Please enter the dataset name.",
