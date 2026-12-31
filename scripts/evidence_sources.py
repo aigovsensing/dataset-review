@@ -90,9 +90,9 @@ class _SafeRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _read(response, max_bytes: int) -> bytes:
+def _read(response, max_bytes: int, seconds: float = 0) -> bytes:
     """max_bytes 까지 읽는다. 조금씩 계속 보내는 서버에 붙잡히지 않도록 전체 시간도 제한한다."""
-    deadline, raw = time.monotonic() + MAX_SECONDS, bytearray()
+    deadline, raw = time.monotonic() + (seconds or MAX_SECONDS), bytearray()
     while len(raw) < max_bytes and (chunk := response.read1(min(65_536, max_bytes - len(raw)))):
         raw += chunk
         if time.monotonic() > deadline:
@@ -706,7 +706,10 @@ def wikipedia_summary(name: str) -> list[Evidence]:
 
 # ───────────────────────── URL 분류 · 수집 ─────────────────────────
 def classify_url(url: str) -> tuple[str, tuple]:
-    p = urllib.parse.urlparse(url)
+    try:
+        p = urllib.parse.urlparse(url)
+    except ValueError:  # "https://[미정]/terms" 처럼 주소가 아닌 글. 조회 단계에서 걸러진다
+        return "generic", (url,)
     host, parts = (p.hostname or "").lower(), [x for x in p.path.split("/") if x]
     if host in ("huggingface.co", "www.huggingface.co") and len(parts) >= 3 and parts[0] == "datasets":
         return "hf", (f"{parts[1]}/{parts[2]}",)

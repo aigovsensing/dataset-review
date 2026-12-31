@@ -116,7 +116,7 @@ def fetch_bytes(url: str) -> tuple[bytes, str]:
     })
     with urllib.request.build_opener(ES._SafeRedirect).open(req, timeout=60) as resp:
         ctype = (resp.headers.get("Content-Type") or "").lower()
-        data = resp.read(MAX_PDF_BYTES + 1)
+        data = ES._read(resp, MAX_PDF_BYTES + 1, seconds=180)
     if len(data) > MAX_PDF_BYTES:
         raise RuntimeError(f"파일이 너무 큽니다(>{MAX_PDF_BYTES // (1024 * 1024)}MB)")
     return data, ctype

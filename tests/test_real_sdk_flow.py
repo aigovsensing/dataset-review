@@ -74,11 +74,18 @@ class FakeGemini(http.server.BaseHTTPRequestHandler):
         key, model = self.headers.get("x-goog-api-key", ""), re.search(r"/models/([^:]+):generateContent", self.path).group(1)
         search = any("googleSearch" in t for t in body.get("tools") or [])
         self.server.calls.append((key, model, search, body))
+        fault = self.server.faults.pop(0) if self.server.faults else ""
+        if fault == "drop":  # 답하지 않고 연결을 끊는다
+            self.close_connection = True
+            return None
+        if fault == "hang":
+            self.server.released.wait(20)
+            return None
         if key == "bad-key":
             return self.reply(400, {"error": {"code": 400, "status": "INVALID_ARGUMENT", "message": "API key not valid. Please pass a valid API key.",
                                               "details": [{"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "API_KEY_INVALID"}]}})
         if search and not self.server.grounding:
-            return self.reply(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": "You exceeded your current quota"}})
+            return self.reply(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": self.server.quota_message}})
         candidate = {"content": {"role": "model", "parts": [{"text": self.server.text}]}, "finishReason": "STOP", "index": 0}
         if search:
             candidate["groundingMetadata"] = {
@@ -90,9 +97,12 @@ class FakeGemini(http.server.BaseHTTPRequestHandler):
 
 @unittest.skipUnless(HAS_SDK, "google-genai 필요")
 class RealSdkFlowTest(unittest.TestCase):
-    def run_script(self, module, *, title: str, body: str, text: str, grounding: bool = False, keys=(("GEMINI_API_KEY", "good-key"),)):
+    def run_script(self, module, *, title: str, body: str, text: str, grounding: bool = False, keys=(("GEMINI_API_KEY", "good-key"),),
+                   faults=(), quota_message: str = "You exceeded your current quota"):
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeGemini)
         server.calls, server.grounding, server.text = [], grounding, text
+        server.faults, server.quota_message, server.released = list(faults), quota_message, threading.Event()
+        self.sleeps: list[float] = []
         threading.Thread(target=server.serve_forever, daemon=True).start()
         for cache in (R._EVIDENCE_CACHE, R._SUGGESTED_CACHE, PR._SOURCE_CACHE):
             cache.clear()
@@ -108,11 +118,13 @@ class RealSdkFlowTest(unittest.TestCase):
             try:
                 with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(ES, "http_get", http_get), \
                         mock.patch.object(PS, "fetch_bytes", lambda *_a, **_k: (b"%PDF-1.4 test", "application/pdf")), \
+                        mock.patch.object(R.time, "sleep", self.sleeps.append), \
                         redirect_stderr(log), redirect_stdout(log), warnings.catch_warnings():
                     warnings.simplefilter("ignore")
                     code = module.main()
                 out = Path(tmp, "review.md").read_text(encoding="utf-8")
             finally:
+                server.released.set()
                 server.shutdown()
                 server.server_close()
         return code, out, server.calls, log.getvalue()
@@ -141,11 +153,51 @@ class RealSdkFlowTest(unittest.TestCase):
         self.assertEqual(calls[-1][0], "good-key")
         self.assertNotIn("bad-key", out + log)
 
+    def test_a_revoked_last_key_does_not_waste_the_working_ones(self) -> None:
+        keys = (("GEMINI_API_KEY", "good-key"), ("GEMINI_API_KEY_LEEMGS", "bad-key"))
+        code, out, calls, log = self.run_script(R, title="[데이터셋검토] Star-Bench", body=DATASET_BODY, text=DATASET_TEXT, keys=keys)
+        self.assertEqual((code, calls[-1][0]), (0, "good-key"), log)
+        self.assertEqual(XD.parse_review(out)["verdict"], "사용 가능")
+
+    def test_a_dropped_or_silent_connection_is_survived(self) -> None:
+        with mock.patch.object(R, "CALL_TIMEOUT", 1):
+            for faults, waits in ((["drop"], 1), (["hang"], 0)):
+                code, out, calls, log = self.run_script(R, title="[데이터셋검토] Star-Bench", body=DATASET_BODY, text=DATASET_TEXT,
+                                                        grounding=True, faults=faults)
+                self.assertEqual((code, len(calls), len(self.sleeps)), (0, 2, waits), (faults, log))
+                self.assertEqual(calls[0][1] == calls[1][1], faults == ["drop"])  # 시간 초과면 다음 모델로 넘어간다
+
+    def test_quota_messages_with_numbers_are_not_taken_for_an_overload(self) -> None:
+        code, _, _, log = self.run_script(R, title="[데이터셋검토] Star-Bench", body=DATASET_BODY, text=DATASET_TEXT,
+                                          quota_message="Quota exceeded, limit: 500. Please retry in 37.503s.")
+        self.assertEqual((code, self.sleeps), (0, []), log)
+
+    def test_the_time_limit_stops_new_calls_but_leaves_a_result(self) -> None:
+        with mock.patch.object(R, "GROUNDING_LIMIT", -1):
+            code, _, calls, log = self.run_script(R, title="[데이터셋검토] Star-Bench", body=DATASET_BODY, text=DATASET_TEXT, grounding=True)
+        self.assertEqual((code, [c[2] for c in calls]), (0, [False]), log)  # 검색 시도 시간이 끝나면 검색 없는 검토로 넘어간다
+        with mock.patch.object(R, "GROUNDING_LIMIT", -1), mock.patch.object(R, "TOTAL_LIMIT", -1):
+            code, out, calls, log = self.run_script(R, title="[데이터셋검토] Star-Bench", body=DATASET_BODY, text=DATASET_TEXT)
+        self.assertEqual((code, calls), (1, []), log)
+        self.assertIn("응답이 너무 늦었습니다", out)
+
+    def test_an_address_that_is_not_one_does_not_stop_the_review(self) -> None:
+        body = DATASET_BODY + "\n### 추가 설명\n\n약관: https://[TBD]/terms\n"
+        code, out, _, log = self.run_script(R, title="[데이터셋검토] Star-Bench", body=body, text=DATASET_TEXT)
+        self.assertEqual((code, XD.evidence_level(out)), (0, "공개 자료"), log)
+
     def test_all_keys_failing_leaves_an_explanation(self) -> None:
         code, out, _, _ = self.run_script(R, title="[데이터셋검토] Star-Bench", body=DATASET_BODY, text="", keys=(("GEMINI_API_KEY", "bad-key"),))
         self.assertEqual(code, 1)
         self.assertIn("검토 실패", out)
         self.assertNotIn("bad-key", out)
+
+    def test_a_cut_off_final_text_is_not_used(self) -> None:
+        from google.genai import types
+        reply = lambda text, reason: mock.Mock(text=text, candidates=[mock.Mock(finish_reason=reason)])  # noqa: E731
+        for reasons, expected in ((["MAX_TOKENS", "MAX_TOKENS"], (None, "")), (["MAX_TOKENS", "STOP"], ("글", "m"))):
+            with mock.patch.object(R, "generate_with_retry", side_effect=[reply("글", r) for r in reasons]), redirect_stderr(StringIO()):
+                self.assertEqual(R.run_final_pass(None, types, ["m"], "s", "u", "초안", []), expected)
 
     def test_paper_pdf_is_sent_to_the_model(self) -> None:
         text = "## 종합의견\n- **실험논문 여부** — 예\n- **개인정보** — 미포함\n- **저작권** — 문제없음\n\n본문"

@@ -20,7 +20,7 @@ NOW = datetime(2026, 12, 31, 9, tzinfo=timezone.utc)
 MRI = "https://arxiv.org/abs/2406.04318"
 REVIEW = f"""# 오픈 데이터셋 법적 리스크 검토
 
-**데이터셋:** VideoPhy
+> **대상 데이터셋** &nbsp;`VideoPhy`
 > **내부 검토 결과** &nbsp; 🟡 추가 검토 필요
 
 | 항목 | 확인 결과 | 내부 판단 | 판단 근거 |
@@ -66,6 +66,14 @@ class CheckTest(unittest.TestCase):
             self.assertEqual(self.check(url, {url: (status, "", "x")}), {"s": expected}, status)
         self.assertEqual(self.check(url, {url: TimeoutError()}), {"s": "unknown"})
         self.assertEqual(self.check("https://huggingface.co/datasets/a/b", {"/api/datasets/a/b": (401, "", "")}), {"s": "dead"})
+
+    def test_a_file_in_a_repository_is_checked_itself(self) -> None:
+        """저장소가 있어도 지어낸 LICENSE 파일 주소는 열리지 않는다."""
+        routes = {"/api/datasets/a/b": (200, "", "{}"), "/blob/main/README.md": (200, "", "x")}
+        for url, expected in (("https://huggingface.co/datasets/a/b", "ok"), ("https://huggingface.co/datasets/a/b/?x=1#y", "ok"),
+                              ("https://huggingface.co/datasets/a/b/blob/main/README.md", "ok"),
+                              ("https://huggingface.co/datasets/a/b/blob/main/NO_SUCH_LICENSE", "dead")):
+            self.assertEqual(self.check(url, routes), {"s": expected}, url)
 
     def test_an_invented_domain_is_dead_unless_our_own_dns_is_down(self) -> None:
         url = "https://no-such-host.example/x"
@@ -148,6 +156,10 @@ class AnnotateTest(unittest.TestCase):
         self.assertIn(f"<{MRI}> 의 실제 제목은 “k-Space”", line)
         self.assertEqual(XD.parse_review(out), XD.parse_review(REVIEW))
         self.assertIn("열리지 않는 링크 1개 — <https://dead.example/x>", C.annotate(REVIEW + "https://dead.example/x", UpdateTest.fake))
+
+    def test_papers_are_not_compared_when_the_dataset_name_is_unknown(self) -> None:
+        for name in ("확인 불가", ""):
+            self.assertNotIn("실제 제목", C.annotate(REVIEW.replace("`VideoPhy`", f"`{name}`"), UpdateTest.fake))
 
     def test_working_links_are_counted(self) -> None:
         ok = lambda url, _d: {"s": "ok" if "github" in url else "unknown"}  # noqa: E731

@@ -36,7 +36,7 @@ def install_fake_genai(captured: dict):
             return FakeResponse()
 
     class Client:
-        def __init__(self, api_key):
+        def __init__(self, api_key, http_options=None):
             self.models = Models()
 
     class Cfg:
@@ -146,7 +146,7 @@ class SuggestedSourceTest(unittest.TestCase):
                     raise suggestion
                 return pytypes.SimpleNamespace(text=suggestion if asked else text, model_version="m",
                                                candidates=[mock.Mock(finish_reason="STOP")])
-        modules["google.genai"].Client = lambda api_key: pytypes.SimpleNamespace(models=Models())
+        modules["google.genai"].Client = lambda api_key, http_options=None: pytypes.SimpleNamespace(models=Models())
         opened: list[str] = []
 
         def fetch(kind, args):
@@ -189,6 +189,13 @@ class SuggestedSourceTest(unittest.TestCase):
     def test_link_matching_ignores_harmless_differences(self) -> None:
         text = "[a](http://www.x.org/p/) [b](https://x.org/p#sec) [c](https://x.org/other) ![img](https://x.org/i.png)"
         self.assertEqual(R.mark_unread_links(text, ["https://x.org/p"]), (text.replace("[c]", "[c · 미조회]"), 1))
+        for written, read in (("https://arxiv.org/pdf/2406.04318v2.pdf", "https://arxiv.org/abs/2406.04318"),
+                              ("https://zenodo.org/record/12", "https://zenodo.org/records/12"),
+                              ("https://github.com/a/b.git", "https://github.com/a/b"),
+                              ("https://huggingface.co/datasets/a/b/tree/main", "https://huggingface.co/datasets/a/b"),
+                              ("https://en.wikipedia.org/wiki/Pile_(dataset)", "https://en.wikipedia.org/wiki/Pile_(dataset)")):
+            self.assertEqual(R.mark_unread_links(f"[a]({written})", [read])[1], 0, written)
+        self.assertEqual(R.mark_unread_links("[a](https://github.com/a/b/blob/main/LICENSE)", ["https://github.com/a/b"])[1], 1)
 
 
 class GroundingSwitchTests(unittest.TestCase):

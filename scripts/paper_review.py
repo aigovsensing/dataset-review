@@ -191,7 +191,7 @@ def source_read_level(source: PS.PaperSource, response, text: str, name: str) ->
         return PS.READ_PAGE
     # 직접 내려받은 페이지만 있는 경우, 제목이 보이지 않으면 이 논문의 페이지라고 볼 수 없다.
     title = PS._norm_title(name)
-    if any(title in PS._norm_title(page) for _, page in source.pages):
+    if title and any(title in PS._norm_title(page) for _, page in source.pages):
         return PS.READ_PAGE
     return PS.READ_NONE
 
@@ -301,7 +301,7 @@ def run_paper_review(title: str, body: str, api_key: str) -> str:
             "'/재검토' 댓글로 재시도하세요."
         )
 
-    client = genai.Client(api_key=api_key)
+    client = R.gemini_client(api_key)
     base_config = dict(
         system_instruction=system_prompt,
         temperature=0.2,

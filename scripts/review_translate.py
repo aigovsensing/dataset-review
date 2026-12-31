@@ -129,7 +129,7 @@ def _call_model(api_key: str, model: str, markdown: str) -> str:
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=api_key)
+    client = R.gemini_client(api_key)
     base = dict(system_instruction=TRANSLATE_SYSTEM_PROMPT, temperature=0.1, max_output_tokens=32768)
     try:
         cfg = types.GenerateContentConfig(**base, thinking_config=types.ThinkingConfig(thinking_budget=512))
@@ -144,6 +144,9 @@ def _strip_code_fence(text: str) -> str:
     return m.group(1).strip() if m else text.strip()
 
 
+MAX_REJECTED = 3  # 번역이 검증을 통과하지 못한 횟수. 모든 키·모델로 되풀이하면 작업 시간과 쿼터만 쓴다
+
+
 def translate_to_english(markdown: str, api_keys: list[tuple[str, str]]) -> tuple[str | None, str]:
     """한국어 검토 Markdown 을 영어로 번역. (번역문 또는 None, 사용 모델)을 반환한다.
 
@@ -151,6 +154,7 @@ def translate_to_english(markdown: str, api_keys: list[tuple[str, str]]) -> tupl
     """
     import dataset_review as R
 
+    rejected = 0
     for var_name, key in api_keys:
         for model in R.build_ungrounded_model_chain():
             try:
@@ -164,6 +168,9 @@ def translate_to_english(markdown: str, api_keys: list[tuple[str, str]]) -> tupl
             problems = validate_translation(markdown, en)
             if problems:
                 print(f"[diag] translate {model} 검증 실패 → 다음 모델: {'; '.join(problems)}", file=sys.stderr)
+                rejected += 1
+                if rejected >= MAX_REJECTED:
+                    return None, ""
                 continue
             print(f"[diag] translate ok model={model} chars={len(en)}", file=sys.stderr)
             return en, model
@@ -208,6 +215,8 @@ def key_rotation_note_en(failed_names: list[str], active_name: str = "") -> str:
 
 def english_failure_notice(exc: Exception) -> str:
     """실패 댓글의 영어 요약(원인 범주별). 상세 오류와 한국어 안내는 그 아래에 그대로 둔다."""
+    from dataset_review import TimeLimitError, is_connection_error
+
     code = getattr(exc, "code", None)
     msg = str(exc).lower()
     if code in (401, 403) or any(m in msg for m in ("unauthenticated", "permission_denied", "api key not valid")):
@@ -215,7 +224,7 @@ def english_failure_notice(exc: Exception) -> str:
     elif code == 429 or any(m in msg for m in ("resource_exhausted", "quota", "rate limit")):
         cause = ("**Cause: quota / rate limit exceeded (429).** The free daily quota of every configured API key is used up. "
                  "Retry after the quota resets, or switch to a paid tier / another key.")
-    elif code in (500, 502, 503, 504) or "unavailable" in msg:
+    elif code in (500, 502, 503, 504) or "unavailable" in msg or is_connection_error(exc) or isinstance(exc, TimeLimitError):
         cause = "**Cause: temporary Google server overload (503/500).** Please retry in a few minutes."
     else:
         cause = "**Cause: unexpected error.** See the details below or ask the maintainer."

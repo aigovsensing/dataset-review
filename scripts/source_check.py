@@ -98,8 +98,9 @@ def check(url: str, datasets: list[str]) -> dict:
             if status == 200 and title:
                 return {"s": "ok", "title": title, "seen": sorted(datasets),
                         "no": sorted(d for d in datasets if not mentions(d, f"{title} {abstract}"))}
-        else:  # Hugging Face 는 웹페이지보다 API 의 호출 한도가 넉넉하다
-            target = f"https://huggingface.co/api/datasets/{args[0]}?expand[]=gated" if kind == "hf" else url
+        else:  # Hugging Face 는 웹페이지보다 API 의 호출 한도가 넉넉하다. 저장소 안의 파일 주소는 그 파일을 확인해야 한다
+            card = kind == "hf" and re.sub(r"[?#].*$", "", url).rstrip("/").endswith("/" + args[0])
+            target = f"https://huggingface.co/api/datasets/{args[0]}?expand[]=gated" if card else url
             status, _, _ = es.http_get(target, max_bytes=2_000)
     except es.NoSuchHost:  # 지어낸 주소. 이쪽 DNS 가 통째로 고장 난 경우와 구분하려고 확실한 주소도 확인한다
         return {"s": "dead" if _dns_works() else "unknown"}
@@ -117,7 +118,7 @@ def problems(links: list[str], dataset: str, known: dict[str, dict]) -> list[dic
         entry = known.get(url) or {}
         if entry.get("s") == "dead":
             out.append({"url": url, "kind": DEAD})
-        elif dataset in (entry.get("no") or ()):
+        elif dataset and dataset in (entry.get("no") or ()):
             out.append({"url": url, "kind": PAPER, "title": entry["title"]})
     return out
 
@@ -173,7 +174,7 @@ def annotate(review: str, check=check) -> str:
     """검토 본문의 판정 아래에 출처 확인 결과를 한 줄 넣는다. 확인할 링크가 없으면 본문을 그대로 돌려준다."""
     from export_dataset_reviews import parse_review  # 집계 모듈과의 순환을 피해 여기서 불러온다
 
-    dataset = parse_review(review)["dataset"]
+    dataset = parse_review(review)["dataset"].replace("확인 불가", "")
     links = extract_links(review)[:MAX_IN_REVIEW]
     if not links or not _BANNER_RE.search(review):
         return review

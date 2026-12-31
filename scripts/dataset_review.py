@@ -682,10 +682,13 @@ def strip_preamble(text: str) -> str:
     """
     # 보고서는 '## 종합의견' 으로 시작한다(없으면 '## 1.'). 줄 시작 여부와 무관하게
     # (예: "...format.## 종합의견") 모두 찾아 마지막(최종 재작성본)부터를 보고서로 사용한다.
-    for pat in (r"##[ \t]+종합의견", r"##[ \t]+1\."):
-        matches = list(re.finditer(pat, text))
-        if matches:
-            return text[matches[-1].start():].strip()
+    # 다시 쓰다가 끊긴 사본이면 온전한 앞의 것을 쓴다(섹션이 가장 많은 것, 같으면 마지막).
+    for pat in (r"(?<!#)##[ \t]+종합의견", r"(?<!#)##[ \t]+1\."):
+        starts = [m.start() for m in re.finditer(pat, text)]
+        if starts:
+            parts = [text[a:b] for a, b in zip(starts, [*starts[1:], len(text)])]
+            sections = [len(set(re.findall(r"(?<!#)##[ \t]+(\d)\.", part))) for part in parts]
+            return parts[max(range(len(parts)), key=lambda i: (sections[i], i))].strip()
     return text
 
 
@@ -698,6 +701,7 @@ def sanitize_markdown(text: str) -> str:
     """
     text = re.sub(r"-{4,}", "---", text)
     text = re.sub(r"={4,}", "===", text)
+    text = re.sub(r"[^\S\n]{40,}", " ", text)  # 공백 폭주. 뒤의 정규식들이 아주 느려진다
     text = re.sub(r"\n{4,}", "\n\n\n", text)
     return text
 
@@ -839,9 +843,10 @@ def _split_value_basis(rest: str) -> tuple[str, str]:
 
 
 # '## 1. 요약 결론' 의 항목 불릿: "- **라이선스** — 확인 결과: … / 내부 판단: … / 판단 근거: …"
-# 들여쓰기 허용, 구분자는 em/en 대시만(하이픈 제외 — 별도 볼드 줄 다음 불릿의 '-' 를
-# 구분자로 삼아 항목을 삼키는 것을 방지), 대시 주변은 [ \t] 로 제한(줄바꿈 미포함).
-_YOYAK_BULLET_RE = re.compile(r"^[ \t]*[-*][ \t]+\*\*(.+?)\*\*[ \t]*[—–][ \t]*(.+)$", re.MULTILINE)
+# 들여쓰기와 하이픈·콜론 구분자도 허용한다. 구분자 주변은 [ \t] 로 제한해, 별도 볼드 줄 다음 불릿의 '-' 를
+# 구분자로 삼아 항목을 삼키지 않게 한다.
+_YOYAK_BULLET_RE = re.compile(
+    r"^[ \t]*[-*][ \t]+\*\*(.+?)\*\*[ \t]*(?:[—–:：-][ \t]*|(?=확인\s*결과))(.+)$", re.MULTILINE)
 
 
 def _summary_table(verdict_line: str, items: list[tuple[str, str, str, str]]) -> str:
@@ -884,7 +889,7 @@ def summary_from_yoyak(section1_body: str, verdict_line: str) -> str:
     items: list[tuple[str, str, str, str]] = []
     seen: set[str] = set()
     for m in _YOYAK_BULLET_RE.finditer(section1_body):
-        label, rest = m.group(1).strip(), m.group(2).strip()
+        label, rest = m.group(1).strip().rstrip(":： "), m.group(2).strip()
         key = _item_key(label)  # 알려진 검토 항목만 행으로 인정(판정/잡음 불릿 배제)
         if not key or key in seen:
             continue
@@ -981,7 +986,7 @@ def restructure_review(text: str, name: str) -> str:
     # 복사했을 때 HTML 태그가 그대로 노출되어 지저분했다.
     banner = (
         f"{REVIEW_TITLE}\n\n"
-        f"> **대상 데이터셋** &nbsp;`{name or '확인 불가'}`\n"
+        f"> **대상 데이터셋** &nbsp;`{(name or '').replace('`', '').strip() or '확인 불가'}`\n"
         f"> **내부 검토 결과** &nbsp;{verdict_line}\n"
     )
 
@@ -996,7 +1001,8 @@ def restructure_review(text: str, name: str) -> str:
     lead_raw = text[: matches[0].start()].strip()
     sec1_end = matches[1].start() if len(matches) > 1 else len(text)
     table = summary_from_yoyak(text[matches[0].end():sec1_end], verdict_line)
-    table_from_section1 = bool(table)  # 표를 '1. 요약 결론' 에서 만들었는가(=그 섹션은 중복)
+    # 표를 '1. 요약 결론' 에서 온전히 만들었으면 그 섹션은 중복이다. 읽지 못한 항목이 있으면 섹션도 남겨 내용을 잃지 않는다.
+    table_from_section1 = bool(table) and table.count("\n| ") >= 5
     if not table:
         table = summary_from_opinion(lead_raw, verdict_line)
     if table:
@@ -1011,7 +1017,7 @@ def restructure_review(text: str, name: str) -> str:
         num, sec_title = m.group(1), m.group(2).strip()
         start = m.end()
         end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
-        body = text[start:end].strip().strip("-").strip()
+        body = re.sub(r"\A(?:\s*-{3,}[ \t]*(?:\n|\Z))+|(?:\n[ \t]*-{3,}\s*)+\Z", "", text[start:end]).strip()  # 앞뒤 구분선만 제거
         icon = icons.get(num, "📄")
         if num == "1":
             # '1. 요약 결론' = 상단 종합의견 표의 원천. 표를 이 섹션에서 만들었으면 중복이라 생략.
@@ -1038,10 +1044,35 @@ def restructure_review(text: str, name: str) -> str:
 
 # 같은 모델을 재시도할 가치가 있는 일시적 서버 오류. (429/쿼터는 여기서 재시도하지 않고
 #  build_model_chain 의 '다음 모델 폴백'으로 처리한다 — 일일 쿼터는 대기해도 회복되지 않으므로.)
-_RETRIABLE_MARKERS = ("503", "500", "502", "504", "UNAVAILABLE", "high demand", "INTERNAL")
+_RETRIABLE_RE = re.compile(r"\b50[0234]\b|UNAVAILABLE|high demand|INTERNAL")
 
 # 쿼터 소진(429) 또는 모델 사용 불가(404/미지원) → 다른 모델로 폴백해야 하는 오류
 _FALLBACK_MARKERS = ("429", "resource_exhausted", "quota", "404", "not_found", "not found", "not supported")
+
+CALL_TIMEOUT = 300       # 초. 응답이 없는 연결 하나가 작업 제한 시간(45분)을 모두 쓰지 않게 한다
+GROUNDING_LIMIT = 1200   # 초. 검색 그라운딩 시도에 쓰는 시간. 넘으면 검색 없는 검토로 넘어간다
+TOTAL_LIMIT = 2200       # 초. 이 시간이 지나면 새 호출을 하지 않고, 남은 시간에 결과나 실패 안내를 남긴다
+_STARTED = time.monotonic()
+_time_limit = TOTAL_LIMIT
+
+
+class TimeLimitError(RuntimeError):
+    """검토 제한 시간을 넘겨 더 호출하지 않는다."""
+
+
+def gemini_client(api_key: str):
+    from google import genai
+
+    return genai.Client(api_key=api_key, http_options={"timeout": CALL_TIMEOUT * 1000})
+
+
+def is_connection_error(exc: Exception) -> bool:
+    """응답을 받지 못하고 끊기거나 시간이 초과된 오류. SDK 가 쓰는 HTTP 라이브러리에 상관없이 이름으로 알아본다."""
+    return isinstance(exc, (ConnectionError, TimeoutError)) or any(c.__name__ == "TransportError" for c in type(exc).__mro__)
+
+
+def is_timeout(exc: Exception) -> bool:
+    return isinstance(exc, TimeoutError) or any(c.__name__ == "TimeoutException" for c in type(exc).__mro__)
 
 
 def is_transient(exc: Exception) -> bool:
@@ -1052,8 +1083,9 @@ def is_transient(exc: Exception) -> bool:
     소진되면 다른 모델로 넘어가는 것이 성공 확률이 높다.
     """
     code = getattr(exc, "code", None)
-    msg = str(exc)
-    return code in (500, 502, 503, 504) or any(m in msg for m in _RETRIABLE_MARKERS)
+    if isinstance(code, int):  # 상태 코드가 있으면 그것만 본다. 429 본문의 "limit: 500" 을 서버 과부하로 착각하지 않게 한다
+        return code in (500, 502, 503, 504)
+    return is_connection_error(exc) or bool(_RETRIABLE_RE.search(str(exc)))
 
 
 def is_fallbackable(exc: Exception) -> bool:
@@ -1078,6 +1110,8 @@ def fallback_reason_tag(exc: Exception) -> str:
         return "429 무료 쿼터 소진"
     if code == 404 or any(m in msg for m in ("not_found", "not found", "not supported")):
         return "404 모델 미지원/불가"
+    if is_connection_error(exc):
+        return "연결 끊김/시간 초과"
     if is_transient(exc):
         return "503 일시 과부하"
     return type(exc).__name__
@@ -1134,15 +1168,18 @@ def generate_with_retry(client, model, contents, config, attempts: int = 4, base
     폴백한다(is_fallbackable 가 일시적 오류를 폴백 대상에 포함).
 
     기본 4회(대기 5s→10s→20s, 최대 ~35s)로 짧은 데모 과부하 스파이크를 흡수한다.
+    시간 초과는 이미 CALL_TIMEOUT 을 기다린 것이므로 같은 모델을 다시 부르지 않고 다음 모델로 넘어간다.
     """
     delay = base_delay
     last_exc: Exception | None = None
     for i in range(attempts):
+        if time.monotonic() - _STARTED > _time_limit:
+            raise TimeLimitError("검토 제한 시간을 넘겨 더 시도하지 않았습니다.") from last_exc
         try:
             return client.models.generate_content(model=model, contents=contents, config=config)
         except Exception as exc:  # noqa: BLE001 - 재시도 판단 후 마지막에 재발생
             last_exc = exc
-            if not is_transient(exc) or i == attempts - 1:
+            if not is_transient(exc) or is_timeout(exc) or i == attempts - 1:
                 raise
             print(
                 f"일시적 오류로 재시도 ({i + 1}/{attempts - 1}), {delay:.0f}s 대기: {str(exc)[:120]}",
@@ -1183,7 +1220,7 @@ def run_final_pass(client, types, final_models, system_prompt, base_user_prompt,
 
     1차(그라운딩) 패스가 만든 근거 초안(grounded_draft, `[N](url)` 인용 포함)과 확정된
     출처 목록을 사실 근거로 넘겨, 최종 모델(3.x)이 [출력 형식]에 맞춰 최종 검토를 쓴다.
-    성공하면 (텍스트, 사용모델), 전 모델 실패하면 (None, "") 를 반환한다(→ 1차 결과로 폴백).
+    성공하면 (텍스트, 사용모델), 전 모델이 실패하거나 끝까지 쓰지 못하면 (None, "") 를 반환한다(→ 1차 결과로 폴백).
     """
     if not final_models:
         return None, ""
@@ -1226,9 +1263,9 @@ def run_final_pass(client, types, final_models, system_prompt, base_user_prompt,
                     f"finish_reason={fr} text_chars={len(t)}",
                     file=sys.stderr,
                 )
-                if t:  # 잘렸더라도(text 존재) 채택 — 1차 결과보다 신세대 품질 우선.
+                if t and "MAX_TOKENS" not in fr:  # 잘린 글은 뒤 섹션이 사라지므로 온전한 1차 결과가 낫다
                     return t, cand
-            # text 가 계속 비면 다음 모델로.
+            # 계속 비거나 잘리면 다음 모델로.
         except Exception as exc:  # noqa: BLE001 - 실패 시 다음 최종 모델로 폴백
             print(
                 f"[diag] final_pass model={cand} 실패({type(exc).__name__}: {str(exc)[:80]})",
@@ -1266,7 +1303,7 @@ def run_review(title: str, body: str, api_key: str) -> str:
 
     user_prompt = build_user_prompt(title, fields)
 
-    client = genai.Client(api_key=api_key)
+    client = gemini_client(api_key)
     # Google 검색 그라운딩만 사용한다. 과거 url_context 도구(대용량 논문 PDF 직접 읽기)와
     # arXiv 초록 프롬프트 주입을 시도했으나, 각각 빈 응답·출력 반복 루프를 유발해 무료 티어
     # 검토가 실패했다. 검색 그라운딩 단독이 가장 안정적이라 이 방식으로 고정한다.
@@ -1535,7 +1572,7 @@ def should_try_ungrounded_fallback(exc: Exception) -> bool:
     모든 키가 인증에 실패한 경우에는 이 폴백을 실행하지 않는다.
     """
     code = getattr(exc, "code", None)
-    return code in (404, 429, 500, 502, 503, 504) or is_fallbackable(exc)
+    return code in (404, 429, 500, 502, 503, 504) or isinstance(exc, TimeLimitError) or is_fallbackable(exc)
 
 
 def build_external_search_query(title: str, fields: dict[str, str]) -> str:
@@ -1730,7 +1767,11 @@ def suggested_evidence(client, types, models: list[str], name: str, fields: dict
             print(f"[diag] suggested_sources {model} 실패({type(exc).__name__})", file=sys.stderr)
             continue
         urls = [u.rstrip(".,;:)]'\"") for u in ES.URL_RE.findall(answer)]
-        found = ES.fetch_suggested(urls, known)
+        try:
+            found = ES.fetch_suggested(urls, known)
+        except Exception as exc:  # noqa: BLE001 - 보조 단계이므로 실패해도 검토는 계속한다
+            print(f"[diag] suggested_sources 조회 실패({type(exc).__name__})", file=sys.stderr)
+            found = []
         print(f"[diag] suggested_sources proposed={len(urls)} fetched={len(found)}", file=sys.stderr)
         _SUGGESTED_CACHE[key] = found
         return found
@@ -1738,11 +1779,17 @@ def suggested_evidence(client, types, models: list[str], name: str, fields: dict
 
 
 UNVERIFIED_LINK = "미조회"
-_MD_LINK_RE = re.compile(r"(?<!!)\[([^\]\n]+)\]\((https?://[^)\s]+)\)")
+_MD_LINK_RE = re.compile(r"(?<!!)\[([^\]\n]+)\]\((https?://(?:[^()\s]|\([^()\s]*\))+)\)")
 
 
 def _link_key(url: str) -> str:
-    return re.sub(r"^https?://(?:www\.)?", "", url.split("#")[0]).rstrip("/").lower()
+    """같은 자료를 가리키는 주소의 표기 차이(버전·PDF·기본 브랜치 등)를 없앤 값."""
+    key = re.sub(r"^https?://(?:www\.)?", "", url.split("#")[0]).rstrip("/").lower()
+    key = re.sub(r"^arxiv\.org/(?:abs|pdf|html)/(.+?)(?:\.pdf)?$", lambda m: "arxiv:" + re.sub(r"v\d+$", "", m.group(1)), key)
+    key = re.sub(r"^zenodo\.org/record/", "zenodo.org/records/", key)
+    if re.match(r"(?:github\.com|huggingface\.co/datasets)/", key):
+        key = re.sub(r"(?:\.git|/tree/(?:main|master))$", "", key)
+    return key
 
 
 def mark_unread_links(text: str, read_urls: list[str]) -> tuple[str, int]:
@@ -1804,7 +1851,7 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
     models = build_ungrounded_model_chain()
     if not models:
         raise RuntimeError("GEMINI_UNGROUNDED_MODELS에 사용할 모델이 없습니다.")
-    client = genai.Client(api_key=api_key)
+    client = gemini_client(api_key)
     primary = primary + suggested_evidence(client, types, models, name, fields, primary)
     lawsuits = lookup_lawsuits(name, fields)
     evidence = primary + (lawsuits or []) + cse
@@ -1865,7 +1912,7 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
             truncated = output_truncated(response)
             sources = [(item_title, url) for item_title, url, _ in evidence]
             text = sanitize_markdown(strip_preamble(text))
-            text = linkify_bracket_citations(text, sources)
+            text = separate_adjacent_citations(linkify_bracket_citations(text, sources))
             text = restructure_review(text, name)
             if not litigation_searched:
                 text = mark_litigation_unverified(text, none_phrase)
@@ -1898,8 +1945,8 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
                 warning += ("  \n> 소송은 미국 소송 기록(CourtListener)만 데이터셋 이름으로 조회했습니다. "
                             "미국 외 소송과 공개되지 않은 기록은 포함되지 않습니다.")
             if unread_links:
-                warning += (f"  \n> 본문에서 `{UNVERIFIED_LINK}`로 표시된 링크 {unread_links}개는 AI 가 기억으로 적은 주소이며, "
-                            "이번 검토에서 열어 확인하지 않았습니다.")
+                warning += (f"  \n> 본문에서 `{UNVERIFIED_LINK}`로 표시된 링크 {unread_links}개는 AI 가 기억으로 적었거나 "
+                            "요청에 있던 주소이며, 이번 검토에서 열어 확인하지 않았습니다.")
             header = f"> 🤖 **검토 모델 ({mode})** &nbsp;`{resolved}`"
             source_details = ""
             if sources:
@@ -1944,6 +1991,9 @@ def classify_failure(exc: Exception, api_key: str = "", var_name: str = "") -> s
         "_(Secret 값은 보안을 위해 표시하지 않습니다.)_"
     )
 
+    if is_connection_error(exc) or isinstance(exc, TimeLimitError):
+        return ("**원인: Gemini 서버와의 연결이 끊기거나 응답이 너무 늦었습니다.** API 키·쿼터 문제가 아니라 일시적인 장애입니다. "
+                "잠시 후 `/재검토` 댓글로 재시도하세요.") + key_note
     if is_transient(exc):
         base_msg = (
             "**원인: Gemini 서버의 일시적 과부하(503/500).** API 키·쿼터 문제가 아니라 "
@@ -1984,6 +2034,7 @@ def classify_failure(exc: Exception, api_key: str = "", var_name: str = "") -> s
 
 
 def main() -> int:
+    global _time_limit
     import review_translate as RT  # 영어 요청 지원(번역·합성)
 
     output_path = Path(os.environ.get("REVIEW_OUTPUT", "review.md"))
@@ -2010,6 +2061,8 @@ def main() -> int:
     active_var = ""
 
     skip_grounding = grounding_disabled()
+    allow_plain = skip_grounding
+    _time_limit = GROUNDING_LIMIT
     if skip_grounding:
         print("[diag] GEMINI_GROUNDING=off → 그라운딩 시도를 건너뛰고 PLAIN + 1차 자료 조회로 진행합니다.",
               file=sys.stderr)
@@ -2023,6 +2076,7 @@ def main() -> int:
             break  # 성공 시 다중 키 루프 즉시 탈출
         except Exception as exc:  # noqa: BLE001
             last_exc = exc
+            allow_plain = allow_plain or should_try_ungrounded_fallback(exc)
             used_key = key
             used_var = var_name
             failed_vars.append(var_name)
@@ -2034,7 +2088,9 @@ def main() -> int:
 
     # 모든 키의 그라운딩 호출이 실패한 경우에만, 같은 키들을 다시 순회하며 검색 도구 없는
     # PLAIN 생성을 최후 수단으로 시도한다. 인증·입력·코드 오류는 무근거 결과로 덮지 않는다.
-    if not result and last_exc and should_try_ungrounded_fallback(last_exc):
+    # 한 키라도 쿼터·서버 문제로 실패했으면 그 키는 PLAIN 에 쓸 수 있다(마지막 키가 폐기된 키여도 마찬가지다).
+    _time_limit = TOTAL_LIMIT
+    if not result and last_exc and allow_plain:
         print("[diag] 모든 그라운딩 시도 실패 → 무그라운딩 PLAIN 최후 폴백을 시작합니다.", file=sys.stderr)
         for var_name, key in api_keys:
             try:
@@ -2085,6 +2141,7 @@ def main() -> int:
     if RT.wants_english(body):
         # 영어 요청: 한국어 정본을 영어로 번역해 위에 두고, 한국어 원문은 접어서 함께 게시한다
         # (대시보드·CSV 집계는 한국어 원문을 파싱한다). 번역 실패 시 한국어 정본만 게시.
+        output_path.write_text(enforce_length_limit(result + ko_note), encoding="utf-8")  # 번역이 오래 걸려 끊겨도 검토는 남긴다
         en, _model = RT.translate_to_english(result, api_keys)
         if en:
             result = RT.compose_bilingual(en + RT.key_rotation_note_en(failed_vars, active_var), result + ko_note)
