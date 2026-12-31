@@ -38,6 +38,7 @@ python3 -m unittest discover -s tests -p "test_*.py"
 | `test_license_check.py` | 비교할 저장소 선택, 라이선스 비교 결과, 변경 기록과 조회 실패 시 이전 값 유지 |
 | `test_workflow_steps.py` | 검토 워크플로의 셸 단계를 가짜 `gh` 로 실제 실행 — 성공·실패·중단 어느 경우에도 이슈에 결과와 올바른 라벨이 남음 |
 | `test_export_pipeline.py` | 댓글 일괄 조회와 대체 경로, 비정상 감소 차단, 푸시 충돌 재시도(로컬 git 원격), 자동 재시도 대상 선정 |
+| `test_document_links.py` | 문서의 상대 링크가 실제 파일과 제목을 가리키는지 확인 |
 | `test_color_contrast.py` | 두 테마의 글자·배경 명암비(WCAG AA) |
 | `test_homepage_smoke.py` | 실제 Chrome 으로 모든 메뉴와 표의 정렬·필터·공유 링크·CSV, 휴대폰 폭에서 가로 넘침이 없는지 확인(Chrome 이 없으면 건너뜀) |
 
@@ -49,7 +50,7 @@ CI 가 통과한 PR 만 병합하세요.
 
 ## 참고
 
-- 검토 지침(시스템 프롬프트)은 `prompt-book/system_prompt_dataset_review.md` 에서 수정할 수 있습니다.
+- 검토 지침(시스템 프롬프트)은 `prompt-book/system_prompt_dataset_review_base.md` 에서 수정할 수 있습니다.
 - Gemini의 Google 검색 그라운딩을 사용하므로 검토 결과에는 참조한 공식 출처 URL이 함께 첨부됩니다.
   그라운딩을 쓸 수 없으면(무료 키) 요청 URL·공개 API 에서 직접 조회한 자료가 근거로 첨부됩니다.
   환경변수: `GEMINI_GROUNDING=off`(그라운딩 시도 생략), `EVIDENCE_PRIMARY_SOURCES=0`(1차 자료 조회 끄기),

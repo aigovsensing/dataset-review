@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         ## Open dataset legal-risk review request
-        Fill in the information below and the automated review agent (Gemini + Google Search) will review
+        Fill in the information below and the automated review agent (Gemini) will look up public sources and review
         **license / data creation & collection method / personal information**, then post the result
         as a comment on this issue — **in English** (the Korean original is included in a collapsed section).
 
