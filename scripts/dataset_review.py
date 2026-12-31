@@ -189,6 +189,7 @@ def grounding_disabled(environ: dict[str, str] | None = None) -> bool:
 
 def key_rotation_note(failed_names: list[str], active_name: str = "") -> str:
     """Build a GitHub-comment-safe key rotation audit using names only."""
+    failed_names = [name for name in failed_names if name != active_name]  # 검색은 막혔지만 검토는 쓴 키
     if not failed_names:
         return ""
     failed = ", ".join(f"`{name}`" for name in failed_names)
@@ -197,6 +198,24 @@ def key_rotation_note(failed_names: list[str], active_name: str = "") -> str:
         "\n\n> 🔑 **Gemini API 키 전환 내역:** " + failed + outcome
         + " 비밀값은 보안을 위해 표시하지 않습니다."
     )
+
+
+def failed_keys_note(exc: Exception, failed_names: list[str]) -> str:
+    """실패 댓글의 키 내역. 키가 하나면 바로 위 원인 안내에 이미 적혀 있고, 입력이 빠진 실패는 키와 무관하다."""
+    return "" if len(failed_names) < 2 or isinstance(exc, MissingInputError) else key_rotation_note(failed_names)
+
+
+def require_input(name: str, fields: dict[str, str]) -> None:
+    """데이터셋 명칭도 URL 도 전혀 없는 이슈는 검토할 수 없다. API 를 호출하기 전에 끝내 무료 쿼터 낭비를 막는다."""
+    if not name and not any(
+        fields.get(k)
+        for k in ("related_datasets", "paper_urls", "dataset_repo_url", "code_repo_url", "homepage_url", "litigation_url")
+    ):
+        raise MissingInputError(
+            "검토할 데이터셋 정보가 없습니다 (명칭·URL 모두 미입력). "
+            "Gemini API 를 호출하지 않고 종료했습니다. "
+            "이슈 폼 항목을 채워 이슈를 수정한 뒤 '/재검토' 댓글을 달아 재시도하세요."
+        )
 
 
 def should_rotate_api_key(exc: Exception) -> bool:
@@ -344,21 +363,24 @@ NOTES_RULE = (
 
 
 def build_user_prompt(title: str, fields: dict[str, str], litigation_searched: bool = True,
-                      none_phrase: str = LITIGATION_UNVERIFIED) -> str:
+                      none_phrase: str = LITIGATION_UNVERIFIED, can_search: bool = True) -> str:
     """검토 요청 프롬프트를 만든다.
 
     litigation_searched=False 는 소송을 웹검색할 수 없는 실행(PLAIN 폴백)이라는 뜻이다. 이때는 검색을
     했다는 전제의 '해당 없음 (검색 결과 …)' 대신 none_phrase('확인 불가 …' 등)로 쓰게 한다.
+    can_search=False 는 모델에게 검색 도구가 없다는 뜻이다. 검색하라는 지시를 남기면 하지 않은 검색을 했다고 적는다.
     """
     name = derive_dataset_name(title, fields)
 
     lines = [
         "다음 오픈 데이터셋에 대해 시스템 지침에 따라 법적 리스크를 검토하라.",
-        "제공된 Google 검색 도구로 공식 자료(공식 홈페이지·LICENSE·Terms·논문·GitHub·Hugging Face)를 "
-        "직접 확인한 뒤 판단하라. 아래 제공된 URL 을 우선 근거로 활용하고, 인용 시 출처 URL 을 "
-        "함께 제시한다.",
+        ("제공된 Google 검색 도구로 공식 자료(공식 홈페이지·LICENSE·Terms·논문·GitHub·Hugging Face)를 "
+         "직접 확인한 뒤 판단하라. 아래 제공된 URL 을 우선 근거로 활용하고, 인용 시 출처 URL 을 "
+         "함께 제시한다.") if can_search else
+        ("이번 실행에는 검색 도구가 없다. 아래에 함께 제공하는 근거 자료만 읽고 판단하라. "
+         "검색했다거나 원문을 열어 보았다고 쓰지 마라."),
         "",
-        f"- 데이터셋 명칭: {name or '(미입력 — 검색으로 확인)'}",
+        f"- 데이터셋 명칭: {name or ('(미입력 — 검색으로 확인)' if can_search else '(미입력 — 근거 자료에서 확인)')}",
     ]
     if fields.get("related_datasets"):
         lines.append(f"- 관련 / 원본 데이터셋: {fields['related_datasets']}")
@@ -389,9 +411,10 @@ def build_user_prompt(title: str, fields: dict[str, str], litigation_searched: b
     if fields.get("litigation_url"):
         lines.append(
             "\n[중요] 관련 소송 URL 이 제공되었다. 이 데이터셋은 해당 소송과 연관된 것으로 검토 요청되었으므로, "
-            "출력의 '3. 소송 리스크' 섹션을 **절대 '해당 없음'으로 표기하지 말 것.** 위 사건명(추정)으로 Google 검색을 "
-            "수행해 사건 개요(사건명·법원·사건번호·원고·피고·상태)와, 이 데이터셋이 소송에서 어떻게 문제되는지를 "
-            "조사·보고하라. 검색으로 소장 원문을 확인하지 못한 항목은 그 항목만 '확인 불가'로 표기하되, "
+            "출력의 '3. 소송 리스크' 섹션을 **절대 '해당 없음'으로 표기하지 말 것.** "
+            + ("위 사건명(추정)으로 Google 검색을 수행해 " if can_search else "제공된 근거 자료에서 ") +
+            "사건 개요(사건명·법원·사건번호·원고·피고·상태)와, 이 데이터셋이 소송에서 어떻게 문제되는지를 "
+            "조사·보고하라. 소장 원문을 확인하지 못한 항목은 그 항목만 '확인 불가'로 표기하되, "
             "**사건 개요와 '근거 강도'(강/중/약, 판단 불가 시 '확인 불가')는 반드시 포함한다.** "
             "조사 결과 이 데이터셋과 소송의 연관성이 실제로 확인되지 않으면 '해당 없음'이 아니라 "
             "'소송과의 직접 연관성 미확인 — 근거: …'로 사유를 명시하고, 제공된 사건 개요는 그대로 보고한다."
@@ -424,8 +447,12 @@ def build_user_prompt(title: str, fields: dict[str, str], litigation_searched: b
         "",
         "[자의적 해석 금지 — 신뢰성 필수] 근거 없는 해석·요약을 사실처럼 쓰지 말 것. 큰따옴표 원문 인용은 "
         "출처에 그 문장이 실제로 있을 때만 사용하고, 없으면 지어내지 말고 '확인 불가'로 둔다. 사용자 입력"
-        "(prompt)은 근거가 아니다. **사실을 주장하는 모든 문장(확인 결과 포함) 끝에 실제 출처 URL 을 "
-        "`([출처](URL))` 로 붙여** 근거를 밝힌다(뒷받침 출처 없으면 '확인 불가').",
+        "(prompt)은 근거가 아니다. " + (
+            "**사실을 주장하는 모든 문장(확인 결과 포함) 끝에 실제 출처 URL 을 "
+            "`([출처](URL))` 로 붙여** 근거를 밝힌다(뒷받침 출처 없으면 '확인 불가')." if can_search else
+            "**[출처 표기 — 시스템 지침보다 우선] 사실을 주장하는 모든 문장(확인 결과·판단 근거 포함) 끝에 그 사실이 적힌 "
+            "근거 자료의 번호를 `[N]` 으로만 붙인다.** `([출처](URL))` 형태의 링크는 쓰지 않는다. 번호는 자동으로 링크가 된다. "
+            "뒷받침하는 자료가 없으면 번호 없이 '확인 불가'로 적는다."),
         "",
         "출력은 시스템 지침의 [출력 형식]을 정확히 따른다.",
     ]
@@ -500,6 +527,11 @@ def linkify_bracket_citations(text: str, sources: list[tuple[str, str]]) -> str:
         return m.group(0)
 
     return _BRACKET_CITE_RE.sub(_repl, text)
+
+
+def drop_unknown_citations(text: str, total: int) -> str:
+    """근거 목록에 없는 번호(`[9]`)는 모델이 지어낸 것이다. 확인된 인용처럼 보이지 않게 지운다."""
+    return re.sub(r"[ \t]?" + _BRACKET_CITE_RE.pattern, lambda m: m.group(0) if int(m.group(1)) <= total else "", text)
 
 
 def render_sources(sources: list[tuple[str, str]]) -> str:
@@ -693,7 +725,7 @@ def insert_grounding_citations(raw_text: str, response) -> str:
 MAX_COMMENT_CHARS = 64000
 TRUNCATED_NOTICE = (
     "\n\n---\n> ⚠️ 검토 내용이 GitHub 댓글 길이 제한(65,536자)을 초과하여 "
-    "이후 내용이 생략되었습니다. 전체 내용은 검토 로그를 참고하세요."
+    "이후 내용이 생략되었습니다. 뒷부분이 필요하면 `/재검토` 댓글로 다시 작성하세요."
 )
 
 
@@ -1128,6 +1160,10 @@ class NoReviewError(RuntimeError):
     """모든 모델이 빈 답을 주거나 판정 없는 글(거절·중단)만 썼다. 게시하면 검토가 끝난 것으로 보이므로 실패로 다룬다."""
 
 
+class MissingInputError(RuntimeError):
+    """이슈에 검토할 대상이 적혀 있지 않다. 키를 바꾸거나 다시 시도해도 같다."""
+
+
 class TimeLimitError(RuntimeError):
     """검토 제한 시간을 넘겨 더 호출하지 않는다."""
 
@@ -1367,19 +1403,7 @@ def run_review(title: str, body: str, api_key: str) -> str:
     system_prompt = system_prompt_path.read_text(encoding="utf-8")
     name = derive_dataset_name(title, fields)
 
-    # ── 입력 사전 검증 (Gemini 무료 쿼터 절약) ─────────────────────────────
-    # 데이터셋 명칭도 URL 도 전혀 없는 이슈는 의미 있는 검토가 불가능하므로,
-    # API 를 호출하지 않고 즉시 실패 처리하여 무료 쿼터 낭비를 막는다.
-    if not name and not any(
-        fields.get(k)
-        for k in ("related_datasets", "paper_urls", "dataset_repo_url", "code_repo_url", "homepage_url", "litigation_url")
-    ):
-        raise RuntimeError(
-            "검토할 데이터셋 정보가 없습니다 (명칭·URL 모두 미입력). "
-            "Gemini API 를 호출하지 않고 종료했습니다. "
-            "이슈 폼 항목을 채워 이슈를 수정한 뒤 '/재검토' 댓글을 달아 재시도하세요."
-        )
-
+    require_input(name, fields)
     user_prompt = build_user_prompt(title, fields)
 
     client = gemini_client(api_key)
@@ -1887,20 +1911,19 @@ def _link_key(url: str) -> str:
 
 
 def mark_unread_links(text: str, read_urls: list[str]) -> tuple[str, int]:
-    """이번 검토에서 열어 보지 않은 주소의 링크에 '미조회'를 붙인다. (본문, 표시한 링크 수)
+    """이번 검토에서 열어 보지 않은 주소의 링크에 '미조회'를 붙인다. (본문, 표시한 주소 수)
 
     모델이 기억으로 적은 주소는 그럴듯해도 존재하지 않을 수 있고(표본의 10%), 존재해도 내용을 확인한 것은 아니다.
     """
     known = {_link_key(u) for u in read_urls}
-    count = 0
+    unread: set[str] = set()
 
     def repl(m: re.Match) -> str:
-        nonlocal count
-        if _link_key(m.group(2)) in known:
+        if (key := _link_key(m.group(2))) in known:
             return m.group(0)
-        count += 1
+        unread.add(key)
         return f"[{m.group(1)} · {UNVERIFIED_LINK}]({m.group(2)})"
-    return _MD_LINK_RE.sub(repl, text), count
+    return _MD_LINK_RE.sub(repl, text), len(unread)
 
 
 def unread_request_urls(fields: dict[str, str], primary: list[tuple[str, str, str]]) -> list[str]:
@@ -1939,6 +1962,7 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
     system_prompt_path = get_system_prompt_path(fields)
     system_prompt = system_prompt_path.read_text(encoding="utf-8")
     name = derive_dataset_name(title, fields)
+    require_input(name, fields)  # 그라운딩을 끄고 쓰면 여기가 첫 단계다
     primary, cse = gather_evidence(title, body, fields, name)
     models = build_ungrounded_model_chain()
     if not models:
@@ -1976,7 +2000,7 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
             + ", ".join(unread) + " — 이 URL의 내용(특히 라이선스·약관)을 추측해 인용하지 말고, 해당 사실은 '확인 불가'로 표시하라."
         )
 
-    user_prompt = build_user_prompt(title, fields, litigation_searched, none_phrase) + evidence_prompt + (
+    user_prompt = build_user_prompt(title, fields, litigation_searched, none_phrase, can_search=False) + evidence_prompt + (
         "\n\n[중요: 무그라운딩 최후 폴백]\n"
         "Gemini 내장 검색 도구는 없지만, 위에 '수집한 근거 자료'가 있으면 그 자료는 사용할 수 있다. "
         "제공된 이슈 내용·수집 자료 이외의 URL, 출처, 인용 번호, 최신 사실을 추측하거나 만들지 마라. "
@@ -1994,13 +2018,13 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
     def compose(text: str, resolved: str, truncated: bool) -> str:
         sources = [(item_title, url) for item_title, url, _ in evidence]
         text = sanitize_markdown(strip_preamble(text))
-        text = separate_adjacent_citations(linkify_bracket_citations(text, sources))
+        text = separate_adjacent_citations(drop_unknown_citations(linkify_bracket_citations(text, sources), len(sources)))
         text = restructure_review(text, name)
         if not litigation_searched:
             text = mark_litigation_unverified(text, none_phrase)
         text, unread_links = mark_unread_links(text, [url for _, url in sources])
         from content_check import mark_quotes
-        text = mark_quotes(text, system_prompt + "\n" + user_prompt)
+        text = mark_quotes(text, "\n".join(f"{item_title}\n{snippet}" for item_title, _, snippet in evidence), f"{title}\n{body}")
         if primary or lawsuits:
             warning = (
                 "> ⚠️ **Gemini 내장 웹검색(그라운딩)을 쓸 수 없어, 요청에 포함된 URL과 공개 API"
@@ -2019,9 +2043,9 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
         else:
             warning = (
                 "> ⚠️ **웹검색 그라운딩 없이 생성된 참고용 결과입니다.**  \n"
-                "> 모든 API 키에서 Google Search 그라운딩을 사용할 수 없어 PLAIN 생성으로 "
-                "전환했습니다. 아래 내용에는 검증된 출처와 최신성 보장이 없으며, 사실 확인이나 "
-                "법률 자문을 대체할 수 없습니다."
+                f"> {'검색을 쓰지 않도록 설정돼 있고' if grounding_disabled() else 'Google 검색을 쓸 수 있는 API 키가 없고'}, "
+                "이 데이터셋의 공개 자료도 찾지 못해 모델이 아는 내용만으로 작성했습니다. 아래 내용에는 검증된 출처와 최신성 보장이 없으며, 사실 확인이나 "
+                "법률 자문을 대체할 수 없습니다. 이슈에 데이터셋 저장소·논문 주소를 적고 `/재검토` 하면 그 자료를 읽고 다시 검토합니다."
             )
             mode = "PLAIN · 검색 없음"
         if lawsuits is not None:
@@ -2052,8 +2076,8 @@ def run_ungrounded_review(title: str, body: str, api_key: str) -> str:
             "미검증 참고 자료이며 법률 자문을 대체하지 않습니다._"
         )
         # 출력 순서: 제목 → 경고 → 검토 모델 정보 → 비글 이미지·대상 데이터셋 → 본문
-        title, text = hoist_review_title(text)
-        blocks = [b for b in (title.strip(), warning, header, text + source_details, footer) if b]
+        heading_line, text = hoist_review_title(text)
+        blocks = [b for b in (heading_line.strip(), warning, header, text + source_details, footer) if b]
         return enforce_length_limit("\n\n".join(blocks))
 
     last_exc: Exception | None = None
@@ -2098,6 +2122,9 @@ def classify_failure(exc: Exception, api_key: str = "", var_name: str = "") -> s
         "_(Secret 값은 보안을 위해 표시하지 않습니다.)_"
     )
 
+    if isinstance(exc, MissingInputError):  # 키와 무관하므로 키 이름을 적지 않는다
+        return ("**원인: 이슈에 검토할 대상이 적혀 있지 않습니다.** API 키·쿼터 문제가 아닙니다. 이슈 본문을 수정해 "
+                "이름이나 주소(논문은 URL 또는 PDF 첨부)를 채운 뒤 `/재검토` 댓글을 달아 주세요.")
     if isinstance(exc, NoReviewError):
         return ("**원인: 모델이 검토를 끝까지 쓰지 못했습니다.** 답이 비었거나 판정 없이 끝났습니다. API 키·쿼터 문제가 아니며, "
                 "잠시 후 `/재검토` 댓글로 재시도하세요. 계속되면 이슈에 관련 URL(데이터셋 저장소·논문)을 더 적어 주세요.") + key_note
@@ -2226,7 +2253,7 @@ def main() -> int:
                     failed_vars.append(var_name)
                 print(f"[diag] API Key {var_name} PLAIN 시도 실패: "
                       f"{safe_exception_text(exc, key)}", file=sys.stderr)
-                if isinstance(exc, NoReviewError):
+                if isinstance(exc, (NoReviewError, MissingInputError)):
                     break  # 모든 모델이 답은 했으나 검토를 쓰지 못했다. 키를 바꿔도 같으므로 한도를 아낀다
 
     if not result and last_exc:
@@ -2236,7 +2263,7 @@ def main() -> int:
             "검토 에이전트 실행 중 오류가 발생했습니다.\n\n"
             f"```\n{safe_exception_text(last_exc, used_key)}\n```\n\n"
             + classify_failure(last_exc, used_key, used_var)
-            + key_rotation_note(failed_vars)
+            + failed_keys_note(last_exc, failed_vars)
         )
         output_path.write_text(result, encoding="utf-8")
         print(result, file=sys.stderr)

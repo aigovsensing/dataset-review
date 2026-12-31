@@ -296,7 +296,7 @@ def run_paper_review(title: str, body: str, api_key: str) -> str:
     attachments = attachment_urls(body)
 
     if not urls and not attachments:
-        raise RuntimeError(
+        raise R.MissingInputError(
             "검토할 논문 URL 이 없습니다 (논문 PDF 링크·웹페이지 URL·첨부 PDF 모두 없음). "
             "Gemini API 를 호출하지 않고 종료했습니다. 이슈 폼을 채우거나 PDF 를 첨부한 뒤 "
             "'/재검토' 댓글로 재시도하세요."
@@ -329,7 +329,7 @@ def run_paper_review(title: str, body: str, api_key: str) -> str:
         print(f"[diag] paper mode=pdf bytes={len(source.pdf)} via={source.via}", file=sys.stderr)
     else:
         if not urls:
-            raise RuntimeError(
+            raise R.MissingInputError(
                 "첨부/링크에서 PDF 를 확인하지 못했습니다. 논문 PDF 직접 링크를 넣거나, "
                 "이슈 작성 화면에서 논문 PDF 파일을 드래그&드롭으로 첨부한 뒤 '/재검토' 댓글로 재시도하세요."
             )
@@ -456,7 +456,7 @@ def main() -> int:
             "검토 에이전트 실행 중 오류가 발생했습니다.\n\n"
             f"```\n{R.safe_exception_text(last_exc, used_key)}\n```\n\n"
             + R.classify_failure(last_exc, used_key, used_var)
-            + R.key_rotation_note(failed_vars)
+            + R.failed_keys_note(last_exc, failed_vars)
         )
         output_path.write_text(result, encoding="utf-8")
         print(result, file=sys.stderr)

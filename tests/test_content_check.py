@@ -135,6 +135,10 @@ class CommentTest(unittest.TestCase):
         out = C.mark_quotes(REVIEW + fake, seen)
         self.assertIn("> **인용 확인** &nbsp;⚠️ 조회한 자료에서 찾지 못한 인용문 1개", out.splitlines()[4])
         self.assertEqual(C.mark_quotes(REVIEW + real, seen), REVIEW + real)
+        # 요청자가 설명에 적은 문장은 조회한 자료에서 확인된 것이 아니다
+        line = C.mark_quotes(REVIEW + fake, seen, f"설명: {fake}").splitlines()[4]
+        self.assertIn("요청 글에만 있고 조회한 자료에서는 확인되지 않은 인용문 1개", line)
+        self.assertNotIn("찾지 못한", line)
         started = time.monotonic()
         C.unseen_quotes('"' * 50_000 + '"a' * 50_000, seen)
         self.assertLess(time.monotonic() - started, 5)

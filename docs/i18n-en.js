@@ -261,6 +261,7 @@ window.I18N_EN = {
   "소장 원문 인용": "Quote from the complaint",
   "소장 항 번호": "Complaint paragraph no.",
   "수집·생성": "Collection",
+  "결론": "Conclusion",
   "실험 데이터셋 사용 <span>(예로 판정)</span>": "Uses experimental dataset <span>(judged Yes)</span>",
   "실험논문": "Experimental paper",
   "실험적 기능": "Experimental feature",

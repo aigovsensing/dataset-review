@@ -28,6 +28,7 @@ import export_dataset_reviews as XD  # noqa: E402
 import export_paper_reviews as XP  # noqa: E402
 import paper_review as PR  # noqa: E402
 import paper_source as PS  # noqa: E402
+import review_watchdog as W  # noqa: E402
 
 try:
     HAS_SDK = importlib.util.find_spec("google.genai") is not None
@@ -233,6 +234,17 @@ class RealSdkFlowTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("검토 실패", out)
         self.assertNotIn("bad-key", out)
+        self.assertEqual(out.count("`GEMINI_API_KEY`"), 2, out)  # 원인 안내와 키 이름 한 번씩
+
+    def test_a_request_without_anything_to_review_costs_nothing(self) -> None:
+        for grounding in ("", "off"):
+            for module, body in ((R, "### 설명\n\n빈 요청\n"), (PR, "### 논문 제목\n\nA Study\n")):
+                code, out, calls, _ = self.run_script(module, title="[데이터셋검토] " if module is R else "[논문] A Study", body=body, text="",
+                                                      keys=(("GEMINI_API_KEY", "good-key"), ("GEMINI_GROUNDING", grounding)))
+                self.assertEqual((code, calls), (1, []), out)
+                self.assertIn("검토할 대상이 적혀 있지 않습니다", out)
+                self.assertNotIn("🔑", out)
+                self.assertTrue(W.is_permanent_failure([{"body": out}]), out)
 
     def test_a_cut_off_final_text_is_not_used(self) -> None:
         from google.genai import types

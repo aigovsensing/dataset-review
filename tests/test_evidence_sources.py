@@ -571,6 +571,35 @@ class CompletenessTest(unittest.TestCase):
         found = [("GitHub 저장소 메타데이터 · old/data", "https://github.com/new/data", "license=MIT")]
         self.assertTrue(ES.was_read("https://github.com/old/data", found))
         self.assertFalse(ES.was_read("https://github.com/old/dat", found))
+        card = [("Hugging Face 데이터셋 카드(메타데이터) · old/data", "https://huggingface.co/datasets/old/data", "license=mit")]
+        self.assertFalse(ES.was_read("https://github.com/old/data", card))  # 이름만 같은 다른 곳의 저장소
+        self.assertTrue(ES.was_read("https://huggingface.co/datasets/old/data", card))
+
+    def test_a_page_with_only_a_menu_is_not_a_source(self) -> None:
+        menu = "<title>COCO</title><p>info@cocodataset.org Home People Dataset Overview Explore Download External Terms of Use Tasks Detection 2020 Keypoints</p>"
+        for doc, read in ((menu, False), ("<title>NQ</title>Loading...", False), (menu + "<p>All images are released under CC BY 4.0</p>", True),
+                          ("<title>x</title><p>This page describes how the data was gathered from public sources.</p>", True),
+                          ("<title>x</title><p>이 자료는 공개된 글을 모은 것입니다.</p>", True)):
+            with mock.patch.object(ES, "http_get", FakeWeb({"example.org": (200, "text/html", f"<html>{doc}</html>")})):
+                self.assertEqual(bool(ES.generic_page("https://example.org/")), read, doc)
+        with mock.patch.object(ES, "http_get", side_effect=AssertionError("다른 데이터셋으로 넘어가는 주소")):
+            self.assertEqual(ES.generic_page("https://paperswithcode.com/dataset/coco"), [])
+
+    def test_empty_parts_of_a_card_do_not_use_up_the_excerpt(self) -> None:
+        card = ("# Card\n\n## Table of Contents\n- [License](#license)\n  - [Uses](#uses)\n\n<!-- fill in the license here -->\nA set of questions.\n"
+                "### Curation\n\n### Uses\n[More Information Needed]\n" + "Filler text about models. " * 80 +
+                "\n### Licensing\nReleased under the MIT License.\n" + "More filler words here. " * 80 +
+                "\n### Personal and Sensitive Information\nNames of the writers were kept.\n")
+        text = ES.tidy_readme(card)
+        for gone in ("(#license)", "fill in", "More Information Needed", "Table of Contents", "Curation"):
+            self.assertNotIn(gone, text)
+        windows = ES.keyword_windows(text, start=100)
+        self.assertIn("MIT License", windows)
+        self.assertIn("Names of the writers were kept", windows)
+        for text in ("<!--" * 50_000, "#" * 200_000, "- [" * 60_000, "# a\n" * 50_000):
+            started = time.monotonic()
+            ES.keyword_windows(ES.tidy_readme(text))
+            self.assertLess(time.monotonic() - started, 5)
 
     def test_the_same_source_is_recognised_under_other_addresses(self) -> None:
         for url, want in (("https://doi.org/10.5281/zenodo.123", ("zenodo", ("123",))), ("https://hf.co/datasets/a/b", ("hf", ("a/b",))),

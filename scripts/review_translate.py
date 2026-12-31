@@ -206,6 +206,7 @@ def english_unavailable_notice() -> str:
 
 def key_rotation_note_en(failed_names: list[str], active_name: str = "") -> str:
     """영어판 API 키 전환 내역(이름만 표기, 값은 절대 표시하지 않음)."""
+    failed_names = [name for name in failed_names if name != active_name]
     if not failed_names:
         return ""
     failed = ", ".join(f"`{n}`" for n in failed_names)
@@ -215,11 +216,14 @@ def key_rotation_note_en(failed_names: list[str], active_name: str = "") -> str:
 
 def english_failure_notice(exc: Exception) -> str:
     """실패 댓글의 영어 요약(원인 범주별). 상세 오류와 한국어 안내는 그 아래에 그대로 둔다."""
-    from dataset_review import TimeLimitError, is_connection_error
+    from dataset_review import MissingInputError, TimeLimitError, is_connection_error
 
     code = getattr(exc, "code", None)
     msg = str(exc).lower()
-    if code in (401, 403) or any(m in msg for m in ("unauthenticated", "permission_denied", "api key not valid")):
+    if isinstance(exc, MissingInputError):
+        cause = ("**Cause: the issue does not say what to review.** Edit the issue to add a name or a URL "
+                 "(for a paper, a URL or an attached PDF). API keys are not the problem.")
+    elif code in (401, 403) or any(m in msg for m in ("unauthenticated", "permission_denied", "api key not valid")):
         cause = "**Cause: authentication/permission error (401/403).** The `GEMINI_API_KEY` secret is missing, wrong or lacks permission."
     elif code == 429 or any(m in msg for m in ("resource_exhausted", "quota", "rate limit")):
         cause = ("**Cause: quota / rate limit exceeded (429).** The free daily quota of every configured API key is used up. "

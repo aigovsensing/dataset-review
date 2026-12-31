@@ -233,11 +233,27 @@ def strip_tags(s: str) -> str:
 
 _LICENSE_HEAD_RE = re.compile(
     r"^[ \t]*(?:#{1,6}|\*\*|<h[1-6][^>\n]{0,200}>)[^\n]{0,40}?(?:licen[cs]|terms of|라이[선센]스|이용 ?(?:약관|조건))[^\n]*", re.I | re.M)
+_PEOPLE_HEAD_RE = re.compile(
+    r"^[ \t]*(?:#{1,6}|\*\*|<h[1-6][^>\n]{0,200}>)[^\n]{0,40}?(?:personal|sensitive|privacy|source data|data collection|collection process|"
+    r"개인 ?정보|민감 ?정보|수집)[^\n]*", re.I | re.M)
 _LICENSE_RE = re.compile(r"licen[cs]e|terms of (?:use|service)|terms and conditions|라이[선센]스|이용 ?(?:약관|조건)|저작권|copyright", re.I)
 _TERMS_RE = re.compile(
     r"\bCC[ -]?(?:BY|0)|creative commons|\bMIT\b|apache|\bBSD\b|\bGPL|\bODC|\bODbL|commercial|research (?:use|purpose)|redistribut|permission|"
     r"released under|licensed under|agree|비영리|상업|연구 ?목적|재배포|허락", re.I)
 _KEYWORD_RE = re.compile("|".join(map(re.escape, KEYWORDS)), re.I)
+
+
+def tidy_readme(text: str) -> str:
+    """설명 글에서 내용이 없는 부분을 뺀다: 목차, 숨은 주석, 채우지 않은 양식("[More Information Needed]")."""
+    text = re.sub(r"<!--.*?(?:-->|\Z)", " ", text, flags=re.S)
+    text = re.sub(r"^[ \t]*(?:[-*+]|\d{1,3}\.)[ \t]+\[[^\]\n]{1,200}\]\(#[^)\n]{0,200}\)[ \t]*$", "", text, flags=re.M)
+    text = re.sub(r"^#{1,6}[ \t]*(?:Table of Contents|Contents|TOC|목차)[ \t:]*$", "", text, flags=re.I | re.M)
+    text = re.sub(r"\[?(?:More Information Needed|Needs More Information)\]?(?:\([^)\n]{0,200}\))?", "", text, flags=re.I)
+    return re.sub(r"^#{1,6}[^\n]*\n\s*(?=#{1,6}[ \t])", lambda m: m.group(0) if _SECTION_KEEP_RE.search(m.group(0)) else "", text, flags=re.M)
+
+
+# 비어 있어도 남기는 제목: 큰 제목 바로 아래에 작은 제목이 오는 경우가 많다
+_SECTION_KEEP_RE = re.compile(r"^#{1,2}[ \t]|licen[cs]|personal|privacy|라이[선센]스|개인", re.I)
 
 
 def keyword_windows(text: str, width: int = 240, max_windows: int = 6, limit: int = 2000, start: int = 0) -> str:
@@ -250,7 +266,11 @@ def keyword_windows(text: str, width: int = 240, max_windows: int = 6, limit: in
             yield m.start(), min(len(text), m.end() + 2 * width)
         spans = [around(m) for _, m in zip(range(200), _LICENSE_RE.finditer(text))]
         score = [len({h.lower() for h in _TERMS_RE.findall(text[a:b])}) for a, b in spans]
-        yield from (spans[i] for i in sorted(range(len(spans)), key=lambda i: (-score[i], i))[:12])
+        ranked = [spans[i] for i in sorted(range(len(spans)), key=lambda i: (-score[i], i))[:12]]
+        yield from ranked[:2]
+        for m in _PEOPLE_HEAD_RE.finditer(text):  # 개인정보·수집 방법을 적은 절
+            yield m.start(), min(len(text), m.end() + 2 * width)
+        yield from ranked[2:]
         yield from (around(m) for _, m in zip(range(200), _KEYWORD_RE.finditer(text)))
 
     merged: list[tuple[int, int]] = []
@@ -477,7 +497,7 @@ def hf_dataset(repo_id: str, with_readme: bool = True, candidate: bool = False, 
             out += [(f"Hugging Face 데이터셋 페이지 발췌(이용 신청 필요){f' — {CANDIDATE}' if candidate else ''} · {repo_id}", page + "#readme", text)
                     for _, _, text in generic_page(page)]
         if s2 == 200 and readme:
-            body_text = re.sub(r"^---.*?---\s*", "", readme, count=1, flags=re.S)
+            body_text = tidy_readme(re.sub(r"^---.*?---\s*", "", readme, count=1, flags=re.S))
             snippet = clean(body_text, 700) + " … " + keyword_windows(body_text, start=700)
             mark = f" — {CANDIDATE}" if candidate else ""
             if len(clean(body_text)) >= 40:  # 설명이 비어 있는 카드도 많다
@@ -570,7 +590,7 @@ def github_repo(owner: str, repo: str) -> list[Evidence]:
     if s3 == 200:
         j = json.loads(rb)
         try:
-            readme = base64.b64decode(j.get("content", "")).decode("utf-8", errors="replace")
+            readme = tidy_readme(base64.b64decode(j.get("content", "")).decode("utf-8", errors="replace"))
         except Exception:  # noqa: BLE001
             readme = ""
         if readme:
@@ -822,7 +842,15 @@ def crossref_doi(doi: str) -> list[Evidence]:
              clean(f"publisher={m.get('publisher')}; type={m.get('type')}; year={year}; license={lic}"))]
 
 
+# 문장(여덟 낱말 이상이 이어진 뒤 마침표)이나 이용 조건을 가리키는 말. 메뉴와 "Loading..." 만 있는 화면에는 없다.
+_SENTENCE_RE = re.compile(r"(?:[\w’'\-,()\"“”]{1,40} ){7}[\w’'\-,()\"“”]{1,40}[.!?]|[가-힣]{1,20}[다요][.!?]")
+# 서비스를 끝내고 이름이 비슷한 다른 자료로 넘겨 버리는 곳(예: COCO → 남이 올린 COCO-AB)
+_CLOSED_SITES = ("paperswithcode.com",)
+
+
 def generic_page(url: str) -> list[Evidence]:
+    if (urllib.parse.urlparse(url).hostname or "").lower().removeprefix("www.") in _CLOSED_SITES:
+        return []
     status, ctype, body = get(url)
     if status != 200 or not body:
         return []
@@ -835,6 +863,8 @@ def generic_page(url: str) -> list[Evidence]:
     ld = jsonld_facts(pg["jsonld"])
     if ld:
         parts.append(f"구조화 메타데이터(JSON-LD): {ld}")
+    if not parts and not _SENTENCE_RE.search(pg["text"][:200_000]) and not _TERMS_RE.search(pg["text"]):
+        return []  # 내용을 스크립트로 그리는 화면. 읽은 것으로 치면 다른 자료를 더 찾지 않게 된다
     room = SNIPPET_MAX - sum(map(len, parts)) - min(len(pg["text"]), 500) - 60  # 뒤에 붙는 핵심 문장이 잘리지 않게
     kw = keyword_windows(pg["text"], limit=min(room, 2000), start=500)
     parts.append(f"본문 발췌: {clean(pg['text'], 500)}" + (f" … 핵심 문장: {kw}" if kw else ""))
@@ -905,9 +935,11 @@ def was_read(url: str, evidence: list[Evidence]) -> bool:
         return any(url.rstrip("/") == e[1].rstrip("/") for e in evidence)
     key = re.escape("/".join(args).lower())
     if kind == "github":  # 이름이 바뀐 저장소는 근거의 주소가 새 이름이다. 제목에는 요청한 이름이 남는다
-        if any(re.search(rf" · {key}(?:$|\s)", e[0].lower()) for e in evidence):
+        if any("github" in e[0].lower() and re.search(rf" · {key}(?:$|\s)", e[0].lower()) for e in evidence):
             return True
-    return any(re.search(rf"/{key}(?:$|[/#?]|v\d)", e[1].lower()) for e in evidence)
+    # 이름이 같아도 다른 곳의 저장소는 다른 자료다(GitHub 와 Hugging Face 의 같은 '소유자/이름').
+    site = {"github": "github.com/", "hf": "huggingface.co/"}.get(kind, "")
+    return any(site in e[1].lower() and re.search(rf"/{key}(?:$|[/#?]|v\d)", e[1].lower()) for e in evidence)
 
 
 def _fetch(kind: str, args: tuple, name: str = "", papers: list[str] | None = None) -> list[Evidence]:

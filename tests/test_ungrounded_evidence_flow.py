@@ -93,6 +93,18 @@ class UngroundedEvidenceFlowTest(unittest.TestCase):
         out, _ = self.run_flow(EVIDENCE)
         self.assertIn("[1](https://huggingface.co/datasets/stanfordnlp/imdb)", out)
 
+    def test_the_model_is_not_told_to_search_when_it_cannot(self) -> None:
+        body = BODY + "\n### 관련 소송 URL\n\nhttps://www.courtlistener.com/docket/1/a-v-b/\n"
+        prompt = R.build_user_prompt("t", R.parse_issue_body(body), False, can_search=False)
+        for text in ("검색 도구로", "Google 검색을 수행", "`([출처](URL))` 로 붙여"):
+            self.assertNotIn(text, prompt)
+            self.assertIn(text, R.build_user_prompt("t", R.parse_issue_body(body)) if "출처" in text or "도구" in text else text)
+        self.assertIn("`[N]` 으로만", prompt)
+
+    def test_numbers_outside_the_source_list_are_removed(self) -> None:
+        self.assertEqual(R.drop_unknown_citations("사실 [1](https://a) 이다 [9]. 2017 [2] x[0] [12](https://b)", 2), "사실 [1](https://a) 이다. 2017 [2] x[0] [12](https://b)")
+        self.assertEqual(R.drop_unknown_citations("근거 [1].", 0), "근거.")
+
     def test_no_evidence_falls_back_to_the_old_warning(self) -> None:
         out, prompt = self.run_flow([])
         self.assertIn("웹검색 그라운딩 없이 생성된 참고용 결과", out)

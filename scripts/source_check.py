@@ -63,7 +63,10 @@ def mentions(dataset: str, text: str) -> bool:
     if any(len(w) >= 4 and w.lower() not in _GENERIC and re.search(rf"(?<![a-z0-9]){w.lower()}(?![a-z])", low) for w in words):
         return True
     # RDT-ft-data ↔ RDT-1B 처럼 짧은 약어는 대소문자까지 같은 낱말로 있을 때만 인정한다.
-    return any(re.search(rf"(?<![A-Za-z]){w}(?![A-Za-z])", text) for w in re.findall(r"(?<![A-Za-z])[A-Z]{3,}(?![A-Za-z])", dataset))
+    short = re.findall(r"(?<![A-Za-z])[A-Z]{3,}(?![A-Za-z])", dataset)
+    # MMLU ↔ Measuring Massive Multitask Language Understanding 처럼 머리글자로 만든 이름
+    initials = "".join(w[0] for w in re.findall(r"[A-Za-z]+", text[:300])).upper()
+    return any(re.search(rf"(?<![A-Za-z]){w}(?![A-Za-z])", text) or (len(w) >= 4 and w in initials) for w in short)
 
 
 _arxiv_gate = threading.Semaphore(3)  # arXiv 는 한꺼번에 많이 요청하면 거절한다
@@ -171,12 +174,23 @@ _BANNER_RE = re.compile(r"^> \*\*내부 검토 결과\*\*.*$", re.M)
 MAX_IN_REVIEW, REVIEW_SECONDS = 30, 45
 
 
+def written_links(review: str) -> list[str]:
+    """검토 본문에 적힌 링크. 자동으로 붙인 근거 자료 목록과 읽지 못한 주소 안내는 검토가 근거로 든 것이 아니므로 뺀다."""
+    body = re.split(r"^## 📚", review, maxsplit=1, flags=re.M)[0]
+    links = extract_links("\n".join(line for line in body.splitlines() if "📭" not in line))
+    same: dict[tuple, str] = {}
+    for url in links:  # 같은 논문의 소개·본문·PDF 주소는 한 번만 센다
+        kind, args = es.classify_url(url)
+        same.setdefault((kind, args) if kind == "arxiv" else ("url", url), url)
+    return list(same.values())
+
+
 def annotate(review: str, check=check) -> str:
     """검토 본문의 판정 아래에 출처 확인 결과를 한 줄 넣는다. 확인할 링크가 없으면 본문을 그대로 돌려준다."""
     from export_dataset_reviews import parse_review  # 집계 모듈과의 순환을 피해 여기서 불러온다
 
     dataset = parse_review(review)["dataset"].replace("확인 불가", "")
-    links = extract_links(review)[:MAX_IN_REVIEW]
+    links = written_links(review)[:MAX_IN_REVIEW]
     if not links or not _BANNER_RE.search(review):
         return review
     pool = ThreadPoolExecutor(max_workers=8)

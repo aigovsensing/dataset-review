@@ -46,6 +46,7 @@ class LinkTest(unittest.TestCase):
             ("smollm-corpus", "SmolLM2: When Smol Goes Big", True), ("LIBERO-plus", "LIBERO: Benchmarking Knowledge Transfer", True),
             ("RDT-ft-data", "RDT-1B: a Diffusion Foundation Model", True), ("TRAM", "Tramway noise", False),
             ("Spec-Bench: A Comprehensive Benchmark", "We introduce Spec-Bench.", True), ("한국어 말뭉치", "새로운 한국어 말뭉치 구축", True),
+            ("MMLU", "Measuring Massive Multitask Language Understanding", True), ("GQA", "Go Quickly Again", False),
         ):
             self.assertIs(C.mentions(dataset, text), same, dataset)
 
@@ -176,6 +177,15 @@ class AnnotateTest(unittest.TestCase):
         self.assertIn("✅ 링크 2개 중 1개가 열리는", C.annotate(REVIEW, ok))
         self.assertEqual(C.annotate(REVIEW, lambda *_: {"s": "unknown"}), REVIEW)
         self.assertEqual(C.annotate("형식이 다른 본문 https://a.com", mock.Mock(side_effect=AssertionError)), "형식이 다른 본문 https://a.com")
+
+    def test_only_links_the_review_itself_cites_are_checked(self) -> None:
+        opened = []
+        paper = "[1](https://arxiv.org/abs/2009.03300) [2](https://arxiv.org/pdf/2009.03300v3) [3](https://arxiv.org/html/2009.03300)"
+        extra = ("\n> 📭 **읽지 못한 곳:** `https://unread.example/a`\n" + paper +
+                 "\n\n## 📚 직접 조회한 근거 자료 — 1건\n\n1. [후보](https://candidate.example/b)\n")
+        C.annotate(REVIEW + extra, lambda url, _d: opened.append(url) or {"s": "ok"})
+        self.assertFalse([u for u in opened if "unread.example" in u or "candidate.example" in u], opened)
+        self.assertEqual(sum("2009.03300" in u for u in opened), 1, opened)
 
     def test_slow_sites_do_not_hold_up_the_review(self) -> None:
         def slow(url, _d):

@@ -159,6 +159,10 @@ class ApiKeyRotationTest(unittest.TestCase):
         self.assertIn("`GEMINI_API_KEY_AIGOVSENSING`", note)
         self.assertIn("`GEMINI_API_KEY_LEEMGS`", note)
         self.assertNotIn("AIza", note)
+        # 검색은 막혔지만 검토는 쓴 키를 "실패 후 자신으로 전환"했다고 적지 않는다
+        note = key_rotation_note(["GEMINI_API_KEY", "GEMINI_API_KEY_LEEMGS"], "GEMINI_API_KEY")
+        self.assertEqual((note.count("`GEMINI_API_KEY`"), note.count("`GEMINI_API_KEY_LEEMGS`")), (1, 1))
+        self.assertEqual(key_rotation_note(["GEMINI_API_KEY"], "GEMINI_API_KEY"), "")
 
     def test_rotates_only_for_key_specific_failures(self) -> None:
         self.assertTrue(should_rotate_api_key(ApiError(429, "RESOURCE_EXHAUSTED")))

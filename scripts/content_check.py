@@ -146,13 +146,19 @@ def _add_line(review: str, label: str, text: str) -> str:
     return _BANNER_RE.sub(lambda m: f"{m.group(0)}\n> **{label}** &nbsp;⚠️ {text}", review, count=1)
 
 
-def mark_quotes(review: str, seen: str) -> str:
-    """조회한 자료에 없는 인용문을 판정 아래에 알린다."""
+def mark_quotes(review: str, seen: str, request: str = "") -> str:
+    """조회한 자료(seen)에 없는 인용문을 판정 아래에 알린다. 요청 글(request)에만 있는 문장은 따로 적는다."""
     quotes = unseen_quotes(review, seen)
     if not quotes:
         return review
-    shown = ", ".join("“" + re.sub(r"[<>*_`|\[\]]", " ", q)[:120] + ("…" if len(q) > 120 else "") + "”" for q in quotes[:MAX_QUOTES])
-    return _add_line(review, QUOTE_LABEL, f"조회한 자료에서 찾지 못한 인용문 {len(quotes)}개 — {shown}. 원문에 있는 문장인지 직접 확인하세요.")
+    invented = [q for q in quotes if unseen_quotes(f'"{q}"', request)] if request else quotes
+    parts = []
+    for found, what in ((invented, "조회한 자료에서 찾지 못한 인용문"),
+                        ([q for q in quotes if q not in invented], "요청 글에만 있고 조회한 자료에서는 확인되지 않은 인용문")):
+        if found:
+            shown = ", ".join("“" + re.sub(r"[<>*_`|\[\]]", " ", q)[:120] + ("…" if len(q) > 120 else "") + "”" for q in found[:MAX_QUOTES])
+            parts.append(f"{what} {len(found)}개 — {shown}")
+    return _add_line(review, QUOTE_LABEL, " / ".join(parts) + ". 원문에 있는 문장인지 직접 확인하세요.")
 
 
 def annotate(review: str, issue: str = "", published: Path = DATA) -> str:

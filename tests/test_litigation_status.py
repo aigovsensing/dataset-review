@@ -107,6 +107,11 @@ class LawsuitDetailTest(unittest.TestCase):
     def test_items_judged_more_strictly_than_the_verdict(self) -> None:
         def gap(verdict: str, privacy: str, license_: str = "사용 가능") -> str:
             return XD.verdict_gap({"verdict": verdict, "license_judgment": license_, "collection_judgment": "", "privacy_judgment": privacy})
+
+        for conclusion, want in (("상업적 이용은 **사용 비권고**합니다", "결론: 사용 비권고"), ("상업적 이용은 비권고합니다", ""),
+                                 ("**추가 검토 필요**", ""), ("**사용 가능**합니다", ""), ("**사용 비권고 대상은 아닙니다**", "")):
+            body = f"> **내부 검토 결과** &nbsp; 🟡 **추가 검토 필요**\n\n> 💬 **결론** — {conclusion}\n"
+            self.assertEqual(XD.verdict_gap(XD.parse_review(body)), want, conclusion)
         self.assertEqual(gap("사용 가능", "동의 범위 추가 검토 필요"), "개인정보: 추가 검토 필요")
         self.assertEqual(gap("추가 검토 필요", "추가 검토 필요", "사용 비권고(상업적 이용 불가)"), "라이선스: 사용 비권고")
         self.assertEqual(gap("사용 가능", "추가 검토 필요", "사용 비권고"), "라이선스: 사용 비권고 | 개인정보: 추가 검토 필요")
