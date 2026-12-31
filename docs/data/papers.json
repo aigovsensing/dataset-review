@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-31T11:15:44.444668Z",
+  "exported_at": "2026-12-31T11:22:47.511254Z",
   "rows": [
     {
       "issue": 34,
@@ -16,7 +16,8 @@
       "updated_at": "2026-08-07T02:37:57Z",
       "url": "https://github.com/aigovsensing/dataset-review/issues/34",
       "state": "open",
-      "comments": 2
+      "comments": 2,
+      "source_read": "미확인"
     },
     {
       "issue": 33,
@@ -33,7 +34,8 @@
       "updated_at": "2026-08-07T02:24:53Z",
       "url": "https://github.com/aigovsensing/dataset-review/issues/33",
       "state": "open",
-      "comments": 2
+      "comments": 2,
+      "source_read": "전문"
     }
   ]
 }
