@@ -143,7 +143,9 @@ flowchart TD
 | `docs/` | GitHub Pages로 배포되는 입력 홈페이지 (`index.html`, `app.js`, `style.css`, `config.js`) |
 | `.github/ISSUE_TEMPLATE/dataset-review.yml` | 검토 요청 이슈 폼 (홈페이지가 이 폼을 prefill) |
 | `.github/workflows/dataset-review.yml` | 이슈 생성 시 검토를 실행하는 GitHub Actions 워크플로 |
-| `.github/workflows/export-reviews.yml` | 검토 결과를 CSV/JSON 으로 집계·커밋하는 워크플로(매일/수동) |
+| `.github/workflows/export-reviews.yml` | 검토 결과를 CSV/JSON 으로 집계·커밋하는 워크플로(검토 완료 시·라벨 변경 시·매일·수동) |
+| `.github/workflows/review-watchdog.yml` + `scripts/review_watchdog.py` | 실행되지 않았거나 실패한 최근 이슈를 하루 한 번 자동 재시도 |
+| `scripts/commit_data.sh` | 집계 파일만 커밋·푸시(다른 커밋과 겹치면 그 위에 다시 얹어 재시도) |
 | `scripts/dataset_review.py` | Gemini 호출 + 검토 보고서 생성 스크립트 |
 | `scripts/export_dataset_reviews.py` | 검토 결과 이슈를 파싱해 `docs/data/reviews.csv`·`reviews.json` 생성 |
 | `prompt-book/system_prompt_dataset_review.md` | 법적 리스크 검토 에이전트 시스템 프롬프트(검토 지침) |

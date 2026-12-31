@@ -1,0 +1,182 @@
+"""홈페이지를 실제 Chrome 으로 열어 주요 화면이 그려지고 대시보드 표가 동작하는지 확인한다.
+
+GitHub API 는 가짜 응답으로 막는다(외부 접속 없음). Chrome 이 없으면 건너뛴다. GitHub 러너에는 기본 설치돼 있다.
+"""
+
+from __future__ import annotations
+
+import functools
+import http.server
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import threading
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+DOCS = Path(__file__).resolve().parents[1] / "docs"
+CHROME = next((p for p in map(shutil.which, ("google-chrome", "google-chrome-stable", "chromium")) if p), None)
+
+# 페이지보다 먼저 실행된다: API 를 막고, 오류를 모으고, 화면이 준비되면 시나리오 결과를 테스트 서버로 보낸다.
+HARNESS = """<script>
+localStorage.setItem("lang", "%(lang)s");
+const errors = [];
+addEventListener("error", (e) => errors.push(e.message));
+addEventListener("unhandledrejection", (e) => errors.push(String(e.reason)));
+const realFetch = window.fetch;
+window.fetch = (u, o) => String(u).includes("api.github.com")
+  ? Promise.resolve(new Response("[]", { status: 200 })) : realFetch(u, o);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const wait = () => new Promise((r) => setTimeout(r, 150));
+const names = () => $$("#dash-tbody .ds-link").map((e) => e.textContent);
+const pick = (s, v, ev) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event(ev)); };
+addEventListener("load", async () => {
+  let out;
+  try {
+    for (let i = 0; i < 40 && !document.querySelector(%(ready)s); i++) await wait();
+    out = await (async () => { %(scenario)s })();
+  } catch (e) { errors.push(String(e)); }
+  realFetch("/__result", { method: "POST", body: JSON.stringify({ out, errors }) });
+});
+</script>"""
+
+
+def row(issue: int, dataset: str, verdict: str, litigation: str = "해당 없음", **extra) -> dict:
+    return {"issue": issue, "dataset": dataset, "verdict": verdict, "litigation": litigation, "status": "reviewed", "state": "open",
+            "model": "m", "review_confidence": "", "url": f"https://github.com/o/r/issues/{issue}", "author": "a", "comments": 1,
+            "created_at": f"2026-01-{issue:02d}T00:00:00Z", "updated_at": f"2026-01-{issue:02d}T00:00:00Z", **extra}
+
+
+ROWS = [
+    row(9, "Beta", "추가 검토 필요", "확인 불가"),
+    row(8, "alpha", "사용 비권고", "있음", litigation_case="A v. B", litigation_strength="강"),
+    row(7, "beta", "사용 가능", license_check="CC BY ([출처 1](https://vertexaisearch.cloud.google.com/grounding-api-redirect/x))"),
+    row(6, "=cmd|x", "사용 가능"), row(5, "delta", "사용 가능"), row(4, "eps", "사용 가능"), row(3, "zeta", "사용 가능"),
+]
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *_args) -> None:
+        pass
+
+    def do_POST(self) -> None:  # noqa: N802 - http.server 규약
+        self.server.result = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.send_response(204)
+        self.end_headers()
+        self.server.done.set()
+
+
+@unittest.skipUnless(CHROME, "Chrome 필요")
+class HomepageSmokeTest(unittest.TestCase):
+    def open(self, fragment: str, scenario: str, *, lang: str = "ko", ready: str = "#dash-tbody tr", rows=ROWS, age_days: float = 0) -> dict:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            site = Path(tmp) / "site"
+            shutil.copytree(DOCS, site)
+            if rows is not None:
+                exported = (datetime.now(timezone.utc) - timedelta(days=age_days)).isoformat()
+                (site / "data" / "reviews.json").write_text(json.dumps({"exported_at": exported, "rows": rows}), encoding="utf-8")
+            page = (site / "index.html").read_text(encoding="utf-8")
+            harness = HARNESS % {"lang": lang, "scenario": scenario, "ready": json.dumps(ready)}
+            (site / "index.html").write_text(page.replace("<head>", "<head>" + harness, 1), encoding="utf-8")
+            server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(site)))
+            server.done, server.result = threading.Event(), None
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            chrome = subprocess.Popen(
+                [CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "--no-first-run", "--no-proxy-server",
+                 "--disable-background-networking", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+                 f"--user-data-dir={tmp}/profile", f"http://127.0.0.1:{server.server_port}/{fragment}"],
+                # 화면 없는 서버에서 Chrome 이 D-Bus 응답을 25초 기다리는 것을 막는다.
+                env={**os.environ, "DBUS_SESSION_BUS_ADDRESS": "disabled:", "DBUS_SYSTEM_BUS_ADDRESS": "disabled:"},
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                self.assertTrue(server.done.wait(30), "30초 안에 화면이 준비되지 않았습니다")
+                result = server.result
+            finally:
+                chrome.terminate()
+                chrome.wait(10)
+                server.shutdown()
+                server.server_close()
+        self.assertEqual(result["errors"], [])
+        return result["out"]
+
+    def test_every_menu_opens_with_repository_data(self) -> None:
+        scenario = """const seen = {};
+          for (const h of ["request", "results", "how", "dashboard/stats", "dashboard/litigation", "dashboard/charts", "dashboard/trend",
+                           "dashboard/table", "dashboard/confidence", "paper-request", "paper-results", "paper-dashboard", "paper-how"]) {
+            location.hash = h; await wait(); await wait();
+            const p = document.querySelector(".tab-panel.active");
+            const sub = h.split("/")[1];
+            seen[h] = p.id === "tab-" + h.split("/")[0] && p.innerText.trim().length > 40 &&
+              (!sub || !document.querySelector(`[data-section-panel="${sub}"]`).hidden);
+          }
+          return seen;"""
+        seen = self.open("#dashboard", scenario, rows=None)
+        self.assertEqual([h for h, ok in seen.items() if not ok], [])
+        self.assertEqual(len(seen), 13)
+
+    def test_table_sorts_filters_and_shares_its_state(self) -> None:
+        out = self.open("#dashboard/table", """
+          const r = { first: names(), changed: $$("#dash-tbody .verdict-change").length };
+          document.querySelector('[data-sort="dataset"]').click(); r.sorted = names(); r.sortHash = location.hash;
+          document.querySelector('[data-sort="dataset"]').click(); r.reversed = names();
+          pick("#dash-litigation", "있음", "change"); r.lawsuit = names();
+          pick("#dash-search", "없는이름", "input");
+          r.pager = getComputedStyle(document.querySelector("#dash-pager")).display; r.csvOff = document.querySelector("#dash-csv").disabled;
+          document.querySelector("#dash-reset").click();
+          r.reset = names(); r.resetHash = location.hash; r.search = document.querySelector("#dash-search").value;
+          const rowEl = document.querySelector("tr.ds-row");
+          rowEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+          r.opened = rowEl.getAttribute("aria-expanded") === "true" && !document.querySelector(".detail-row").hidden;
+          return r;""")
+        self.assertEqual(out["first"], ["Beta", "alpha", "beta", "=cmd|x", "delta"])  # 최신순, 한 쪽에 5개
+        self.assertEqual(out["changed"], 2)
+        self.assertEqual(out["sorted"], ["=cmd|x", "alpha", "Beta", "beta", "delta"])
+        self.assertEqual(out["sortHash"], "#dashboard/table?sort=dataset")
+        self.assertEqual(out["reversed"], ["zeta", "eps", "delta", "Beta", "beta"])
+        self.assertEqual(out["lawsuit"], ["alpha"])
+        self.assertEqual((out["pager"], out["csvOff"]), ("none", True))
+        self.assertEqual((out["reset"], out["resetHash"], out["search"]), (out["first"], "#dashboard/table", ""))
+        self.assertTrue(out["opened"])
+
+    def test_shared_link_restores_the_view(self) -> None:
+        link = "#dashboard/table?q=eta&verdict=%EC%82%AC%EC%9A%A9+%EA%B0%80%EB%8A%A5&sort=-dataset"
+        out = self.open(link, """
+          const r = { names: names(), search: document.querySelector("#dash-search").value, chip: document.querySelector(".chip.active").dataset.verdict };
+          location.hash = "dashboard/stats"; await wait(); location.hash = "dashboard/table"; await wait();
+          r.back = names(); r.hash = location.hash; return r;""")
+        self.assertEqual(out["names"], ["zeta", "beta"])
+        self.assertEqual((out["search"], out["chip"]), ("eta", "사용 가능"))
+        self.assertEqual(out["back"], out["names"])
+        self.assertIn("sort=-dataset", out["hash"])
+
+    def test_hostile_link_values_are_ignored(self) -> None:
+        out = self.open("#dashboard/table?q=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&sort=constructor&verdict=x", """
+          return { imgs: $$("#dash-body img").length, sort: $$('[aria-sort="ascending"],[aria-sort="descending"]').length,
+                   chip: document.querySelector(".chip.active").dataset.verdict };""")
+        self.assertEqual(out, {"imgs": 0, "sort": 0, "chip": ""})
+
+    def test_csv_matches_the_filtered_list(self) -> None:
+        out = self.open("#dashboard/table?verdict=%EC%82%AC%EC%9A%A9+%EA%B0%80%EB%8A%A5", """
+          let blob; URL.createObjectURL = (b) => { blob = b; return "blob:x"; }; HTMLAnchorElement.prototype.click = () => {};
+          document.querySelector("#dash-csv").click(); return await blob.text();""")
+        lines = out.lstrip("\ufeff").strip().split("\r\n")
+        self.assertEqual(len(lines), 6)  # 머리글 + '사용 가능' 5건(한 쪽 5개 제한과 무관하게 전부)
+        self.assertIn("6,'=cmd|x,", out)
+
+    def test_expired_links_and_stale_notice(self) -> None:
+        script = """return { stale: $$(".dash-stale").length, expired: $$(".src-link.expired").length,
+                             dead: $$('a[href*="grounding-api-redirect"]').length };"""
+        self.assertEqual(self.open("#dashboard/table", script, age_days=5), {"stale": 1, "expired": 1, "dead": 0})
+        self.assertEqual(self.open("#dashboard/table", script, age_days=1)["stale"], 0)
+
+    def test_english_table_controls_are_translated(self) -> None:
+        out = self.open("#dashboard/table", """await wait(); return $$(".dash-tools, .dash-filter, .dash-table thead, .dash-stale")
+          .map((e) => e.innerText).join("\\n");""", lang="en", age_days=5)
+        self.assertNotRegex(out, "[가-힣]")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -22,6 +22,21 @@ https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html"
 python scripts/dataset_review.py            # review.md 생성
 ```
 
+## 회귀 테스트
+
+```bash
+pip install pyyaml                                   # 워크플로 단계 테스트용(없으면 건너뜀)
+python3 -m unittest discover -s tests -p "test_*.py"
+```
+
+| 테스트 | 보증하는 것 |
+| --- | --- |
+| `test_workflow_steps.py` | 검토 워크플로의 셸 단계를 가짜 `gh` 로 실제 실행 — 성공·실패·중단 어느 경우에도 이슈에 결과와 올바른 라벨이 남음 |
+| `test_export_pipeline.py` | 댓글 일괄 조회와 대체 경로, 비정상 감소 차단, 푸시 충돌 재시도(로컬 git 원격), 자동 재시도 대상 선정 |
+| `test_homepage_smoke.py` | 실제 Chrome 으로 모든 메뉴와 표의 정렬·필터·공유 링크·CSV 확인(Chrome 이 없으면 건너뜀) |
+
+GitHub 이나 Gemini 에 접속하지 않습니다. CI(`tests.yml`)는 여기에 더해 `actionlint` 로 워크플로 문법을 검사합니다.
+
 ## 참고
 
 - 검토 지침(시스템 프롬프트)은 `prompt-book/system_prompt_dataset_review.md` 에서 수정할 수 있습니다.

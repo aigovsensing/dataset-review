@@ -153,9 +153,11 @@
 
   // 해시를 { tab, sub } 로 분해. 예) "#dashboard/litigation" → { tab, sub }
   function parseHash() {
-    const parts = (location.hash || "").replace(/^#/, "").split("/");
+    // 표의 검색·필터·정렬은 "?" 뒤에 붙는다. 예) "#dashboard/table?q=mnist&verdict=사용 가능"
+    const [path, query] = (location.hash || "").replace(/^#/, "").split(/\?(.*)/s);
+    const parts = path.split("/");
     const tab = VALID_TABS.includes(parts[0]) ? parts[0] : "dashboard";
-    return { tab, sub: parts[1] || "" };
+    return { tab, sub: parts[1] || "", query: query || "" };
   }
   function currentTab() {
     return parseHash().tab;
@@ -165,7 +167,7 @@
     return location.origin + location.pathname + "#" + frag;
   }
   function applyTabFromHash() {
-    const { tab: target, sub } = parseHash();
+    const { tab: target, sub, query } = parseHash();
     const mode = deriveMode(target);
     // 검토 유형(모드) 반영: 해당 모드의 nav/패널만 노출
     root.setAttribute("data-mode", mode);
@@ -182,10 +184,13 @@
     if (target === "dashboard") {
       const wantSub = sub && DASH_SECTIONS.includes(sub) ? sub : null;
       if (wantSub) dashState.section = wantSub; // 첫 렌더 시 이 섹션이 열리도록
+      if (query) Object.assign(dashState, parseTableQuery(query), { page: 1 }); // 공유 링크의 조건 적용
       const wasLoaded = dashState.loaded;
       loadDashboard();
       // 이미 렌더된 상태면(재방문/해시 변경) 해당 섹션으로 즉시 전환
       if (wasLoaded && wantSub) activateDashSection(wantSub);
+      // 주소의 조건을 표에 반영하고, 조건을 둔 채 돌아왔으면 주소창에 다시 적는다.
+      if (wasLoaded && wantSub === "table") { syncTableControls(); renderDashTbody(); }
     }
   }
 
@@ -1179,7 +1184,74 @@
     return now - Date.parse(updatedAt || "") > TEMP_LINK_DAYS * 86400000;
   }
 
+  // ── 데이터셋별 결과 표: 정렬 · 공유 링크 · CSV ──
+  const SORT_COLUMNS = {
+    dataset: (r) => String(r.dataset || "").toLowerCase(),
+    verdict: (r) => VERDICTS.findIndex((v) => v.key === verdictMeta(r.verdict).key),
+    confidence: (r) => CONFIDENCE.findIndex((c) => c.key === confidenceMeta(r.review_confidence).key),
+    litigation: (r) => LITIGATION_VALUES.indexOf(r.litigation),
+    model: (r) => String(r.model || "").toLowerCase(),
+    date: (r) => r.created_at || "",
+  };
+  const LITIGATION_VALUES = ["있음", "미발견", "해당 없음", "확인 불가"];
+  function sortRows(rows, sort) {
+    if (!sort || !SORT_COLUMNS[sort.key]) return rows;
+    const value = SORT_COLUMNS[sort.key];
+    return rows.slice().sort((a, b) => {
+      const x = value(a), y = value(b);
+      // 같은 값끼리는 항상 최신 이슈가 먼저 오게 한다.
+      return (x < y ? -1 : x > y ? 1 : 0) * sort.dir || b.issue - a.issue;
+    });
+  }
+
+  // 표의 조건 ↔ 공유 링크 쿼리. 알 수 없는 값은 무시한다(링크는 누구나 만들 수 있다).
+  function tableQuery(s) {
+    const p = new URLSearchParams();
+    if (s.search.trim()) p.set("q", s.search.trim());
+    if (s.filter) p.set("verdict", s.filter);
+    if (s.confidence) p.set("confidence", s.confidence);
+    if (s.litigation) p.set("litigation", s.litigation);
+    if (s.sort) p.set("sort", (s.sort.dir < 0 ? "-" : "") + s.sort.key);
+    return p.toString();
+  }
+  function parseTableQuery(query) {
+    const p = new URLSearchParams(query);
+    const known = (value, list) => (list.includes(value) ? value : null);
+    const sort = p.get("sort") || "";
+    const key = sort.replace(/^-/, "");
+    return {
+      search: p.get("q") || "",
+      filter: known(p.get("verdict"), VERDICTS.map((v) => v.key)),
+      confidence: known(p.get("confidence"), CONFIDENCE.map((c) => c.key)),
+      litigation: known(p.get("litigation"), LITIGATION_VALUES),
+      sort: Object.keys(SORT_COLUMNS).includes(key) ? { key, dir: sort[0] === "-" ? -1 : 1 } : null,
+    };
+  }
+
+  const TABLE_CSV_FIELDS = [
+    "issue", "dataset", "verdict", "model", "review_confidence", "litigation",
+    "license_check", "license_judgment", "license_basis",
+    "collection_check", "collection_judgment", "collection_basis",
+    "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url",
+  ];
+  function rowsToCsv(rows) {
+    const cell = (v) => {
+      let s = String(v === undefined || v === null ? "" : v);
+      if (/^[=+\-@\t\r]./.test(s)) s = "'" + s; // 엑셀이 외부 입력을 수식으로 실행하지 않게 한다
+      return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    return [TABLE_CSV_FIELDS.join(",")]
+      .concat(rows.map((r) => TABLE_CSV_FIELDS.map((f) => cell(r[f])).join(","))).join("\r\n") + "\r\n";
+  }
+
+  // 집계는 매일 갱신된다. 이틀 넘게 멈춰 있으면 지난 일수를 돌려준다(정상이면 0).
+  function staleDays(exportedAt, now) {
+    const days = Math.floor((now - Date.parse(exportedAt || "")) / 86400000);
+    return days >= 2 ? days : 0;
+  }
+
   const dashState = {
+    litigation: null, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
     changes: new Map(), // 재검토로 판정이 달라진 이슈(verdictChanges)
     rows: [], exportedAt: "", filter: null, confidence: null, search: "", loaded: false, page: 1, pageSize: 5,
     section: null, // 대시보드 세부 메뉴(선택된 섹션 key)
@@ -1228,6 +1300,7 @@
     if (!latest) {
       rows.forEach((r) => { if ((r.updated_at || "") > latest) latest = r.updated_at; });
     }
+    const stale = staleDays(dashState.exportedAt, Date.now());
     const latestTxt = latest ? new Date(latest).toLocaleString(LOCALE) : "-";
 
     // 세부 메뉴(섹션) 목록. html 이 빈 문자열이면(예: 소송 이력 없음) 메뉴에서 제외한다.
@@ -1258,6 +1331,7 @@
 
     body.innerHTML =
       `<p class="dash-updated dim">최근 집계: ${escapeHtml(latestTxt)} · 총 <strong>${rows.length}</strong>건</p>` +
+      (stale ? `<p class="dash-stale" role="status">${escapeHtml(t("⚠️ 집계가 {n}일째 갱신되지 않았습니다. 최근 검토는 '검토 결과' 메뉴에서 확인하세요.", { n: stale }))}</p>` : "") +
       `<div class="dash-subnav" role="tablist" aria-label="대시보드 세부 메뉴">${nav}</div>` +
       `<div class="dash-panels">${panels}</div>`;
 
@@ -1832,6 +1906,10 @@
       `<option value="${m.key}">${m.icon} 만족도 ${m.label}</option>`
     ).join("");
 
+    const litigationOpts = LITIGATION_VALUES.map((v) => `<option value="${v}">소송 ${v}</option>`).join("");
+    const th = (label, key) =>
+      `<th aria-sort="none" data-sort-col="${key}"><button class="th-sort" type="button" data-sort="${key}">${label}</button></th>`;
+
     return (
       `<div class="dash-section"><h4>🗂️ 데이터셋별 검토 결과</h4>` +
       `<div class="dash-filter">${chips}` +
@@ -1839,11 +1917,17 @@
       `value="${escapeHtml(dashState.search)}" aria-label="데이터셋 검색" />` +
       `<select id="dash-confidence" class="dash-select" aria-label="AI 자동리뷰 만족도 필터">` +
       `<option value="">만족도 전체</option>${confidenceOpts}</select>` +
+      `<select id="dash-litigation" class="dash-select" aria-label="소송 여부 필터">` +
+      `<option value="">소송 전체</option>${litigationOpts}</select>` +
       `<label class="page-size">페이지당 <select id="dash-page-size">${sizeOpts}</select> 개</label>` +
       `</div>` +
+      `<div class="dash-tools"><span id="dash-count" class="dim" aria-live="polite"></span>` +
+      `<button id="dash-reset" class="btn ghost small" type="button" hidden>조건 초기화</button>` +
+      `<button id="dash-link" class="btn ghost small" type="button">🔗 이 화면 링크 복사</button>` +
+      `<button id="dash-csv" class="btn ghost small" type="button">⬇️ 이 목록 CSV</button></div>` +
       `<div class="dash-table-wrap"><table class="dash-table">` +
-      `<thead><tr><th>데이터셋</th><th>판정</th><th>라이선스</th><th>수집·생성</th>` +
-      `<th>개인정보</th><th>만족도</th><th>소송</th><th>모델</th><th>요청일</th></tr></thead>` +
+      `<thead><tr>${th("데이터셋", "dataset")}${th("판정", "verdict")}<th>라이선스</th><th>수집·생성</th>` +
+      `<th>개인정보</th>${th("만족도", "confidence")}${th("소송", "litigation")}${th("모델", "model")}${th("요청일", "date")}</tr></thead>` +
       `<tbody id="dash-tbody"></tbody></table></div>` +
       `<div id="dash-pager" class="results-pager" hidden>` +
       `<button id="dash-prev" class="btn ghost small" type="button">← 이전</button>` +
@@ -1857,12 +1941,47 @@
 
   function filteredRows() {
     const q = dashState.search.trim().toLowerCase();
-    return dashState.rows.filter((r) => {
+    const rows = dashState.rows.filter((r) => {
+      if (dashState.litigation && r.litigation !== dashState.litigation) return false;
       if (dashState.filter && verdictMeta(r.verdict).key !== dashState.filter) return false;
       if (dashState.confidence && confidenceMeta(r.review_confidence).key !== dashState.confidence) return false;
       if (q && !String(r.dataset || "").toLowerCase().includes(q)) return false;
       return true;
     });
+    return sortRows(rows, dashState.sort);
+  }
+
+  // 검색창·선택 상자·정렬 표시를 현재 조건에 맞춘다(공유 링크로 들어왔을 때와 초기화할 때).
+  function syncTableControls() {
+    const set = (id, value) => { const el = $(id); if (el) el.value = value; };
+    set("#dash-search", dashState.search);
+    set("#dash-confidence", dashState.confidence || "");
+    set("#dash-litigation", dashState.litigation || "");
+    document.querySelectorAll("#dash-body .chip").forEach((c) => {
+      c.classList.toggle("active", (c.getAttribute("data-verdict") || "") === (dashState.filter || ""));
+    });
+  }
+
+  // 조건이 바뀔 때마다 건수·정렬 표시·주소창을 갱신한다. 주소는 replaceState 로 바꿔 뒤로가기 기록을 늘리지 않는다.
+  function updateTableTools(total) {
+    const query = tableQuery(dashState);
+    const count = $("#dash-count");
+    if (count) count.textContent = query
+      ? t("{total}건 검색됨 / 전체 {all}건", { total, all: dashState.rows.length })
+      : t("총 {all}건", { all: total });
+    const reset = $("#dash-reset");
+    if (reset) reset.hidden = !query;
+    const csv = $("#dash-csv");
+    if (csv) csv.disabled = !total;
+    document.querySelectorAll("#dash-body [data-sort-col]").forEach((th) => {
+      const on = dashState.sort && dashState.sort.key === th.getAttribute("data-sort-col");
+      th.setAttribute("aria-sort", !on ? "none" : dashState.sort.dir > 0 ? "ascending" : "descending");
+    });
+    const { tab, sub } = parseHash();
+    if (tab === "dashboard" && sub === "table") {
+      const hash = "#dashboard/table" + (query ? "?" + query : "");
+      if (location.hash !== hash) history.replaceState(null, "", hash);
+    }
   }
 
   // 좁은 칸·툴팁·카드 제목에서는 링크 주소를 빼고 라벨만 보여준다(링크는 펼친 상세에서 연다).
@@ -1904,6 +2023,8 @@
     if (dashState.page > pages) dashState.page = pages;
     if (dashState.page < 1) dashState.page = 1;
 
+    updateTableTools(total);
+
     if (!total) {
       tbody.innerHTML = `<tr><td colspan="9" class="dim">조건에 맞는 데이터셋이 없습니다.</td></tr>`;
       updateDashPager(0, pages);
@@ -1927,7 +2048,7 @@
       const cm = confidenceMeta(r.review_confidence);
       const change = dashState.changes.get(r.issue);
       const main =
-        `<tr class="ds-row" data-idx="${idx}">` +
+        `<tr class="ds-row" data-idx="${idx}" tabindex="0" aria-expanded="false">` +
         `<td><span class="ds-link">${escapeHtml(r.dataset || ("#" + r.issue))}</span></td>` +
         `<td><span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span>` +
         `${change ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(verdictChangeText(change))}</span></div>` : ""}</td>` +
@@ -2041,14 +2162,68 @@
     if (next) next.addEventListener("click", () => { dashState.page += 1; renderDashTbody(); });
     const tbody = $("#dash-tbody");
     if (tbody) {
-      tbody.addEventListener("click", (e) => {
-        const row = e.target.closest("tr.ds-row");
-        if (!row) return;
+      const toggle = (row) => {
         const idx = row.getAttribute("data-idx");
         const detail = tbody.querySelector(`tr.detail-row[data-detail="${idx}"]`);
-        if (detail) detail.hidden = !detail.hidden;
+        if (!detail) return;
+        detail.hidden = !detail.hidden;
+        row.setAttribute("aria-expanded", String(!detail.hidden));
+      };
+      tbody.addEventListener("click", (e) => {
+        const row = e.target.closest("tr.ds-row");
+        if (row) toggle(row);
+      });
+      tbody.addEventListener("keydown", (e) => {
+        if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches("tr.ds-row")) return;
+        e.preventDefault();
+        toggle(e.target);
       });
     }
+    const litigationSel = $("#dash-litigation");
+    if (litigationSel) {
+      litigationSel.addEventListener("change", () => {
+        dashState.litigation = litigationSel.value || null;
+        dashState.page = 1;
+        renderDashTbody();
+      });
+    }
+    document.querySelectorAll("#dash-body .th-sort").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        // 오름차순 → 내림차순 → 기본(최신 요청순)
+        const key = btn.getAttribute("data-sort");
+        const now = dashState.sort && dashState.sort.key === key ? dashState.sort.dir : 0;
+        dashState.sort = now === 0 ? { key, dir: 1 } : now === 1 ? { key, dir: -1 } : null;
+        dashState.page = 1;
+        renderDashTbody();
+      });
+    });
+    const reset = $("#dash-reset");
+    if (reset) reset.addEventListener("click", () => {
+      Object.assign(dashState, parseTableQuery(""), { page: 1 });
+      syncTableControls();
+      renderDashTbody();
+    });
+    const link = $("#dash-link");
+    if (link) link.addEventListener("click", async () => {
+      const query = tableQuery(dashState);
+      const url = tabUrl("dashboard", "table") + (query ? "?" + query : "");
+      if (await copyText(url)) {
+        link.textContent = t("✅ 복사됨");
+        setTimeout(() => { link.textContent = t("🔗 이 화면 링크 복사"); }, 2000);
+      } else {
+        window.prompt(t("아래 링크를 복사하세요."), url);
+      }
+    });
+    const csv = $("#dash-csv");
+    if (csv) csv.addEventListener("click", () => {
+      const blob = new Blob(["\ufeff" + rowsToCsv(filteredRows())], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `dataset-reviews-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    syncTableControls();
   }
 
   const dashRefresh = $("#dash-refresh");

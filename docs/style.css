@@ -964,6 +964,18 @@ table.detail-table .src-link.expired, .lit-detail .src-link.expired { color: var
   gap: 14px;
   margin-top: 16px;
 }
+.dash-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; font-size: 0.84rem; }
+.dash-tools #dash-count { margin-right: auto; }
+.dash-tools .btn[disabled] { opacity: 0.4; cursor: default; }
+.dash-stale {
+  margin: 6px 0 10px; padding: 8px 12px; border: 1px solid var(--warn); border-radius: 8px; font-size: 0.86rem;
+}
+.th-sort { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.th-sort:hover, [aria-sort="ascending"] .th-sort, [aria-sort="descending"] .th-sort { color: var(--primary); }
+.th-sort::after { content: " ↕"; opacity: 0.45; }
+[aria-sort="ascending"] .th-sort::after { content: " ▲"; opacity: 1; }
+[aria-sort="descending"] .th-sort::after { content: " ▼"; opacity: 1; }
+table.dash-table tr.ds-row:focus-visible, .th-sort:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .results-pager[hidden] { display: none; } /* 위 display:flex 가 hidden 속성을 덮어쓰지 않게 */
 .results-pager .btn[disabled] { opacity: 0.4; cursor: default; }
 .page-info { font-size: 0.88rem; color: var(--text-dim); min-width: 8em; text-align: center; }

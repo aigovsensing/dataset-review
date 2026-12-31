@@ -104,8 +104,10 @@ JSON에는 실제 집계 완료 시각인 `exported_at`과 검토 결과 배열 
 **컬럼**: `issue, dataset, verdict(판정), model, status, review_confidence(자동리뷰 만족도), license_check/judgment,
 collection_check/judgment, privacy_check/judgment, litigation(소송 여부: 있음/해당 없음/미발견/확인 불가), author, created_at, updated_at, url`
 
-- **자동 갱신**: [`export-reviews.yml`](../.github/workflows/export-reviews.yml) 워크플로가 **이슈 레이블 변경 시와 매일**(및 수동
-  `Run workflow`) 실행되어 CSV 를 커밋합니다.
+- **자동 갱신**: [`export-reviews.yml`](../.github/workflows/export-reviews.yml) 워크플로가 **검토 완료 시 · 이슈 레이블 변경 시 · 매일**(및 수동
+  `Run workflow`) 실행되어 CSV 를 커밋합니다. 집계 건수가 갑자기 10% 넘게 줄면 저장하지 않고 기존 데이터를 유지합니다.
+- **조건별 다운로드·공유**: 대시보드 **데이터셋별 결과** 표에서 검색·판정·만족도·소송 여부로 거르고 열 제목을 눌러 정렬한 뒤,
+  **⬇️ 이 목록 CSV**(보이는 쪽이 아닌 조건에 맞는 전체)나 **🔗 이 화면 링크 복사**(같은 조건으로 열리는 주소)를 사용하세요.
 - **다운로드**: 홈페이지 **검토 결과** 탭의 **⬇️ CSV** 버튼(= `data/reviews.csv`) 또는 저장소에서 직접 받습니다.
 - **로컬 실행**:
   ```bash
