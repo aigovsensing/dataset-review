@@ -341,7 +341,7 @@ class WatchdogTest(unittest.TestCase):
         self.assertIn("이번에 실행하지 않은 이슈: #0, #1, #2", out.getvalue())
 
     def test_missing_input_is_not_retried(self) -> None:
-        for script, text in zip(("dataset_review.py", "paper_review.py", "paper_review.py"), W.PERMANENT_FAILURES, strict=True):
+        for script, text in zip(("dataset_review.py", "paper_review.py", "paper_review.py", "paper_review.py"), W.PERMANENT_FAILURES, strict=True):
             self.assertIn(text, (ROOT / "scripts" / script).read_text(encoding="utf-8"))  # 문구가 바뀌면 여기서 드러난다
             self.assertTrue(W.is_permanent_failure([{"body": f"## 검토 실패\n{text}"}]))
         self.assertFalse(W.is_permanent_failure([{"body": "## 검토 실패\n429"}]))
@@ -439,9 +439,16 @@ class PaperFieldsTest(unittest.TestCase):
             ("- **개인정보: 미포함**\n- **저작권: 문제없음**", "미포함", "문제없음"), ("- **개인정보**: 미포함\n- **저작권**: 문제없음", "미포함", "문제없음"),
             ("- **개인정보(Personal Information): 미포함**", "미포함", "검토 필요"), ("- 🔐 **개인정보 포함 여부** — 미포함", "미포함", "검토 필요"),
             ("| 항목 | 판정 | 이유 |\n| --- | --- | --- |\n| **개인정보** | 미포함 | 얼굴: 포함 안 함 |", "미포함", "검토 필요"), ("", "포함", "검토 필요"),
+            # 값이 빈 항목은 다음 항목의 값을 가져오지 않는다
+            ("- **개인정보:**\n- **저작권: 문제없음**", "포함", "문제없음"), ("- **개인정보:**\n  - 미포함\n- **저작권:** 문제없음", "미포함", "문제없음"),
+            ("(1) **개인정보:** 미포함\n(2) **저작권:** 문제없음", "미포함", "문제없음"), ("① **개인정보:** 미포함\n② **저작권:** 문제없음", "미포함", "문제없음"),
+            ("| 개인정보: | 미포함 |\n| 저작권: | 문제없음 |", "미포함", "문제없음"), ("- `개인정보`: 미포함\n- *저작권*: 문제없음", "미포함", "문제없음"),
+            ("- [개인정보]: 미포함\n- **저작권 검토 결과: 문제없음**", "미포함", "문제없음"),
         ):
             row = P.parse_paper("## 종합의견\n\n- **논문 초록:** 이 논문은 개인정보: 보호 기술, 저작권: 관리 체계를 다룬다.\n" + text + tail)
             self.assertEqual((row["privacy"], row["copyright"], row["experiment"], row["data_type"]), (privacy, right, "예", "혼합"), text)
+        row = P.parse_paper("## 종합의견\n\n**AI 실험 데이터셋 사용 논문 여부: 예** / **사용 데이터 유형: 혼합** / **개인정보: 포함** / **저작권: 검토 필요**\n")
+        self.assertEqual((row["privacy"], row["copyright"], row["experiment"], row["data_type"]), ("포함", "검토 필요", "예", "혼합"))
 
 
 class SiteHealthTest(unittest.TestCase):

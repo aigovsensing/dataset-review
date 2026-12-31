@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 
+import http.client
 import re
 import sys
 import time
@@ -29,6 +30,7 @@ MAX_PDF_BYTES = 45 * 1024 * 1024
 MAX_URLS = 6
 MAX_FETCHES = 12             # 후보가 꼬리를 물어도 조회 횟수가 늘어나지 않게 하는 상한
 PAGE_TEXT_LIMIT = 40_000     # 페이지 본문을 프롬프트에 넣는 상한(글자)
+MAX_SECONDS = 600            # 원문을 찾는 데 쓰는 시간의 상한. 느린 주소가 여럿이면 정작 검토할 시간이 없어진다
 RETRY_WAIT = 5               # 초. 잠깐의 장애로 받지 못한 파일을 다시 받기 전에 기다리는 시간
 MIN_PAGE_TEXT = 800          # 이보다 짧으면 로그인·오류 화면으로 보고 원문으로 치지 않는다
 
@@ -45,6 +47,7 @@ class PaperSource:
     via: str = ""                                          # PDF 를 찾은 경로(사람이 읽는 설명)
     pages: list[tuple[str, str]] = field(default_factory=list)   # (URL, 본문 텍스트)
     failures: list[str] = field(default_factory=list)      # 'URL — 사유'
+    unreadable: list[str] = field(default_factory=list)    # 받았지만 모델이 열지 못한 PDF 주소
     unused: list[str] = field(default_factory=list)        # PDF 를 먼저 찾아 열어 보지 않은 입력 URL
 
 
@@ -57,7 +60,7 @@ def input_urls(text: str) -> list[str]:
             if re.fullmatch(r"(?:[\w-]+\.)+[a-z]{2,}(?:/\S*)?", line, re.I):
                 found.append("https://" + line)
             elif m := re.fullmatch(r"(?:doi\s*:?\s*)?(10\.\d{4,9}/\S+)", line, re.I):
-                found.append("https://doi.org/" + m.group(1))
+                found.append("https://doi.org/" + m.group(1).rstrip(".,;"))
             elif m := re.fullmatch(r"(?:arxiv\s*:?\s*)?(\d{4}\.\d{4,5}(?:v\d+)?)(?:\s*\[[\w.-]+\])?", line, re.I):
                 found.append("https://arxiv.org/abs/" + m.group(1))
     return list(dict.fromkeys(found))[:MAX_URLS]
@@ -138,12 +141,12 @@ def looks_like_pdf(data: bytes, ctype: str = "") -> bool:
 
 
 def fetch_again(url: str) -> tuple[bytes, str]:
-    """fetch_bytes. 잠깐의 장애(시간 초과·연결 끊김·429·5xx)면 한 번 더 받는다. 거절(403)·없는 주소(404)는 다시 묻지 않는다."""
+    """fetch_bytes. 잠깐의 장애(연결 끊김·429·5xx)면 한 번 더 받는다. 거절(403)·없는 주소(404)와 이미 오래 기다린 시간 초과는 다시 하지 않는다."""
     try:
         return fetch_bytes(url)
-    except OSError as exc:  # HTTPError·URLError·TimeoutError 의 공통 상위
+    except (OSError, http.client.HTTPException) as exc:  # HTTPError·URLError 와 전송 끊김
         code = getattr(exc, "code", None)
-        if code is not None and code != 429 and code < 500:
+        if code is not None and code != 429 and code < 500 or isinstance(exc, TimeoutError) or isinstance(getattr(exc, "reason", None), TimeoutError):
             raise
         print(f"[diag] 논문 다운로드 재시도({code or type(exc).__name__}): {url[:120]}", file=sys.stderr)
         time.sleep(RETRY_WAIT)
@@ -151,7 +154,7 @@ def fetch_again(url: str) -> tuple[bytes, str]:
 
 
 def is_locked(data: bytes) -> bool:
-    """암호화된 PDF 인지. 열람 암호가 없어도 걸려 있을 수 있어 버리지는 않고, 다른 후보가 있으면 그것을 먼저 쓴다."""
+    """암호화된 PDF 인지. 복사·인쇄만 막은 파일도 해당하고 그런 파일은 읽을 수 있으므로, 실패했을 때 까닭을 설명하는 데만 쓴다."""
     return bool(re.search(rb"/Encrypt\s*(?:\d+\s+\d+\s+R|<<)", data))
 
 
@@ -181,22 +184,29 @@ def arxiv_pdf_by_title(title: str) -> str:
     return next((to_pdf_url(p["url"]) for p in ES.find_papers(title, 5) if _norm_title(p["title"]) == want), "")
 
 
-def collect(urls: list[str], attachments: list[str], title: str = "") -> PaperSource:
-    """원문을 찾는다. 첨부 PDF → 입력 URL → 페이지가 안내하는 PDF → 같은 제목의 arXiv 논문 순서."""
-    out = PaperSource()
+def _same_paper_key(url: str) -> str:
+    return re.sub(r"(arxiv\.org/pdf/\d{4}\.\d{4,5})v\d+$", r"\1", to_pdf_url(url))
+
+
+def collect(urls: list[str], attachments: list[str], title: str = "", unreadable: list[str] | None = None) -> PaperSource:
+    """원문을 찾는다. 첨부 PDF → 입력 URL → 페이지가 안내하는 PDF → 같은 제목의 arXiv 논문 순서.
+
+    unreadable: 이미 받아 보았지만 모델이 열지 못한 PDF. 건너뛰고 다음 후보를 찾는다.
+    """
+    out = PaperSource(unreadable=list(unreadable or []))
+    out.failures += [f"{u} — 암호가 걸렸거나 손상된 PDF" for u in out.unreadable]
+    deadline = time.monotonic() + MAX_SECONDS
     queue: list[tuple[str, str]] = [(u, "이슈 첨부") for u in attachments]
     queue += [(to_pdf_url(u), "URL") for u in urls]
     # PDF 주소로 바꾼 URL 이 막혀 있으면 원래 페이지라도 읽는다.
     queue += [(u, "URL") for u in urls if to_pdf_url(u) != u]
-    seen: set[str] = set()
+    seen: set[str] = set(out.unreadable)
     fetches = 0
     tried_title = False
-    locked: tuple[bytes, str, str] | None = None
 
     def finish() -> PaperSource:
-        if out.pdf is None and locked:
-            out.pdf, out.pdf_url, out.via = locked
-        out.unused = [u for u in urls if u not in seen and to_pdf_url(u) not in seen] if out.pdf is not None else []
+        read = {_same_paper_key(u) for u in seen}
+        out.unused = [u for u in urls if u not in seen and _same_paper_key(u) not in read] if out.pdf is not None else []
         return out
 
     while True:
@@ -217,6 +227,9 @@ def collect(urls: list[str], attachments: list[str], title: str = "") -> PaperSo
             continue
         seen.add(url)
         fetches += 1
+        if time.monotonic() > deadline:
+            out.failures.append(f"{url} — 앞의 주소에서 시간을 다 써 열지 않음")
+            return finish()
         if fetches > MAX_FETCHES:
             return finish()
         try:
@@ -227,9 +240,6 @@ def collect(urls: list[str], attachments: list[str], title: str = "") -> PaperSo
             print(f"[diag] 논문 후보 다운로드 실패({reason}): {url[:120]}", file=sys.stderr)
             continue
         if looks_like_pdf(data, ctype):
-            if is_locked(data):
-                locked = locked or (data, url, via)
-                continue
             out.pdf, out.pdf_url, out.via = data, url, via
             return finish()
         if "html" not in ctype and b"<html" not in data[:4000].lower():

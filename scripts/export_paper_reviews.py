@@ -53,7 +53,7 @@ def latest_result_comment(comments: list[dict]) -> str:
     body = ""
     for c in comments:
         b = c.get("body") or ""
-        if is_bot_comment(c) and "종합의견" in b:
+        if is_bot_comment(c) and ("종합의견" in b or "**원문 판독 방식**" in b):
             body = b  # 마지막(최신) 결과 댓글 사용
     return body
 
@@ -63,15 +63,17 @@ def _field(body: str, key_regex: str) -> str:
 
     줄의 맨 앞에 있는 항목 이름만 본다(초록 요약에 든 "개인정보: 보호 기술" 같은 말을 판정으로 읽지 않는다). 종합의견을 먼저 찾는다.
     """
-    label = (rf"^[\s>*+•·-]*(?:\d{{1,2}}[.)]\s*)?(?:[^\w\s|(（\"“]{{1,3}}\s*)?{key_regex}(?:\s*(?:포함|사용|처리|이용|여부|이슈|위험|리스크|검토|판정|문제)){{0,3}}"
+    label = (rf"^[\s>*+•·-]*(?:(?:[(（]?\d{{1,2}}[.)）]|[①-⑳])\s*)?(?:[^\w\s|(（\"“]{{1,3}}\s*)?\[?(?:(?:사용|AI|이\s*논문의?)\s*)?{key_regex}(?:\s*(?:포함|사용|처리|이용|여부|이슈|위험|리스크|검토|판정|문제|결과)){{0,3}}\]?"
              r"\s*(?:[(（][^)）\n]{0,60}[)）])?\s*")
-    pattern = re.compile(rf"(?:{label}(?:[:：]|[—–]|\s-\s)|^\s*\|{label[1:]}\|)\s*(.+)$", re.M)
-    plain = re.sub(r"\*\*|__", "", body)
+    # 값이 비어 있으면 다음 줄에서 찾되, 그 줄이 다른 항목이면 그 항목의 값을 가져오지 않는다.
+    value = r"(?:[ \t]*(\S.*)|[ \t]*\n(?![\s>*+•·|\d.()-]*(?:개인정보|저작권|데이터|실험|한\s*줄|원문|Reason|Result|판정|근거|#))[ \t]*(\S.*))$"
+    pattern = re.compile(rf"(?:^\s*\|{label[1:]}[:：]?\s*\||{label}(?:[:：]|[—–]|\s-\s)){value}", re.M)
+    plain = re.sub(r"\*\*|__|`|(?<=\w)\*(?=\s*[:：])|(?<=[-•] )\*(?=\w)", "", body)
     summary = re.search(r"종합의견[^\n]*\n(.*?)(?=^## |\Z)", plain, re.S | re.M)
     m = (pattern.search(summary.group(1)) if summary else None) or pattern.search(plain)
     if not m:
         return ""
-    val = m.group(1)
+    val = m.group(1) or m.group(2)
     if m.group(0).lstrip().startswith("|"):
         val = val.split("|")[0]
     val = re.sub(r"\s*\[\d+\](?:\((?:https?:)?//[^)]*\))?", "", val)  # 자동 각주 제거
@@ -81,8 +83,15 @@ def _field(body: str, key_regex: str) -> str:
 
 def _section_result(body: str, number: int) -> str:
     """상세 항목 '## N. …' 의 Result 값. 종합의견에 그 항목을 쓰지 않았을 때 쓴다."""
-    m = re.search(rf"^[ \t]*#{{1,6}}[ \t]*{number}\.[^\n]*\n(.*?)(?=^[ \t]*#{{1,6}}[ \t]|\Z)", re.sub(r"\*\*|__", "", body), re.S | re.M)
+    m = re.search(rf"^[ \t]*#{{1,6}}[ \t]*(?:[^\w\s#|>(\[<]{{1,3}}[ \t]*)?(?:제[ \t]?)?[(\[]?{number}(?:[.)\]]|[ \t]?항|[ \t]*[-–—:])[^\n]*\n(.*?)(?=^[ \t]*#{{1,6}}[ \t]|\Z)", re.sub(r"\*\*|__", "", body), re.S | re.M)
     return _field(m.group(1), r"(?:Result|판정)") if m else ""
+
+
+def _inline(body: str, key_regex: str) -> str:
+    """항목을 한 줄에 이어 쓴 종합의견("개인정보: 포함 / 저작권: 검토 필요")의 값. 다른 방법으로 찾지 못했을 때만 쓴다."""
+    summary = re.search(r"종합의견[^\n]*\n(.*?)(?=^## |\Z)", re.sub(r"\*\*|__", "", body), re.S | re.M)
+    m = re.search(rf"{key_regex}\s*[:：][ \t]*([^\n/|]+)", summary.group(1)) if summary else None
+    return m.group(1).strip() if m else ""
 
 
 def _decide(value: str, *rules: tuple[str, str]) -> str:
@@ -150,10 +159,11 @@ def parse_paper(body: str) -> dict:
     # 결론 섹션의 'Dataset을 이용한 실험 논문인가?'도 보조 근거로 사용
     if not exp:
         exp = _field(body, r"(?:이\s*논문[이은]\s*)?Dataset[^:：\n]{0,40}실험\s*논문인(?:가|지)\??")
-    data["experiment"] = norm_experiment(exp)
-    data["data_type"] = norm_data_type(_field(body, r"데이터\s*유형") or _section_result(body, 3))
-    data["privacy"] = norm_privacy(_field(body, r"개인정보") or _section_result(body, 1))
-    data["copyright"] = norm_copyright(_field(body, r"저작권") or _section_result(body, 2))
+    data["experiment"] = norm_experiment(exp or _inline(body, r"실험[^:：\n/|]{0,20}논문[^:：\n/|]{0,6}"))
+    find = lambda key, number: _field(body, key) or _section_result(body, number) or _inline(body, key)  # noqa: E731
+    data["data_type"] = norm_data_type(find(r"데이터\s*유형", 3))
+    data["privacy"] = norm_privacy(find(r"개인정보", 1))
+    data["copyright"] = norm_copyright(find(r"저작권", 2))
     data["summary"] = _field(body, r"한\s*줄\s*요약")
     return data
 

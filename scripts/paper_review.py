@@ -156,7 +156,7 @@ def build_paper_prompt(name: str, fields: dict[str, str], mode: str, url: str,
         "[원문 제목 — 필수] 종합의견 목록의 첫 줄에 '- **원문 제목:** <읽은 원문에 적힌 제목 그대로> (요청한 논문과 같음: 예 / 아니오)'를 쓴다. "
         "요청자가 주소나 파일을 잘못 넣었을 수 있으므로 위 '논문 제목'을 옮겨 적지 말고 원문 첫 쪽에서 확인한다. 약칭·번역·부제 차이는 같은 논문이고, "
         "다른 논문이면 '아니오'로 쓴 뒤 읽은 원문을 기준으로 검토한다."
-        + ("" if name else " 이번 요청에는 제목이 없으므로 괄호 부분은 쓰지 않는다."),
+        + ("" if (fields.get("paper_title") or "").strip() else " 이번 요청에는 제목이 없으므로 괄호 부분은 쓰지 않는다."),
     ]
     if mode != "url":
         lines.append(f"첨부 PDF 가 논문이 아니거나 내용을 읽을 수 없으면 그 다음 줄에 '- **원문 확인: {PS.READ_NONE}**'을 쓰고 모든 판정(Result)을 '확인 불가'로 쓴다.")
@@ -183,9 +183,14 @@ def build_paper_prompt(name: str, fields: dict[str, str], mode: str, url: str,
     return "\n".join(lines)
 
 
+def says_unread(text: str) -> bool:
+    """모델이 원문을 읽지 못했다고 밝혔는가."""
+    return bool(re.search(rf"원문\s*확인[\s*]*[:：][\s*]*{PS.READ_NONE}", text or ""))
+
+
 def source_read_level(source: PS.PaperSource, response, text: str, name: str) -> str:
     """원문을 어디까지 읽었는지. 도구·다운로드 기록으로 확인하고, 모델이 '미확인'이라고 밝혔으면 그것을 따른다."""
-    if re.search(rf"원문\s*확인[\s*]*[:：][\s*]*{PS.READ_NONE}", text) or other_paper(name, text):
+    if says_unread(text):
         return PS.READ_NONE
     if source.pdf is not None:
         return PS.READ_FULL
@@ -204,49 +209,82 @@ def source_read_level(source: PS.PaperSource, response, text: str, name: str) ->
 _SOURCE_TITLE_RE = re.compile(r"^[ \t>*+-]*원문\s*제목[\s*]*[:：][ \t*]*(.+)$", re.M)
 
 
-def other_paper(name: str, text: str) -> str:
-    """요청한 논문이 아닌 다른 논문을 읽었으면 그 제목, 아니면 ''. 모델의 답을 먼저 따르고, 답이 없을 때만 제목을 견준다."""
+# 제목 칸에 적었지만 제목이 아닌 것(주소, 논문 번호, 부탁하는 말). 원문 제목과 견줄 수 없다.
+_NOT_A_TITLE_RE = re.compile(r"https?://|\bdoi\b|\b10\.\d{4,9}/|\b\d{4}\.\d{4,5}\b|검토\s*(?:를\s*)?(?:부탁|요청|바랍|해\s*주)|please\s+review", re.I)
+
+
+def read_title(asked: str, text: str) -> tuple[str, bool | None]:
+    """(모델이 읽은 원문의 제목, 요청한 논문과 같은가). 모델이 예/아니오를 쓰지 않았으면 None, 견줄 제목이 없으면 ("", None)."""
     m = _SOURCE_TITLE_RE.search(text or "")
-    if not m or not (name or "").strip():
-        return ""
+    if not m or not (asked or "").strip() or _NOT_A_TITLE_RE.search(asked):
+        return "", None
     line = m.group(1).replace("*", "")
     head, _, answer = line.rpartition("같음")
     title = re.sub(r"\s*[(（][^()（）]*$", "", head if head else line).strip(" \"“”<>")
-    if PS._norm_title(title) in ("", "확인 불가"):
-        return ""
+    if not PS._norm_title(title) or re.match(r"\W*(?:확인\s*(?:불가|할\s*수|되지|안)|알\s*수\s*없|없음|미상|미확인|unknown|n/?a\b)", title, re.I):
+        return "", None
     says = re.search(r"아니[오요]|예", answer) if head else None
-    if says:
-        return title if says.group(0) != "예" else ""
-    return title if PS.same_title(name, title) is False else ""
+    if says and says.group(0) != "예" and re.search(r"같은\s*논문|동일", answer):  # "아니오 — 표기만 다르고 같은 논문임"
+        says = None
+    return title, (says.group(0) == "예" if says else None)
+
+
+def other_paper(asked: str, text: str) -> str:
+    """요청한 논문이 아닌 다른 논문을 읽었다고 모델이 밝혔으면 그 제목, 아니면 ''. asked 는 폼의 '논문 제목' 칸이다."""
+    title, same = read_title(asked, text)
+    return title if same is False else ""
+
+
+def _shown(title: str) -> str:
+    return re.sub(r"[<>*_`|\[\]]", " ", title)[:200].strip()
 
 
 def other_paper_warning(name: str, title: str) -> str:
-    shown = lambda s: re.sub(r"[<>*_`|\[\]]", " ", s)[:200].strip()  # noqa: E731
     return ("> ⚠️ **요청한 논문과 다른 논문을 읽고 작성한 결과입니다.**  \n"
-            f"> 요청한 제목은 “{shown(name)}”인데 읽은 원문은 “{shown(title)}”입니다. 이슈의 제목, 주소, 첨부 파일 중 잘못된 것을 고친 뒤 "
+            f"> 요청한 제목은 “{_shown(name)}”인데 읽은 원문은 “{_shown(title)}”입니다. 이슈의 제목, 주소, 첨부 파일 중 잘못된 것을 고친 뒤 "
             "`/재검토` 댓글을 달아 주세요.\n")
 
 
 # 모델이 바꿔 쓰곤 하는 종합의견 제목("### 종합의견", "## Ⅰ. 종합 의견", "**종합의견**"). 뒤 처리와 집계는 '## 종합의견'을 찾는다.
 _SUMMARY_HEAD_RE = re.compile(
-    r"^[ \t]*(?:#{1,6}[ \t]*)?(?:\*\*|__)?[ \t]*(?:\[?(?:\d{1,2}|[IVXⅠ-Ⅻ]{1,4}|[가나다])[.)\]][ \t]*)?(?:[^\w\s*#|>-]{1,3}[ \t]*)?종합[ \t]?의견"
-    r"[ \t]*(?:[(（][^)）\n]{0,40}[)）])?[ \t]*[:：]?[ \t]*(?:\*\*|__)?[ \t]*[:：]?[ \t]*$", re.M)
+    r"^[ \t]*(?:#{1,6}[ \t]*)?(?:\*\*|__)?[ \t]*(?:\[?(?:\d{1,2}|[IVXⅠ-Ⅻ]{1,4}|[가나다])[.)\]][ \t]*)?(?:[^\w\s*#|>-]{1,3}[ \t]*)?"
+    r"(?:종합[ \t]?(?:(?:검토|법무|법률|분석)[ \t]?)?(?:의견|평가)|(?:Overall|General|Summary)[ \t]+(?:Opinion|Assessment))"
+    r"(?:[ \t]*(?:[-–—:：]|및|and)?[ \t]*(?:요약|결론|정리|Summary|Conclusion))?[ \t]*(?:[(（][^)）\n]{0,40}[)）])?[ \t]*[:：]?[ \t]*(?:\*\*|__)?[ \t]*[:：]?[ \t]*$", re.M | re.I)
+# 상세 항목의 제목("## 1. …", "## (1) …", "## 🔒 1) …", "## 제1항 …", "**1. …**")
+_SECTION_RE = re.compile(r"^[ \t]*(?:#{1,6}[ \t]*(?:\*\*)?|\*\*)[ \t]*(?:[^\w\s*#|>(\[<]{1,3}[ \t]*)?(?:제[ \t]?)?[(\[]?([123])"
+                         r"(?:[.)\]]|[ \t]?항|[ \t]*[-–—:])", re.M)
 _LABELS = (r"실험[^\n:：|]{0,20}논문", r"데이터\s*유형", r"개인정보", r"저작권")
 
 
 def tidy_headings(text: str) -> str:
-    return _SUMMARY_HEAD_RE.sub("## 종합의견", text or "")
+    """종합의견 제목을 '## 종합의견'으로 맞춘다. 상세 항목이나 결론 안의 소제목 "종합 의견"은 건드리지 않는다(그 앞의 내용이 버려진다)."""
+    text = text or ""
+    if re.search(r"(?<!#)##[ \t]+종합의견", text):
+        return text
+    heads = list(_SUMMARY_HEAD_RE.finditer(text))
+    first = _SECTION_RE.search(text)
+    at_top = [m for m in heads if not first or m.start() < first.start()][:1]
+    at_end = [m for m in heads if re.match(r"[ \t]*##?[ \t]*[^#\s]", m.group(0))]
+    for m in at_top or (at_end if len(at_end) == 1 else []):
+        return text[:m.start()] + "## 종합의견" + text[m.end():]
+    return text
 
 
 def is_review(text: str) -> bool:
-    """논문 검토로 게시할 수 있는 글인지. 종합의견과 판정 항목이 없으면 거절하거나 딴 이야기를 한 답이다."""
-    text = tidy_headings(text)
-    return "종합의견" in text and sum(bool(re.search(label + r"[^\n]{0,40}?(?:[:：|—–]|\s-\s)", text)) for label in _LABELS) >= 2
+    """논문 검토로 게시할 수 있는 글인지. 판정 항목도 상세 항목도 없으면 거절하거나 딴 이야기를 한 답이다."""
+    if not missing_sections(text) and len(_RESULT_RE.findall(text)) >= 2:  # 제목이나 언어가 달라도 세 항목을 판정했다
+        return True
+    return bool(re.search(r"종합\s*(?:검토|법무|법률|분석)?\s*(?:의견|평가)", text)) and sum(bool(re.search(label + r"[^\n]{0,40}?(?:[:：|—–]|\s-\s)", text)) for label in _LABELS) >= 2
+
+
+_RESULT_RE = re.compile(r"^[ \t>*+-]*(?:\d[.)][ \t]*)?(?:\*\*)?(?:Result|판정)[^\n:：]{0,20}[:：]", re.M | re.I)
 
 
 def missing_sections(text: str) -> list[str]:
-    """상세 항목(1~3) 가운데 빠진 번호."""
-    found = set(re.findall(r"^[ \t]*(?:#{1,6}|\*\*)[ \t]*(?:\*\*)?([123])\.", text or "", re.M))
+    """상세 항목(1~3) 가운데 빠진 번호. 제목을 다르게 썼어도 판정이 셋 있으면 빠진 것이 없다."""
+    if len(_RESULT_RE.findall(text or "")) >= 3:
+        return []
+    found = set(_SECTION_RE.findall(text or ""))
     return [n for n in "123" if n not in found]
 
 
@@ -277,6 +315,11 @@ def _make_config(types, base: dict, tools, budget: int):
         return types.GenerateContentConfig(**kw)
 
 
+def _completeness(answer: tuple) -> tuple:
+    """온전하지 않은 답 가운데 나은 것을 고르는 기준: 상세 항목 수, 정상 종료, 길이."""
+    return 3 - len(missing_sections(answer[1])), not _cut(answer[3]), len(answer[1])
+
+
 def _generate(client, model: str, contents, config, config_min):
     """모델 폴백 + 빈 응답(STOP) 복구 루프. (dataset_review.py 의 로직과 동일한 정책)"""
     chain = R.build_model_chain(model)
@@ -288,10 +331,11 @@ def _generate(client, model: str, contents, config, config_min):
     gen_error: Exception | None = None
     key_error: Exception | None = None  # 이 키의 한도·인증 오류. 마지막 모델이 다른 이유로 실패해도 다음 키를 쓰게 한다
     kept = None  # 잘렸거나 항목이 빠진 답. 다시 만들지 못했을 때 쓴다
-    off_topic = False
+    refused = answered = 0  # 검토가 아닌 답만 낸 모델 수, 무엇이든 답한 모델 수
 
     for ci, cand in enumerate(chain):
         used_model = cand
+        spoke = False
         try:
             for attempt in range(2):
                 cfg = config if attempt == 0 else config_min
@@ -308,18 +352,25 @@ def _generate(client, model: str, contents, config, config_min):
                     file=sys.stderr,
                 )
                 usable = is_review(text)
-                if usable and not _cut(finish_reason) and (attempt or not missing_sections(text)):
-                    return response, text, cand, finish_reason
                 if usable:
-                    kept = kept or (response, text, cand, finish_reason)
-                off_topic = off_topic or bool(text and not usable)
+                    answer = (response, text, cand, finish_reason)
+                    if not _cut(finish_reason) and not missing_sections(text):
+                        return answer
+                    kept = max(kept, answer, key=_completeness) if kept else answer
+                spoke = spoke or bool(text)
                 if attempt == 0:
                     why = ("빈 응답" if not text else "검토 형식이 아닌 답" if not usable else
                            f"출력 잘림({finish_reason})" if _cut(finish_reason) else "상세 항목 누락")
                     print(f"{cand}: {why} → thinking 최소화로 1회 재생성합니다.", file=sys.stderr)
-            if usable and "MAX_TOKENS" in finish_reason:  # 길이 문제는 다른 모델도 같다. 쿼터를 더 쓰지 않는다
+            # 끝까지 쓴 답이 있거나 길이 문제이면 다른 모델도 같다. 쿼터를 더 쓰지 않는다
+            if kept and (not _cut(kept[3]) or usable and "MAX_TOKENS" in finish_reason):
                 return kept
             text = ""
+            answered += spoke
+            refused += spoke and not kept
+            if answered >= 2:  # 두 모델이 같은 이유로 거절하거나 끊겼다. 나머지 모델에 물어도 쿼터만 쓴다
+                gen_error = None
+                break
             if ci < len(chain) - 1:
                 print(
                     f"모델 `{cand}` 가 쓸 수 있는 답변 없이 종료 → 다음 모델로 폴백합니다.",
@@ -331,6 +382,11 @@ def _generate(client, model: str, contents, config, config_min):
         except Exception as exc:  # noqa: BLE001 - 폴백 판단
             text = ""
             gen_error = exc
+            if kept and not _cut(kept[3]):
+                return kept
+            answered += spoke or bool(kept)
+            if kept and answered >= 2 and not missing_sections(kept[1]):  # 끝에서만 끊긴 답이 있다. 한도가 찬 모델들에 계속 묻지 않는다
+                return kept
             if key_error is None and R.should_rotate_api_key(exc):
                 key_error = exc
             if R.is_fallbackable(exc) and ci < len(chain) - 1:
@@ -344,12 +400,12 @@ def _generate(client, model: str, contents, config, config_min):
     if not text and kept:
         print("[diag] 다시 만들지 못해 온전하지 않은 답을 사용합니다.", file=sys.stderr)
         return kept
-    if not text and (key_error or gen_error):
+    if refused < 2 and (key_error or gen_error):
         raise key_error or gen_error
     raise R.NoReviewError(
-        ("모델이 검토를 거절했거나 검토 형식으로 답하지 않았습니다" if off_topic else "Gemini 응답이 비어 있습니다") +
+        ("모델이 검토를 거절했거나 검토 형식으로 답하지 않았습니다" if refused else "Gemini 응답이 비어 있습니다") +
         f" (finish_reason={finish_reason or '알 수 없음'}). "
-        "폴백 체인의 모든 모델에서 검토를 받지 못했습니다. 잠시 후 '/재검토' 댓글로 재시도하세요."
+        "다른 모델로도 검토를 받지 못했습니다. 잠시 후 '/재검토' 댓글로 재시도하세요."
     )
 
 
@@ -428,7 +484,17 @@ def run_paper_review(title: str, body: str, api_key: str) -> str:
     except Exception as exc:
         # 파일을 처리하지 못했다는 400. 키나 설정이 잘못된 400 과 구분한다.
         if source.pdf is not None and getattr(exc, "code", None) == 400 and not R.should_rotate_api_key(exc) and \
-                re.search(r"document|pdf|page|password|encrypt|process input", str(exc), re.I):
+                re.search(r"\bdocument\b|\bpdf\b|\bpages?\b|password|encrypt|process input", str(exc), re.I):
+            if len(source.unreadable) < 2:  # 같은 요청에 적힌 다른 주소나 공개본으로 다시 해 본다
+                other = PS.collect(urls, attachments, name, [*source.unreadable, source.pdf_url])
+                if other.pdf is not None or urls and other.pages:
+                    print("[diag] 모델이 PDF 를 열지 못해 다른 원문으로 다시 검토합니다.", file=sys.stderr)
+                    _SOURCE_CACHE[(title, body)] = other
+                    try:
+                        return run_paper_review(title, body, api_key)
+                    except Exception as again:  # noqa: BLE001
+                        if getattr(again, "code", None) != 400:  # 한도 초과 등은 다음 키로 이어서 한다
+                            raise
             raise R.UnreadablePaperError(
                 f"논문 PDF 를 열 수 없습니다({'암호가 걸린 파일' if PS.is_locked(source.pdf) else '손상됐거나 지원하지 않는 파일'}일 수 있음): {source.pdf_url}") from exc
         raise
@@ -460,9 +526,16 @@ def run_paper_review(title: str, body: str, api_key: str) -> str:
         hdr.append(f"_요청 `{model}` → 실제 버전 `{resolved_model}`_")
     hdr.append(f"🏷️ **서비스 티어** &nbsp;`{service_tier}`")
     hdr.append(f"📄 **원문 판독 방식** &nbsp;{source_note}")
-    read_level = source_read_level(source, response, text, name)
+    asked = fields.get("paper_title") or ""
+    other = other_paper(asked, text)
+    read_level = PS.READ_NONE if other else source_read_level(source, response, text, name)
     hdr.append(f"📖 **원문 확인** &nbsp;{read_level}")
     hdr.append(f"🔗 **대상** &nbsp;{source.pdf_url or ', '.join(urls)}")
+    found_title, same = read_title(asked, text)
+    if same is None and PS.same_title(asked, found_title) is False:  # 모델이 답하지 않았다. 제목만 보고 다른 논문이라고 하지는 않는다
+        hdr.append(f"📑 **읽은 원문의 제목** &nbsp;{_shown(found_title)} — 요청한 논문이 맞는지 확인해 주세요.")
+    if source.unreadable:
+        hdr.append("⚠️ **열지 못한 PDF** &nbsp;" + ", ".join(source.unreadable) + " — 암호가 걸렸거나 손상된 파일일 수 있어 다른 원문으로 검토했습니다.")
     # 주소를 여러 개 적은 요청에서 하나만 읽었으면 알린다. 첨부 파일과 주소 하나는 같은 논문일 때가 많아 적지 않는다.
     if len(source.unused) + (source.via != "이슈 첨부") >= 2:
         hdr.append("📎 **읽지 않은 주소** &nbsp;" + ", ".join(source.unused) + " — 요청 하나에 논문 한 편만 검토합니다. 다른 논문이면 따로 요청해 주세요.")
@@ -470,8 +543,8 @@ def run_paper_review(title: str, body: str, api_key: str) -> str:
         hdr.append("⚠️ **열지 못한 주소** &nbsp;" + ", ".join(source.failures[:4]) + " — 전문이 아니라 웹페이지에 있는 내용만 읽고 작성했습니다. "
                    "논문 PDF 를 첨부하고 `/재검토` 하면 전문으로 검토합니다.")
     header = "\n".join(f"> {ln}  " for ln in hdr) + "\n"
-    if other := other_paper(name, text):
-        header = other_paper_warning(name, other) + "\n" + header
+    if other and not says_unread(text):
+        header = other_paper_warning(asked, other) + "\n" + header
     elif read_level == PS.READ_NONE:
         header = unread_warning(source.failures) + "\n" + header
 
