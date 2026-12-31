@@ -27,36 +27,14 @@ MISSING = "열 수 없음"
 
 # ── 어느 저장소와 비교할지 ─────────────────────────────────────────
 _HF_RE = re.compile(r"https?://(?:www\.)?huggingface\.co/datasets/([A-Za-z0-9][\w.\-]*/[A-Za-z0-9][\w.\-]*)")
-_FILLER = ("datasets", "dataset", "data")
-MIN_RATIO = 0.6  # 이름이 이보다 덜 겹치면 파생·변형 데이터셋으로 본다(예: musique ↔ loft-rag-musique-128k)
-
-
-def _norm(name: str) -> str:
-    s = re.sub(r"[^a-z0-9]", "", name.lower())
-    for word in _FILLER:
-        if s.endswith(word) and len(s) > len(word) + 2:
-            return s[: -len(word)]
-    return s
-
-
-def name_similarity(dataset: str, repo_id: str) -> float:
-    """데이터셋 이름과 저장소 이름이 얼마나 같은가(0~1). 한쪽이 다른 쪽을 포함할 때만 0 보다 크다."""
-    repo = _norm(repo_id.split("/", 1)[1])
-    variants = {dataset, re.sub(r"\(.*?\)", " ", dataset), *re.findall(r"\((.*?)\)", dataset), dataset.rsplit("/", 1)[-1]}
-    best = 0.0
-    for variant in variants:
-        name = _norm(variant)
-        if len(name) >= 3 and len(repo) >= 3 and (name in repo or repo in name):
-            best = max(best, min(len(name), len(repo)) / max(len(name), len(repo)))
-    return best
 
 
 def pick_repo(dataset: str, *texts: str) -> str:
     """요청·검토 본문의 링크 중 이름이 데이터셋과 가장 비슷한 Hugging Face 저장소. 비슷한 것이 없으면 빈 문자열."""
     repos = list(dict.fromkeys(r.rstrip(".") for text in texts for r in _HF_RE.findall(text or "")))
-    scored = [(name_similarity(dataset, r), -i, r) for i, r in enumerate(repos)]
+    scored = [(es.name_similarity(dataset, r), -i, r) for i, r in enumerate(repos)]
     best = max(scored, default=(0.0, 0, ""))
-    return best[2] if best[0] >= MIN_RATIO else ""
+    return best[2] if best[0] >= es.MIN_RATIO else ""
 
 
 # ── 라이선스 비교 ──────────────────────────────────────────────────

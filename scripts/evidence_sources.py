@@ -205,6 +205,57 @@ def jsonld_facts(blocks: list[str]) -> str:
     return "; ".join(dict.fromkeys(facts))[:900]
 
 
+# ───────────────────────── 이름 비교 ─────────────────────────
+CANDIDATE = "이름 검색 후보(공식 여부 미확인)"
+MIN_RATIO = 0.6  # 이름이 이보다 덜 겹치면 파생·변형 데이터셋으로 본다(예: musique ↔ loft-rag-musique-128k)
+_FILLER = ("datasets", "dataset", "data")
+_DATASET_WORD_RE = re.compile(r"\b(?:data\s?-?sets?|benchmark(?:s|ing)?|corpus|corpora|databases?|test suite)\b|데이터셋|말뭉치", re.I)
+
+
+def name_variants(name: str) -> list[str]:
+    """검색에 쓸 이름들. 'P3M-10k - Privacy-…', 'DnR (Divide and Remaster)' 처럼 설명이 붙은 이름을 나눈다."""
+    name = clean(name, 200)
+    outside = clean(re.sub(r"[(\[（].*?[)\]）]", " ", name))
+    parts = [name]
+    for base in (outside, *re.findall(r"[(\[（](.*?)[)\]）]", name)):
+        # 구분 기호 앞은 이름, 뒤는 대개 설명이다. 이름 안의 하이픈(예: Q-Bench)은 나누지 않는다.
+        parts += [re.split(r"\s+[-–—|]\s+|\s*[:：]\s+", base)[0], base]
+    out: list[str] = []
+    for part in parts:
+        part = part.strip(" -–—:|,/")
+        if len(re.sub(r"[\W_]", "", part)) >= 3 and part.lower() not in [o.lower() for o in out]:
+            out.append(part)
+    return sorted(out, key=len)[:4]  # 짧은 이름일수록 검색에 잘 걸린다
+
+
+def _norm(name: str) -> str:
+    s = re.sub(r"[^a-z0-9]", "", name.lower())
+    for word in _FILLER:
+        if s.endswith(word) and len(s) > len(word) + 2:
+            return s[: -len(word)]
+    return s
+
+
+def name_similarity(dataset: str, repo_id: str) -> float:
+    """데이터셋 이름과 저장소 이름(소유자 제외)이 얼마나 같은가(0~1). 한쪽이 다른 쪽을 포함할 때만 0 보다 크다."""
+    repo = _norm(repo_id.split("/", 1)[-1])
+    best = 0.0
+    for variant in {*name_variants(dataset), dataset.rsplit("/", 1)[-1]}:
+        name = _norm(variant)
+        if len(name) >= 3 and len(repo) >= 3 and (name in repo or repo in name):
+            best = max(best, min(len(name), len(repo)) / max(len(name), len(repo)))
+    return best
+
+
+def _title_mentions(name: str, title: str) -> bool:
+    """논문 제목이 이 이름을 가리키는가. 흔한 낱말로 된 이름(예: Shift)은 'Shift: …' 꼴일 때만 인정한다."""
+    distinctive = any(re.search(r"[A-Z].*[A-Z]|\d", word) for word in re.split(r"[\s\-]+", name))
+    pattern = rf"(?<![A-Za-z0-9]){re.escape(name)}(?![A-Za-z0-9])"
+    if distinctive:
+        return bool(re.search(pattern, title, re.I if len(name) >= 6 else 0))  # 짧은 약어는 대소문자까지 같아야 한다
+    return bool(re.match(rf"{re.escape(name)}\s*[:：]", title, re.I))
+
+
 # ───────────────────────── 원천별 조회 ─────────────────────────
 def hf_api_url(repo_id: str) -> str:
     """메타데이터 주소. 기본 응답에는 파일 목록이 들어 있어 큰 저장소는 응답 상한을 넘으므로 필요한 항목만 요청한다."""
@@ -232,7 +283,7 @@ def hf_dataset(repo_id: str, with_readme: bool = True, candidate: bool = False) 
     if card.get("pretty_name"):
         facts.append(f"pretty_name={card.get('pretty_name')}")
     desc = clean(strip_tags(d.get("description") or ""), 600)
-    label = "Hugging Face 데이터셋 카드(메타데이터)" + (" — 이름 검색 후보(공식 여부 미확인)" if candidate else "")
+    label = "Hugging Face 데이터셋 카드(메타데이터)" + (f" — {CANDIDATE}" if candidate else "")
     out: list[Evidence] = [(f"{label} · {repo_id}", page, clean("; ".join(facts) + (f" | 설명: {desc}" if desc else "")))]
     if with_readme:
         s2, _, readme = http_get(f"https://huggingface.co/datasets/{repo_id}/raw/main/README.md", max_bytes=400_000)
@@ -243,11 +294,58 @@ def hf_dataset(repo_id: str, with_readme: bool = True, candidate: bool = False) 
     return out
 
 
-def github_repo(owner: str, repo: str) -> list[Evidence]:
+def _search_json(url: str, headers: dict[str, str] | None = None):
+    """검색 API 응답. 거절되면(호출 한도 등) 이유를 로그에 남기고 None."""
+    status, _, body = http_get(url, headers)
+    if status == 200:
+        return json.loads(body)
+    print(f"[diag] 검색 거절 HTTP {status}: {urllib.parse.urlparse(url).netloc}", file=sys.stderr)
+    return None
+
+
+def _rank(name: str, found: dict[str, int], min_ratio: float) -> list[str]:
+    """이름이 충분히 비슷한 저장소만, 비슷한 순서(같으면 많이 쓰이는 순서)로 고른다."""
+    scored = [(name_similarity(name, rid), count, rid) for rid, count in found.items()]
+    return [rid for ratio, _, rid in sorted(scored, key=lambda x: (-x[0], -x[1], x[2])) if ratio >= min_ratio]
+
+
+def hf_search(name: str, limit: int = 2) -> list[Evidence]:
+    """이름으로 찾은 Hugging Face 데이터셋 카드. 소유자 이름만 같은 저장소는 제외한다."""
+    found: dict[str, int] = {}
+    for variant in name_variants(name):
+        query = urllib.parse.urlencode({"search": variant, "limit": 20, "sort": "downloads", "direction": -1})
+        rows = _search_json(f"https://huggingface.co/api/datasets?{query}") or []
+        found.update({d["id"]: d.get("downloads") or 0 for d in rows if d.get("id")})
+    out: list[Evidence] = []
+    for rid in _rank(name, found, MIN_RATIO)[:limit]:
+        out += hf_dataset(rid, with_readme=False, candidate=True)
+    return out
+
+
+def _github_headers() -> dict[str, str]:
     token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
     hdr = {"Accept": "application/vnd.github+json"}
     if token:
         hdr["Authorization"] = f"Bearer {token}"
+    return hdr
+
+
+def github_search(name: str) -> list[Evidence]:
+    """이름이 거의 같고 설명에 데이터셋·벤치마크라고 적힌 GitHub 저장소 1곳(이름만 같은 도구를 거르기 위해서다)."""
+    found: dict[str, int] = {}
+    for variant in name_variants(name)[:2]:
+        query = urllib.parse.urlencode({"q": f'"{variant}" in:name', "per_page": 10})
+        rows = (_search_json(f"https://api.github.com/search/repositories?{query}", _github_headers()) or {}).get("items") or []
+        found.update({r["full_name"]: r.get("stargazers_count") or 0 for r in rows if not r.get("fork")
+                      and _DATASET_WORD_RE.search(f"{r.get('description') or ''} {' '.join(r.get('topics') or [])}")})
+    for full in _rank(name, found, 0.9)[:1]:
+        return [(f"{title.split(' · ')[0]} — {CANDIDATE} · {full}", url, text)
+                for title, url, text in github_repo(*full.split("/", 1))]
+    return []
+
+
+def github_repo(owner: str, repo: str) -> list[Evidence]:
+    hdr = _github_headers()
     base = f"https://api.github.com/repos/{owner}/{repo}"
     status, _, body = http_get(base, hdr)
     if status != 200:
@@ -326,14 +424,43 @@ def arxiv_paper(arxiv_id: str) -> list[Evidence]:
     return [(f"arXiv 논문 · {e['title']}", f"https://arxiv.org/abs/{arxiv_id}", clean(f"{facts} | 초록: {e['summary']}"))]
 
 
+def find_papers(phrase: str, limit: int = 10) -> list[dict]:
+    """제목에 phrase 가 들어간 논문. arXiv 가 거절하면(공용 IP 는 429 가 잦다) Hugging Face 논문 검색으로 대신한다."""
+    plain = re.sub(r'["\\]', " ", phrase)
+    query = urllib.parse.quote(f'ti:"{plain}"')
+    try:
+        status, _, text = http_get(f"https://export.arxiv.org/api/query?search_query={query}&max_results={limit}")
+    except Exception as exc:  # noqa: BLE001 - 시간 초과 등도 대체 경로로 넘긴다
+        print(f"[diag] arXiv 검색 실패({type(exc).__name__}) → 대체 검색", file=sys.stderr)
+        status, text = 0, ""
+    if status == 200:
+        return [{**e, "url": e["id"].replace("http://", "https://")} for e in _arxiv_entries(text) if e["title"]]
+    rows = _search_json("https://huggingface.co/api/papers/search?q=" + urllib.parse.quote(plain)) or []
+    papers = [r.get("paper") or {} for r in rows if isinstance(r, dict)]
+    return [{"title": clean(p["title"], 240), "summary": clean(p.get("summary") or "", 900),
+             "published": (p.get("publishedAt") or "")[:10], "url": f"https://arxiv.org/abs/{p['id']}",
+             "authors": ", ".join(str(a.get("name") or "") for a in (p.get("authors") or [])[:6])}
+            for p in papers if p.get("title") and p.get("id")]
+
+
 def arxiv_search(name: str, limit: int = 2) -> list[Evidence]:
-    q = urllib.parse.quote(f'ti:"{name}"')
-    status, _, xml_text = http_get(f"https://export.arxiv.org/api/query?search_query={q}&max_results={limit}")
-    if status != 200:
-        return []
-    return [(f"arXiv 논문(이름 검색 후보) · {e['title']}", e["id"].replace("http://", "https://"),
-             clean(f"저자: {e['authors']}; 게재일: {e['published']} | 초록: {e['summary']}"))
-            for e in _arxiv_entries(xml_text) if e["title"]]
+    """데이터셋을 소개한 논문으로 보이는 것만 돌려준다(제목에 이름이 있고, 제목·초록에 데이터셋·벤치마크라고 적힘)."""
+    out: list[Evidence] = []
+    for variant in name_variants(name)[:3]:
+        hits = [p for p in find_papers(variant) if _title_mentions(variant, p["title"])
+                and _DATASET_WORD_RE.search(f"{p['title']} {p['summary']}")]
+        # '이름: 설명' 꼴이 데이터셋을 처음 소개한 논문일 가능성이 가장 크다. 그다음은 먼저 나온 논문.
+        hits.sort(key=lambda p: (not p["title"].lower().startswith(variant.lower()), p["published"]))
+        for p in hits:
+            if len(out) < limit and all(p["url"] != e[1] for e in out):
+                out.append((f"arXiv 논문 — {CANDIDATE} · {p['title']}", p["url"],
+                            clean(f"저자: {p['authors']}; 게재일: {p['published']} | 초록: {p['summary']}")))
+        if out:
+            break
+    # 제목이 '이름: … 데이터셋' 이면 바로 그 논문이므로, 이름만 같은 다른 논문은 붙이지 않는다.
+    if out and _DATASET_WORD_RE.search(out[0][0]) and re.search(rf"· {re.escape(variant)}\s*:", out[0][0], re.I):
+        return out[:1]
+    return out
 
 
 def zenodo_record(rec_id: str) -> list[Evidence]:
@@ -382,15 +509,18 @@ def generic_page(url: str) -> list[Evidence]:
 
 
 def wikipedia_summary(name: str) -> list[Evidence]:
-    title = urllib.parse.quote(name.strip().replace(" ", "_"))
-    status, _, body = http_get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{title}")
-    if status != 200:
-        return []
-    d = json.loads(body)
-    if d.get("type") == "disambiguation" or not d.get("extract"):
-        return []
-    return [(f"Wikipedia · {d.get('title')}", (d.get("content_urls") or {}).get("desktop", {}).get("page", ""),
-             clean(d["extract"], 900))]
+    """이름이 같은 영문 위키백과 문서. 데이터셋 문서가 아니면(같은 이름의 인물·낱말 등) 쓰지 않는다."""
+    for variant in name_variants(name)[:3]:
+        title = urllib.parse.quote(variant.replace(" ", "_"), safe="")
+        status, _, body = http_get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{title}")
+        if status != 200:
+            continue
+        d = json.loads(body)
+        extract = d.get("extract") or ""
+        if d.get("type") != "disambiguation" and _DATASET_WORD_RE.search(extract):
+            return [(f"Wikipedia · {d.get('title')}", (d.get("content_urls") or {}).get("desktop", {}).get("page", ""),
+                     clean(extract, 900))]
+    return []
 
 
 # ───────────────────────── URL 분류 · 수집 ─────────────────────────
@@ -466,10 +596,6 @@ def fetch_suggested(urls: list[str], known: list[Evidence], max_items: int = 6) 
     return out
 
 
-def _name_tokens(name: str) -> list[str]:
-    return [t for t in re.split(r"[^A-Za-z0-9]+", name.lower()) if len(t) >= 3]
-
-
 def collect_primary_evidence(name: str, fields: dict[str, str], max_items: int = MAX_ITEMS) -> list[Evidence]:
     """요청의 URL 과 데이터셋 이름으로 1차 자료를 모은다. 실패한 원천은 건너뛴다."""
     evidence: list[Evidence] = []
@@ -489,32 +615,22 @@ def collect_primary_evidence(name: str, fields: dict[str, str], max_items: int =
         except Exception as exc:  # noqa: BLE001 - 한 원천의 실패가 전체를 막지 않게
             print(f"[diag] evidence {kind} 실패: {type(exc).__name__}: {str(exc)[:80]}", file=sys.stderr)
 
-    # 이름 기반 보강: 데이터셋 저장소 근거가 없을 때만(공식 여부는 미확인으로 표시)
+    # 이름 기반 보강: 요청에 저장소·논문 주소가 없을 때만(공식 여부는 미확인으로 표시)
     name = (name or "").strip()
-    has_dataset_source = any(u.startswith(("hf", "zenodo")) for u in used)
-    if name and not has_dataset_source:
-        toks = _name_tokens(name)
-        try:
-            status, _, body = http_get(f"https://huggingface.co/api/datasets?search={urllib.parse.quote(name)}&limit=5")
-            if status == 200:
-                for d in json.loads(body):
-                    rid = d.get("id", "")
-                    if rid and toks and all(t in rid.lower() for t in toks[:2]):
-                        add(hf_dataset(rid, with_readme=False, candidate=True), "hf-search")
-                        if used.count("hf-search") >= 2:
-                            break
-        except Exception as exc:  # noqa: BLE001
-            print(f"[diag] evidence hf-search 실패: {type(exc).__name__}", file=sys.stderr)
+    searches = []
+    if name and not any(u in ("hf", "zenodo") for u in used):
+        searches.append(("hf-search", hf_search))
+        if "github" not in used:
+            searches.append(("github-search", github_search))
     if name and "arxiv" not in used:
-        try:
-            add(arxiv_search(name), "arxiv-search")
-        except Exception as exc:  # noqa: BLE001
-            print(f"[diag] evidence arxiv-search 실패: {type(exc).__name__}", file=sys.stderr)
+        searches.append(("arxiv-search", arxiv_search))
     if name:
+        searches.append(("wikipedia", wikipedia_summary))
+    for label, search in searches:
         try:
-            add(wikipedia_summary(name), "wikipedia")
+            add(search(name), label)
         except Exception as exc:  # noqa: BLE001
-            print(f"[diag] evidence wikipedia 실패: {type(exc).__name__}", file=sys.stderr)
+            print(f"[diag] evidence {label} 실패: {type(exc).__name__}", file=sys.stderr)
 
     # 전체 분량 제한(뒤쪽 항목부터 줄임)
     total = 0

@@ -128,13 +128,13 @@ class CollectTest(unittest.TestCase):
             self.assertEqual(PS.arxiv_pdf_by_title("Survey"), "")
 
     def test_title_search_has_a_second_source_when_arxiv_is_rate_limited(self) -> None:
-        def get(url):
+        def get(url, _headers=None):
             if "arxiv.org" in url:
                 return 429, "", ""
             return 200, "", json.dumps([{"paper": {"id": "9999.1", "title": TITLE + " II"}}, {"paper": {"id": "2401.00001", "title": TITLE}}])
         with mock.patch.object(PS.ES, "http_get", get):
             self.assertEqual(PS.arxiv_pdf_by_title(TITLE), "https://arxiv.org/pdf/2401.00001")
-        with mock.patch.object(PS.ES, "http_get", lambda _u: (429, "", "")):
+        with mock.patch.object(PS.ES, "http_get", lambda _u, _h=None: (429, "", "")):
             self.assertEqual(PS.arxiv_pdf_by_title(TITLE), "")
 
     def test_internal_addresses_are_refused(self) -> None:

@@ -190,11 +190,11 @@ class CollectTest(unittest.TestCase):
         self.assertIn("https://arxiv.org/abs/1512.03385", urls)
         self.assertEqual(len(urls), len(set(urls)))
         # 저장소 근거가 있으면 이름 검색 후보(HF search)는 호출하지 않는다.
-        self.assertFalse(any("datasets?search=" in c for c in web.calls))
+        self.assertFalse(any("/api/datasets?" in c for c in web.calls))
 
     def test_name_only_request_uses_discovery_and_marks_candidates(self) -> None:
         search = json.dumps([{"id": "someone/celeba-mirror"}, {"id": "other/unrelated"}])
-        web = FakeWeb({"datasets?search=": (200, "", search), "/api/datasets/someone/celeba-mirror": (200, "", HF_JSON),
+        web = FakeWeb({"/api/datasets?": (200, "", search), "/api/datasets/someone/celeba-mirror": (200, "", HF_JSON),
                        "export.arxiv.org": (200, "", ARXIV_XML)})
         with mock.patch.object(ES, "http_get", web):
             ev = ES.collect_primary_evidence("CelebA Mirror", self.fields())
@@ -228,6 +228,71 @@ class CollectTest(unittest.TestCase):
             ev = ES.collect_primary_evidence("", f)
         self.assertLessEqual(sum(len(e[2]) for e in ev), ES.TOTAL_MAX)
         self.assertLessEqual(len(ev), ES.MAX_ITEMS)
+
+
+class NameSearchTest(unittest.TestCase):
+    """주소 없이 이름만 적은 요청. 이름이 우연히 비슷한 다른 자료를 근거로 쓰지 않는지 확인한다."""
+
+    def collect(self, name: str, routes: dict) -> tuple[list, FakeWeb]:
+        web = FakeWeb(routes)
+        with mock.patch.object(ES, "http_get", web):
+            return ES.collect_primary_evidence(name, {}), web
+
+    def test_descriptions_are_separated_from_the_name(self) -> None:
+        for full, short in (("P3M-10k - Privacy-Preserving Portrait Matting", "P3M-10k"), ("Spec-Bench: A Benchmark", "Spec-Bench"),
+                            ("DnR (Divide and Remaster)", "DnR"), ("MS MARCO (Microsoft Machine Reading)", "MS MARCO")):
+            self.assertEqual(ES.name_variants(full)[0], short)
+        self.assertIn("Divide and Remaster", ES.name_variants("DnR (Divide and Remaster)"))
+        self.assertEqual(ES.name_variants("Q-Bench"), ["Q-Bench"])  # 이름 안의 하이픈은 나누지 않는다
+        self.assertEqual(ES.name_variants("AIHUB 다화자 가창 데이터"), ["AIHUB 다화자 가창 데이터"])
+        self.assertEqual(ES.name_variants("  "), [])
+
+    def test_repository_owner_name_does_not_count(self) -> None:
+        # 실제 사례: ALFRED 검색에 alfredodeza/wine-ratings 가 근거로 쓰였다.
+        rows = [{"id": "alfredodeza/wine-ratings", "downloads": 9999}, {"id": "a/ALFRED", "downloads": 5},
+                {"id": "b/alfred", "downloads": 50}, {"id": "c/alfred", "downloads": 1}]
+        ev, _ = self.collect("ALFRED", {"/api/datasets?": (200, "", json.dumps(rows)), "/api/datasets/": (200, "", HF_JSON)})
+        self.assertEqual([e[1] for e in ev], ["https://huggingface.co/datasets/b/alfred", "https://huggingface.co/datasets/a/ALFRED"])
+        self.assertTrue(all(ES.CANDIDATE in e[0] for e in ev))
+
+    def test_github_candidate_must_describe_a_dataset(self) -> None:
+        def repo(full, stars, description, **kw):
+            return {"full_name": full, "stargazers_count": stars, "description": description, **kw}
+        rows = {"items": [repo("tool/alfred", 900, "A utility library"), repo("askforalfred/alfred", 500, "A Benchmark for Instructions"),
+                          repo("copy/alfred", 999, "A Benchmark", fork=True), repo("x/alfred-tools-collection", 800, "dataset tools")]}
+        routes = {"/search/repositories": (200, "", json.dumps(rows)), "/license": (200, "", GH_LICENSE), "/readme": (200, "", GH_README),
+                  "api.github.com/repos/askforalfred/alfred": (200, "", GH_REPO)}
+        ev, _ = self.collect("ALFRED", routes)
+        self.assertEqual(len(ev), 3)
+        self.assertTrue(all(ES.CANDIDATE in e[0] and "askforalfred/alfred" in e[0] for e in ev), ev)
+        self.assertFalse(ES.has_dataset_source(ev))  # 이름으로 찾은 것은 공식 자료로 치지 않는다
+
+    def test_paper_must_introduce_the_dataset(self) -> None:
+        def paper(num, title, summary="We release a new dataset.", date="2024-01-01"):
+            return {"paper": {"id": num, "title": title, "summary": summary, "publishedAt": date + "T00:00:00Z", "authors": [{"name": "A"}]}}
+        rows = [paper("1", "Handling Distribution Shift in Benchmarks"), paper("2", "SHIFT: A Synthetic Driving Dataset"),
+                paper("3", "A Shift Study of Corpora")]
+        ev, _ = self.collect("Shift", {"export.arxiv.org": (429, "", ""), "papers/search": (200, "", json.dumps(rows))})
+        self.assertEqual([e[1] for e in ev], ["https://arxiv.org/abs/2"])  # arXiv 가 거절해도 대체 검색으로 찾는다
+        rows = [paper("4", "Using CLadder for Evaluation", date="2023-01-01"), paper("5", "CLadder: Causal Reasoning", "No keyword."),
+                paper("6", "CLADDER: A Benchmark", date="2025-01-01")]
+        ev, _ = self.collect("CLadder", {"export.arxiv.org": (429, "", ""), "papers/search": (200, "", json.dumps(rows))})
+        self.assertEqual([e[1] for e in ev], ["https://arxiv.org/abs/6"])
+
+    def test_wikipedia_article_must_be_about_a_dataset(self) -> None:
+        page = lambda text: (200, "", json.dumps({"title": "T", "extract": text, "content_urls": {"desktop": {"page": "https://en.wikipedia.org/wiki/T"}}}))  # noqa: E731
+        self.assertEqual(self.collect("Flickr", {"wikipedia.org": page("An image hosting service.")})[0], [])
+        self.assertEqual(len(self.collect("MNIST", {"wikipedia.org": page("A large database of handwritten digits.")})[0]), 1)
+
+    def test_rejected_searches_return_nothing_and_are_logged(self) -> None:
+        import contextlib
+        import io
+        log = io.StringIO()
+        with contextlib.redirect_stderr(log):
+            ev, web = self.collect("SomeSet", {"": (429, "", "")})
+        self.assertEqual(ev, [])
+        self.assertIn("HTTP 429: huggingface.co", log.getvalue())
+        self.assertLessEqual(len(web.calls), 8)  # 검색 한도를 아낀다
 
 
 if __name__ == "__main__":

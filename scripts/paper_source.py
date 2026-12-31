@@ -15,7 +15,6 @@
 """
 from __future__ import annotations
 
-import json
 import re
 import sys
 import urllib.parse
@@ -137,17 +136,7 @@ def arxiv_pdf_by_title(title: str) -> str:
     want = _norm_title(title)
     if len(want.split()) < 4:  # 짧은 제목은 우연히 같을 수 있다
         return ""
-    plain = re.sub(r'["\\]', " ", title)
-    query = urllib.parse.quote(f'ti:"{plain}"')
-    status, _, xml_text = ES.http_get(f"https://export.arxiv.org/api/query?search_query={query}&max_results=5")
-    if status == 200:
-        found = [(e["title"], e["id"].replace("http://", "https://")) for e in ES._arxiv_entries(xml_text)]
-    else:  # arXiv 는 공용 IP 의 호출이 많으면 429 로 거절한다 → 같은 arXiv 번호를 주는 Hugging Face 논문 검색으로 대신한다.
-        status, _, text = ES.http_get("https://huggingface.co/api/papers/search?q=" + urllib.parse.quote(plain))
-        rows = json.loads(text) if status == 200 else []
-        papers = [r.get("paper") or {} for r in rows if isinstance(r, dict)]
-        found = [(p.get("title") or "", f"https://arxiv.org/abs/{p.get('id')}") for p in papers]
-    return next((to_pdf_url(url) for name, url in found if _norm_title(name) == want), "")
+    return next((to_pdf_url(p["url"]) for p in ES.find_papers(title, 5) if _norm_title(p["title"]) == want), "")
 
 
 def collect(urls: list[str], attachments: list[str], title: str = "") -> PaperSource:
