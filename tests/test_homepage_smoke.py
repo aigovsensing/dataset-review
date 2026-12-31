@@ -228,7 +228,7 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(out, [True, False, False])
 
     def test_request_form_suggests_existing_reviews(self) -> None:
-        rows = [row(5, "hh-rlhf", "사용 가능", "확인 불가"), row(4, "HH-RLHF-extra", "사용 비권고"), row(3, "x", "사용 가능"),
+        rows = [row(5, "hh-rlhf", "사용 가능", "확인 불가", hf_repo="Anthropic/hh-rlhf"), row(4, "HH-RLHF-extra", "사용 비권고"), row(3, "x", "사용 가능"),
                 row(2, "<img src=x onerror=alert(1)>zz", "사용 가능")]
         out = self.open("#request", """
           let opened = 0; window.open = () => { opened++; };
@@ -243,6 +243,12 @@ class HomepageSmokeTest(unittest.TestCase):
           pick("#dataset-name", "brand new", "input");
           document.querySelector("#review-form").requestSubmit(); await wait(); await wait(); await wait();
           r.openedNew = opened;
+          const send = async (url) => { document.querySelector("#dataset-repo-url").value = url;
+            document.querySelector("#review-form").requestSubmit(); await wait(); await wait(); await wait();
+            const el = document.querySelector("#request-notice"); return el.hidden ? "" : el.innerText; };
+          r.sameRepo = await send("https://huggingface.co/datasets/anthropic/HH-RLHF/tree/main"); r.openedSame = opened;
+          pick("#dataset-name", "brand new 2", "input");
+          r.otherRepo = await send("https://huggingface.co/datasets/anthropic/hh-rlhf-2");
           return r;""", ready="#dataset-name", rows=rows)
         self.assertEqual(out["spaced"], ["hh-rlhf", "HH-RLHF-extra"])
         self.assertEqual(out["org"], ["hh-rlhf"])
@@ -250,7 +256,20 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual((out["hostile"], out["imgs"], out["hidden"]), (1, 0, False))
         self.assertIn("사용 가능", out["duplicate"])
         self.assertIn("소송 미확인", out["duplicate"])
+        self.assertIn("같은 저장소를 검토한 결과입니다: Anthropic/hh-rlhf", out["sameRepo"])  # 이름이 달라도 저장소가 같으면 알린다
+        self.assertEqual((out["openedSame"], out["otherRepo"]), (1, ""))
         self.assertEqual((out["opened"], out["openedNew"]), (0, 1))  # 중복이면 새 이슈를 열지 않고, 새 이름이면 연다
+
+    def test_results_list_warns_about_doubtful_usable_verdicts(self) -> None:
+        rows = [row(3, "a", "사용 가능", evidence="없음", verdict_gap="개인정보: 추가 검토 필요"), row(2, "b", "사용 가능", evidence="웹검색"),
+                row(1, "c", "사용 비권고", evidence="없음")]
+        script = """
+          window.fetch = (u, o) => String(u).includes("api.github.com") ? Promise.resolve(new Response("{}", { status: 403 })) : realFetch(u, o);
+          location.hash = "results"; await wait(); await wait(); await wait();
+          return $$("#results-list .result-row").map((e) => [...e.querySelectorAll(".lit-caution")].map((c) => c.innerText));"""
+        out = self.open("#how", script, ready="#tab-how.active", rows=rows)
+        self.assertEqual(out, [["⚠️ 근거 조회 없음", "🔎 항목 판단이 더 엄격"], [], []])
+        self.assertNotRegex(json.dumps(self.open("#how", script, ready="#tab-how.active", rows=rows, lang="en"), ensure_ascii=False), "[가-힣]")
 
     def test_results_list_shows_verdicts_and_filters_by_status(self) -> None:
         # 가짜 API 가 빈 목록을 주므로 실패 응답으로 바꿔 집계 JSON 폴백 경로를 확인한다.

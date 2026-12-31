@@ -390,6 +390,23 @@
     return r.verdict === "사용 가능" && r.litigation === "확인 불가";
   }
 
+  // 판정 옆에 붙이는 주의 표시. 검토 결과 목록과 '이미 검토된 데이터셋' 안내가 함께 쓴다.
+  function cautionBadges(r) {
+    return [
+      r.evidence === "없음" && "⚠️ 근거 조회 없음",
+      r.license_match === "더 엄격" && "⚠️ 라이선스 확인 필요",
+      r.badSources && r.badSources.length && "⚠️ 출처 확인 필요",
+      r.verdict_gap && "🔎 항목 판단이 더 엄격",
+      litigationCaution(r) && "⚖️ 소송 미확인",
+    ].filter(Boolean).map((text) => `<span class="lit-caution">${text}</span>`).join("");
+  }
+
+  // 텍스트에 적힌 Hugging Face 데이터셋 저장소("owner/name", 소문자) 목록
+  function hfRepos(text) {
+    return [...String(text || "").matchAll(/huggingface\.co\/datasets\/([\w.-]+\/[\w.-]+)/gi)]
+      .map((m) => m[1].toLowerCase().replace(/\.+$/, ""));
+  }
+
   // 이슈 제목 "[데이터셋검토] {명칭}"(구: "[검토]")에서 데이터셋 명칭만 추출.
   function datasetFromTitle(title) {
     const m = /^\s*\[(?:데이터셋검토|검토|Dataset ?Review)\]\s*(.*)$/i.exec(String(title || ""));
@@ -400,7 +417,8 @@
   // 우선순위: (1) 라이브 이슈 API(가장 최신) → (2) data/reviews.json(동일 출처·한도 무관 폴백).
   // 어느 소스도 조회하지 못하면 null 을 반환해 신규 이슈 생성을 그대로 진행한다(조회 실패로
   // 사용자를 막지 않기 위함).
-  async function findExistingIssue(name) {
+  // 이름이 달라도 같은 Hugging Face 저장소면 같은 데이터셋으로 본다(sameRepo).
+  async function findExistingIssue(name, repoText) {
     const target = compactName(name);
     if (!target) return null;
 
@@ -423,12 +441,16 @@
 
     // (2) 자동 집계 JSON 폴백 (라이브 API 실패·한도 초과·100건 초과 대비)
     try {
-      const hit = (await loadReviewRows()).find((r) => compactName(r.dataset) === target);
+      const rows = await loadReviewRows();
+      const repos = hfRepos(repoText);
+      const byName = rows.find((r) => compactName(r.dataset) === target);
+      const hit = byName || rows.find((r) => r.verdict && r.hf_repo && repos.includes(r.hf_repo.toLowerCase()));
       if (hit) {
         return {
           number: hit.issue,
           title: hit.dataset ? `${t("[데이터셋검토]")} ${hit.dataset}` : `#${hit.issue}`,
           url: hit.url || `${repoUrl}/issues/${hit.issue}`,
+          sameRepo: byName ? "" : hit.hf_repo,
         };
       }
     } catch (e) {
@@ -460,6 +482,7 @@
       `중복 검토(무료 쿼터 낭비)를 막기 위해 <strong>새 이슈를 생성하지 않았습니다.</strong></p>` +
       `<p class="dup-issue">📌 등록된 이슈: ` +
       `<a href="${url}" target="_blank" rel="noopener">#${existing.number} ${title}</a></p>` +
+      (existing.sameRepo ? `<p><span>이름은 다르지만 같은 저장소를 검토한 결과입니다:</span> <code>${escapeHtml(existing.sameRepo)}</code></p>` : "") +
       `<div id="dup-verdict"></div>` +
       `<p>다시 검토하려면 위 이슈로 이동해 <code>/재검토</code> 라고 댓글을 다세요. ` +
       `이슈를 등록한 사람과 저장소 구성원이 쓸 수 있으며, 바로 재검토가 시작됩니다.</p>` +
@@ -493,10 +516,7 @@
     return (
       `<a class="suggest-row" href="${escapeHtml(link)}">` +
       `<span class="suggest-name">${escapeHtml(r.dataset)}</span>${verdictBadge(r.verdict)}` +
-      `${r.evidence === "없음" ? '<span class="lit-caution">⚠️ 근거 조회 없음</span>' : ""}` +
-      `${r.license_match === "더 엄격" ? '<span class="lit-caution">⚠️ 라이선스 확인 필요</span>' : ""}` +
-      `${r.badSources && r.badSources.length ? '<span class="lit-caution">⚠️ 출처 확인 필요</span>' : ""}` +
-      `${litigationCaution(r) ? '<span class="lit-caution">⚖️ 소송 미확인</span>' : ""}` +
+      cautionBadges(r) +
       `<span class="dim">${r.created_at ? new Date(r.created_at).toLocaleDateString(LOCALE) : ""}</span></a>`
     );
   }
@@ -537,7 +557,7 @@
       }
       let existing = null;
       try {
-        existing = await findExistingIssue(name);
+        existing = await findExistingIssue(name, values["dataset-repo-url"]);
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -1182,9 +1202,8 @@
         if (i.state) meta.push(t(i.state === "closed" ? "닫힘" : "열림"));
         if (typeof i.comments === "number") meta.push(t("댓글 {n}", { n: i.comments }));
         const review = verdicts && issueStatus(i.labels) === "reviewed" ? verdicts.get(i.number) : null;
-        const verdict = review
-          ? verdictBadge(review.verdict) + (litigationCaution(review) ? '<span class="lit-caution">⚖️ 소송 미확인</span>' : "")
-          : "";
+        // 제한이 있다는 판정은 그 자체로 조심하게 되므로, 그대로 믿고 쓰기 쉬운 '사용 가능'에만 주의를 붙인다.
+        const verdict = review ? verdictBadge(review.verdict) + (review.verdict === "사용 가능" ? cautionBadges(review) : "") : "";
         return (
           `<a class="result-row" href="${i.html_url}" target="_blank" rel="noopener">` +
           `<span class="result-title">#${i.number} ${escapeHtml(i.title)}</span>` +

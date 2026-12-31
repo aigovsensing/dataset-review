@@ -357,8 +357,9 @@ input[type="text"]:focus, textarea:focus {
 .how a { color: var(--primary); text-underline-offset: 2px; }
 
 /* Results */
-.results-head { display: flex; align-items: center; justify-content: space-between; }
+.results-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
 .results-actions { display: flex; gap: 8px; }
+.results-actions .btn { white-space: nowrap; }
 
 /* 인증(토큰) 패널 */
 .auth-panel {
