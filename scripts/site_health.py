@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""배포된 홈페이지가 열리고 집계 데이터가 최신인지 점검한다(review-watchdog.yml 이 매일 실행).
+
+문제가 있으면 종료 코드 1 로 끝난다. SITE_URL 로 점검할 주소를 바꿀 수 있다.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+SITE_URL = "https://aigovsensing.github.io/dataset-review/"
+MAX_AGE = timedelta(hours=36)  # 집계는 매일 돈다. 예약 실행이 몇 시간 늦어지는 것은 정상이다.
+ASSETS = ("", "app.js", "i18n.js", "i18n-en.js", "config.js", "style.css")
+DATA = ("data/reviews.json", "data/papers.json")
+
+
+def fetch(url: str, attempts: int = 3) -> bytes:
+    for i in range(attempts):
+        try:
+            with urllib.request.urlopen(f"{url}?health={int(time.time())}", timeout=30) as resp:  # noqa: S310
+                return resp.read()
+        except Exception:  # noqa: BLE001 - 일시 오류는 다시 시도하고 마지막 오류만 올린다
+            if i == attempts - 1:
+                raise
+            time.sleep(5 * (i + 1))
+    raise AssertionError("unreachable")
+
+
+def data_problem(raw: bytes, now: datetime) -> str:
+    """집계 JSON 의 문제를 설명한다(정상이면 빈 문자열)."""
+    try:
+        data = json.loads(raw)
+        rows, exported = data["rows"], datetime.fromisoformat(data["exported_at"].replace("Z", "+00:00"))
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        return f"형식이 올바르지 않습니다({type(exc).__name__})"
+    if not rows:
+        return "검토 결과가 0건입니다"
+    if now - exported > MAX_AGE:
+        return f"마지막 집계가 {exported:%Y-%m-%d %H:%M} UTC 로 {MAX_AGE.total_seconds() / 3600:.0f}시간을 넘었습니다"
+    return ""
+
+
+def main() -> int:
+    site = os.environ.get("SITE_URL") or SITE_URL
+    problems: list[str] = []
+    for path in (*ASSETS, *DATA):
+        try:
+            raw = fetch(site + path)
+        except Exception as exc:  # noqa: BLE001 - 나머지 항목도 모두 점검한다
+            problems.append(f"{path or 'index.html'}: 열 수 없습니다({type(exc).__name__} {getattr(exc, 'code', '')})")
+            continue
+        problem = data_problem(raw, datetime.now(timezone.utc)) if path in DATA else ("" if raw.strip() else "내용이 비어 있습니다")
+        if problem:
+            problems.append(f"{path or 'index.html'}: {problem}")
+    for problem in problems:
+        print(f"::error::{problem}")
+    print("점검 결과: " + (f"문제 {len(problems)}건" if problems else "정상"))
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

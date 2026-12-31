@@ -55,4 +55,6 @@ jobs:
 
       # 홈페이지 화면 테스트(test_homepage_smoke.py)는 러너에 기본 설치된 Chrome 을 사용한다.
       - name: 단위 테스트 실행
+        env:
+          REQUIRE_ALL_TESTS: "1" # 도구가 없어 건너뛰는 테스트를 실패로 처리(검증이 조용히 빠지지 않게)
         run: python -m unittest discover -s tests -p "test_*.py" -v

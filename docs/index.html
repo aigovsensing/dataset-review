@@ -139,6 +139,7 @@
             <input type="text" id="dataset-name" name="dataset-name" required
                    placeholder="예) CelebA, LAION-5B, COCO, Common Voice" />
           </label>
+          <div id="name-suggest" class="name-suggest" aria-live="polite" hidden></div>
 
           <label class="field">
             <span class="field-label">설명 (Description)</span>
@@ -255,6 +256,13 @@
         <div id="results-controls" class="results-controls" hidden>
           <input type="search" id="results-search" class="results-search"
                  placeholder="🔍 데이터셋 명칭·제목으로 검색" aria-label="검토 결과 검색" />
+          <select id="results-status" class="dash-select" aria-label="검토 상태 필터">
+            <option value="">상태 전체</option>
+            <option value="reviewed">검토 완료</option>
+            <option value="reviewing">검토 중</option>
+            <option value="pending">대기</option>
+            <option value="review-failed">검토 실패</option>
+          </select>
           <label class="page-size">
             페이지당
             <select id="page-size">

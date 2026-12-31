@@ -35,7 +35,8 @@ python3 -m unittest discover -s tests -p "test_*.py"
 | `test_export_pipeline.py` | 댓글 일괄 조회와 대체 경로, 비정상 감소 차단, 푸시 충돌 재시도(로컬 git 원격), 자동 재시도 대상 선정 |
 | `test_homepage_smoke.py` | 실제 Chrome 으로 모든 메뉴와 표의 정렬·필터·공유 링크·CSV 확인(Chrome 이 없으면 건너뜀) |
 
-GitHub 이나 Gemini 에 접속하지 않습니다. CI(`tests.yml`)는 여기에 더해 `actionlint` 로 워크플로 문법을 검사합니다.
+GitHub 이나 Gemini 에 접속하지 않습니다. CI(`tests.yml`)는 여기에 더해 `actionlint` 로 워크플로 문법을
+검사하고, 도구가 없어 건너뛰는 테스트가 있으면 실패로 처리합니다(`REQUIRE_ALL_TESTS=1`).
 
 ## 참고
 

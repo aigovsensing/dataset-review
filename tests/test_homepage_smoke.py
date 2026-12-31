@@ -172,9 +172,55 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(self.open("#dashboard/table", script, age_days=5), {"stale": 1, "expired": 1, "dead": 0})
         self.assertEqual(self.open("#dashboard/table", script, age_days=1)["stale"], 0)
 
+    def test_unchecked_lawsuits_are_flagged_only_on_usable_verdicts(self) -> None:
+        rows = [row(3, "a", "사용 가능", "확인 불가"), row(2, "b", "사용 가능", "해당 없음"), row(1, "c", "추가 검토 필요", "확인 불가")]
+        out = self.open("#dashboard/table", 'return $$("tr.ds-row").map((e) => !!e.querySelector(".lit-caution"));', rows=rows)
+        self.assertEqual(out, [True, False, False])
+
+    def test_request_form_suggests_existing_reviews(self) -> None:
+        rows = [row(5, "hh-rlhf", "사용 가능", "확인 불가"), row(4, "HH-RLHF-extra", "사용 비권고"), row(3, "x", "사용 가능"),
+                row(2, "<img src=x onerror=alert(1)>zz", "사용 가능")]
+        out = self.open("#request", """
+          let opened = 0; window.open = () => { opened++; };
+          const type = async (v) => { pick("#dataset-name", v, "input"); await wait(); await wait(); await wait();
+            return $$("#name-suggest .suggest-name").map((e) => e.textContent); };
+          const r = { spaced: await type("HH RLHF"), org: await type("Anthropic/hh-rlhf"), none: await type("nothing-like-it"),
+                      short: await type("x"), hostile: (await type("onerror")).length, imgs: $$("#name-suggest img").length };
+          r.hidden = document.querySelector("#name-suggest").hidden;
+          await type("hh_rlhf");
+          document.querySelector("#review-form").requestSubmit(); await wait(); await wait(); await wait();
+          r.duplicate = document.querySelector("#dup-verdict").innerText; r.opened = opened;
+          pick("#dataset-name", "brand new", "input");
+          document.querySelector("#review-form").requestSubmit(); await wait(); await wait(); await wait();
+          r.openedNew = opened;
+          return r;""", ready="#dataset-name", rows=rows)
+        self.assertEqual(out["spaced"], ["hh-rlhf", "HH-RLHF-extra"])
+        self.assertEqual(out["org"], ["hh-rlhf"])
+        self.assertEqual((out["none"], out["short"]), ([], []))
+        self.assertEqual((out["hostile"], out["imgs"], out["hidden"]), (1, 0, False))
+        self.assertIn("사용 가능", out["duplicate"])
+        self.assertIn("소송 미확인", out["duplicate"])
+        self.assertEqual((out["opened"], out["openedNew"]), (0, 1))  # 중복이면 새 이슈를 열지 않고, 새 이름이면 연다
+
+    def test_results_list_shows_verdicts_and_filters_by_status(self) -> None:
+        # 가짜 API 가 빈 목록을 주므로 실패 응답으로 바꿔 집계 JSON 폴백 경로를 확인한다.
+        rows = [row(3, "a", "사용 비권고"), row(2, "b", "", status="review-failed"), row(1, "c", "", status="pending")]
+        out = self.open("#how", """
+          window.fetch = (u, o) => String(u).includes("api.github.com") ? Promise.resolve(new Response("{}", { status: 403 })) : realFetch(u, o);
+          location.hash = "results"; await wait(); await wait(); await wait();
+          const titles = () => $$("#results-list .result-title").map((e) => e.textContent.slice(0, 2));
+          const r = { all: titles(), verdicts: $$("#results-list .vbadge").map((e) => e.textContent) };
+          pick("#results-status", "review-failed", "change"); r.failed = titles();
+          pick("#results-status", "reviewing", "change"); r.empty = document.querySelector("#results-list").innerText;
+          return r;""", ready=".tab", rows=rows)
+        self.assertEqual(out["all"], ["#3", "#2", "#1"])
+        self.assertEqual(out["verdicts"], ["⛔ 사용 비권고"])
+        self.assertEqual(out["failed"], ["#2"])
+        self.assertIn("이 상태의 검토가 없습니다", out["empty"])
+
     def test_english_table_controls_are_translated(self) -> None:
-        out = self.open("#dashboard/table", """await wait(); return $$(".dash-tools, .dash-filter, .dash-table thead, .dash-stale")
-          .map((e) => e.innerText).join("\\n");""", lang="en", age_days=5)
+        out = self.open("#dashboard/table", """await wait(); return $$(".dash-tools, .dash-filter, .dash-table thead, .dash-stale, .lit-caution, #results-status")
+          .map((e) => e.innerText).join("\\n");""", lang="en", age_days=5, rows=[row(1, "a", "사용 가능", "확인 불가")])
         self.assertNotRegex(out, "[가-힣]")
 
 

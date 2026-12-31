@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import export_dataset_reviews as E  # noqa: E402
 import review_watchdog as W  # noqa: E402
+import site_health as H  # noqa: E402
 
 
 def comment(cid: int, issue: int, body: str = "x") -> dict:
@@ -166,6 +167,31 @@ class WatchdogTest(unittest.TestCase):
     def test_retries_are_capped_and_dry_run_starts_nothing(self) -> None:
         self.assertEqual(self.run_main(9).call_count, W.MAX_PER_RUN)
         self.assertEqual(self.run_main(9, WATCHDOG_DRY_RUN="1").call_count, 0)
+
+
+class SiteHealthTest(unittest.TestCase):
+    NOW = datetime(2026, 12, 31, 8, tzinfo=timezone.utc)
+
+    def data(self, hours: float, rows=({"issue": 1},)) -> bytes:
+        return json.dumps({"exported_at": (self.NOW - timedelta(hours=hours)).isoformat(), "rows": list(rows)}).encode()
+
+    def test_detects_stale_empty_and_broken_data(self) -> None:
+        self.assertEqual(H.data_problem(self.data(20), self.NOW), "")
+        for raw, text in ((self.data(40), "36시간"), (self.data(1, ()), "0건"), (b"<html>", "형식"), (b"[]", "형식"), (b"{}", "형식")):
+            self.assertIn(text, H.data_problem(raw, self.NOW))
+
+    def test_reports_every_problem_and_fails(self) -> None:
+        fresh = json.dumps({"exported_at": datetime.now(timezone.utc).isoformat(), "rows": [1]}).encode()
+
+        def fetch(url: str) -> bytes:
+            if url.endswith("app.js"):
+                raise OSError("404")
+            return fresh
+        with mock.patch.object(H, "fetch", side_effect=fetch), redirect_stdout(StringIO()) as out:
+            self.assertEqual(H.main(), 1)
+        self.assertIn("app.js: 열 수 없습니다", out.getvalue())
+        with mock.patch.object(H, "fetch", return_value=fresh), redirect_stdout(StringIO()):
+            self.assertEqual(H.main(), 0)
 
 
 if __name__ == "__main__":

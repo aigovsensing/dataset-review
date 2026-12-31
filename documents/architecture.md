@@ -145,6 +145,7 @@ flowchart TD
 | `.github/workflows/dataset-review.yml` | 이슈 생성 시 검토를 실행하는 GitHub Actions 워크플로 |
 | `.github/workflows/export-reviews.yml` | 검토 결과를 CSV/JSON 으로 집계·커밋하는 워크플로(검토 완료 시·라벨 변경 시·매일·수동) |
 | `.github/workflows/review-watchdog.yml` + `scripts/review_watchdog.py` | 실행되지 않았거나 실패한 최근 이슈를 하루 한 번 자동 재시도 |
+| `scripts/site_health.py` | 홈페이지가 열리고 집계가 36시간 이내인지 매일 점검(`review-watchdog.yml`). 문제가 있으면 실행이 실패로 표시됨 |
 | `scripts/commit_data.sh` | 집계 파일만 커밋·푸시(다른 커밋과 겹치면 그 위에 다시 얹어 재시도) |
 | `scripts/dataset_review.py` | Gemini 호출 + 검토 보고서 생성 스크립트 |
 | `scripts/export_dataset_reviews.py` | 검토 결과 이슈를 파싱해 `docs/data/reviews.csv`·`reviews.json` 생성 |

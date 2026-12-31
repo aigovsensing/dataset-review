@@ -1,4 +1,4 @@
-name: 중단된 검토 자동 재시도
+name: 중단된 검토 자동 재시도 · 사이트 점검
 
 # 검토가 실행되지 않았거나 실패한 최근 이슈를 찾아 하루 한 번 다시 실행한다.
 # (Gemini 일일 한도 소진처럼 시간이 지나면 풀리는 실패를 사람이 챙기지 않아도 되게 한다.)
@@ -22,6 +22,24 @@ permissions:
   actions: write # 검토 워크플로 실행(workflow_dispatch)에 필요
 
 jobs:
+  # 사이트가 열리지 않거나 집계가 멈추면 이 작업이 실패해 GitHub 이 저장소 관리자에게 메일로 알린다.
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v5
+
+      - name: Python 설정
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: 홈페이지와 집계 데이터 점검
+        run: python scripts/site_health.py
+
   retry:
     runs-on: ubuntu-latest
     timeout-minutes: 10

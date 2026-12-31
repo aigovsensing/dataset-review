@@ -318,6 +318,50 @@
   function normalizeName(s) {
     return String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
   }
+  // 표기 차이(공백·밑줄·하이픈)를 무시한 비교용 이름. 예) "HH RLHF" = "hh-rlhf"
+  function compactName(s) {
+    return normalizeName(s).replace(/[\s_-]+/g, "");
+  }
+
+  // 입력한 이름과 비슷한, 이미 검토된 데이터셋(정확히 같은 이름 → 앞부분 일치 → 최신순).
+  function similarReviews(rows, name, limit) {
+    const q = compactName(name);
+    if (q.length < 2) return [];
+    const rank = (r) => {
+      const key = compactName(r.dataset);
+      if (key === q) return 0;
+      if (key.startsWith(q)) return 1;
+      // 입력이 더 긴 경우(예: "Anthropic/hh-rlhf")는 짧은 이름이 우연히 걸리지 않게 4자 이상만 본다.
+      return key.includes(q) || (key.length >= 4 && q.includes(key)) ? 2 : -1;
+    };
+    return rows.filter((r) => r.verdict && rank(r) >= 0)
+      .sort((a, b) => rank(a) - rank(b) || b.issue - a.issue).slice(0, limit);
+  }
+
+  // 집계 JSON 의 행. 여러 화면이 함께 쓰므로 한 번만 받고, 실패하면 다음 호출 때 다시 시도한다.
+  let reviewRowsPromise = null;
+  function loadReviewRows(force) {
+    if (!reviewRowsPromise || force) {
+      reviewRowsPromise = fetch("data/reviews.json", { cache: "no-cache" })
+        .then((res) => {
+          if (!res.ok) throw new Error("reviews.json " + res.status);
+          return res.json();
+        })
+        .then((data) => (Array.isArray(data) ? data : (data && data.rows) || []))
+        .catch((e) => { reviewRowsPromise = null; throw e; });
+    }
+    return reviewRowsPromise;
+  }
+
+  function verdictBadge(verdict) {
+    const vm = verdictMeta(verdict);
+    return `<span class="vbadge ${vm.cls}">${vm.icon} ${vm.key}</span>`;
+  }
+  // '사용 가능' 이지만 소송 여부를 조사하지 못한 검토. 판정만 보고 안심하지 않도록 함께 표시한다.
+  function litigationCaution(r) {
+    return r.verdict === "사용 가능" && r.litigation === "확인 불가";
+  }
+
   // 이슈 제목 "[데이터셋검토] {명칭}"(구: "[검토]")에서 데이터셋 명칭만 추출.
   function datasetFromTitle(title) {
     const m = /^\s*\[(?:데이터셋검토|검토|Dataset ?Review)\]\s*(.*)$/i.exec(String(title || ""));
@@ -329,7 +373,7 @@
   // 어느 소스도 조회하지 못하면 null 을 반환해 신규 이슈 생성을 그대로 진행한다(조회 실패로
   // 사용자를 막지 않기 위함).
   async function findExistingIssue(name) {
-    const target = normalizeName(name);
+    const target = compactName(name);
     if (!target) return null;
 
     // (1) 라이브 이슈 목록 (state=all: 열림/닫힘 모두 포함)
@@ -342,7 +386,7 @@
         const issues = await res.json();
         const hit = (issues || [])
           .filter((i) => !i.pull_request)
-          .find((i) => normalizeName(datasetFromTitle(i.title)) === target);
+          .find((i) => compactName(datasetFromTitle(i.title)) === target);
         if (hit) return { number: hit.number, title: hit.title, url: hit.html_url };
       }
     } catch (e) {
@@ -351,18 +395,13 @@
 
     // (2) 자동 집계 JSON 폴백 (라이브 API 실패·한도 초과·100건 초과 대비)
     try {
-      const res = await fetch("data/reviews.json", { cache: "no-cache" });
-      if (res.ok) {
-        const data = await res.json();
-        const rows = (data && data.rows) || (Array.isArray(data) ? data : []);
-        const hit = rows.find((r) => normalizeName(r.dataset) === target);
-        if (hit) {
-          return {
-            number: hit.issue,
-            title: hit.dataset ? `${t("[데이터셋검토]")} ${hit.dataset}` : `#${hit.issue}`,
-            url: hit.url || `${repoUrl}/issues/${hit.issue}`,
-          };
-        }
+      const hit = (await loadReviewRows()).find((r) => compactName(r.dataset) === target);
+      if (hit) {
+        return {
+          number: hit.issue,
+          title: hit.dataset ? `${t("[데이터셋검토]")} ${hit.dataset}` : `#${hit.issue}`,
+          url: hit.url || `${repoUrl}/issues/${hit.issue}`,
+        };
       }
     } catch (e) {
       /* 조회 불가 시 신규 생성 진행 */
@@ -393,6 +432,7 @@
       `중복 검토(무료 쿼터 낭비)를 막기 위해 <strong>새 이슈를 생성하지 않았습니다.</strong></p>` +
       `<p class="dup-issue">📌 등록된 이슈: ` +
       `<a href="${url}" target="_blank" rel="noopener">#${existing.number} ${title}</a></p>` +
+      `<div id="dup-verdict"></div>` +
       `<p>다시 검토하려면 위 이슈로 이동한 뒤 <code>rerun-review</code> 라벨을 추가(체크)하세요. ` +
       `라벨이 붙는 즉시 재검토가 자동으로 실행됩니다.</p>` +
       `<div class="dup-actions">` +
@@ -402,6 +442,12 @@
       `<p class="dim dup-hint">※ 동명의 다른 데이터셋이라면 ‘그래도 새 이슈로 요청’ 으로 새로 등록할 수 있습니다.</p>` +
       `</div>`;
     el.hidden = false;
+    // 재검토 없이도 결론을 바로 볼 수 있게 기존 판정을 함께 보여준다(집계에 아직 없으면 생략).
+    loadReviewRows().then((rows) => {
+      const row = rows.find((r) => r.issue === existing.number && r.verdict);
+      const box = $("#dup-verdict");
+      if (row && box) box.innerHTML = suggestionHtml(row);
+    }).catch(() => {});
     const force = $("#dup-force");
     if (force) {
       force.addEventListener("click", () => {
@@ -411,6 +457,33 @@
     if (typeof el.scrollIntoView === "function") {
       el.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
+  }
+
+  // 이미 검토된 데이터셋 한 줄: 이름 · 판정 · 소송 주의 · 대시보드 링크
+  function suggestionHtml(r) {
+    const link = "#dashboard/table?" + new URLSearchParams({ q: r.dataset || "" });
+    return (
+      `<a class="suggest-row" href="${escapeHtml(link)}">` +
+      `<span class="suggest-name">${escapeHtml(r.dataset)}</span>${verdictBadge(r.verdict)}` +
+      `${litigationCaution(r) ? '<span class="lit-caution">⚖️ 소송 미확인</span>' : ""}` +
+      `<span class="dim">${r.created_at ? new Date(r.created_at).toLocaleDateString(LOCALE) : ""}</span></a>`
+    );
+  }
+
+  let suggestTimer = 0;
+  function updateSuggestions() {
+    const box = $("#name-suggest");
+    const input = document.getElementById("dataset-name");
+    if (!box || !input) return;
+    const name = input.value;
+    loadReviewRows().then((rows) => {
+      if (input.value !== name) return; // 그사이 더 입력했으면 다음 호출이 그린다
+      const hits = similarReviews(rows, name, 5);
+      box.hidden = !hits.length;
+      box.innerHTML = hits.length
+        ? `<p class="dim">이미 검토된 비슷한 데이터셋입니다. 누르면 결과를 바로 볼 수 있습니다.</p>${hits.map(suggestionHtml).join("")}`
+        : "";
+    }).catch(() => { box.hidden = true; }); // 집계를 못 받아도 검토 요청은 그대로 가능
   }
 
   // ---- 제출 ----
@@ -452,7 +525,11 @@
   // 데이터셋 명칭을 수정하면 이전 중복 안내를 지운다(다른 데이터셋일 수 있으므로).
   const datasetNameInput = document.getElementById("dataset-name");
   if (datasetNameInput) {
-    datasetNameInput.addEventListener("input", clearRequestNotice);
+    datasetNameInput.addEventListener("input", () => {
+      clearRequestNotice();
+      clearTimeout(suggestTimer);
+      suggestTimer = setTimeout(updateSuggestions, 200);
+    });
   }
 
   // ---- 미리보기 ----
@@ -826,6 +903,7 @@
         if (getToken()) setAuthStatus("인증됨 (시간당 5,000회). 목록을 정상적으로 불러왔습니다.", "ok");
         setNotice("");
         setIssues(issues);
+        loadVerdicts(force);
         // 라이브 API 는 최신 100건만 준다. 꽉 찼으면 그보다 오래된 이슈를 집계 JSON 으로 이어 붙인다.
         if (issues.length >= 100) appendOlderIssues(allIssues);
       })
@@ -954,6 +1032,7 @@
             )}</p>`
         );
         setIssues(issuesFromRows(rows));
+        loadVerdicts(true);
       });
   }
 
@@ -988,7 +1067,21 @@
     return '<span class="badge wait">대기</span>';
   }
 
-  function rowsHtml(issues) {
+  function issueStatus(labels) {
+    const names = (labels || []).map((l) => l.name);
+    return ["review-failed", "reviewed", "reviewing"].find((n) => names.includes(n)) || "pending";
+  }
+
+  // 목록에 판정을 덧붙인다(부가 정보라 실패해도 목록은 그대로 둔다).
+  let listVerdicts = new Map();
+  function loadVerdicts(force) {
+    loadReviewRows(force).then((rows) => {
+      listVerdicts = new Map(rows.filter((r) => r.verdict).map((r) => [r.issue, r]));
+      applyView();
+    }).catch(() => {});
+  }
+
+  function rowsHtml(issues, verdicts) {
     const items = (issues || []).filter((i) => !i.pull_request);
     if (!items.length) return "";
     return items
@@ -997,10 +1090,14 @@
         const meta = [new Date(i.created_at).toLocaleString(LOCALE)];
         if (i.state) meta.push(t(i.state === "closed" ? "닫힘" : "열림"));
         if (typeof i.comments === "number") meta.push(t("댓글 {n}", { n: i.comments }));
+        const review = verdicts && issueStatus(i.labels) === "reviewed" ? verdicts.get(i.number) : null;
+        const verdict = review
+          ? verdictBadge(review.verdict) + (litigationCaution(review) ? '<span class="lit-caution">⚖️ 소송 미확인</span>' : "")
+          : "";
         return (
           `<a class="result-row" href="${i.html_url}" target="_blank" rel="noopener">` +
           `<span class="result-title">#${i.number} ${escapeHtml(i.title)}</span>` +
-          `<span class="result-meta">${statusBadge(i.labels)}` +
+          `<span class="result-meta"><span class="result-badges">${verdict}${statusBadge(i.labels)}</span>` +
           `<span class="dim">${meta.join(" · ")}</span></span>` +
           `</a>`
         );
@@ -1013,6 +1110,7 @@
   let currentPage = 1;
   let pageSize = 10;
   let searchTerm = "";
+  let statusFilter = "";
 
   function setIssues(issues) {
     allIssues = (issues || []).filter((i) => !i.pull_request);
@@ -1024,8 +1122,9 @@
 
   function getFiltered() {
     const q = searchTerm.trim().toLowerCase();
-    if (!q) return allIssues;
-    return allIssues.filter((i) => (i.title || "").toLowerCase().includes(q));
+    return allIssues.filter((i) =>
+      (!q || (i.title || "").toLowerCase().includes(q)) &&
+      (!statusFilter || issueStatus(i.labels) === statusFilter));
   }
 
   function applyView() {
@@ -1039,11 +1138,13 @@
 
     if (!allIssues.length) {
       listEl.innerHTML = '<p class="dim">아직 검토 요청이 없습니다. 첫 검토를 요청해 보세요.</p>';
+    } else if (!total && !searchTerm.trim()) {
+      listEl.innerHTML = '<p class="dim">이 상태의 검토가 없습니다.</p>';
     } else if (!total) {
       listEl.innerHTML = `<p class="dim">${escapeHtml(t('"{q}" 에 대한 검색 결과가 없습니다.', { q: searchTerm }))}</p>`;
     } else {
       const start = (currentPage - 1) * pageSize;
-      listEl.innerHTML = rowsHtml(filtered.slice(start, start + pageSize));
+      listEl.innerHTML = rowsHtml(filtered.slice(start, start + pageSize), listVerdicts);
     }
 
     const pager = $("#results-pager");
@@ -1077,6 +1178,12 @@
       applyView();
     });
   }
+  const statusEl = $("#results-status");
+  if (statusEl) statusEl.addEventListener("change", () => {
+    statusFilter = statusEl.value;
+    currentPage = 1;
+    applyView();
+  });
   const pageSizeEl = $("#page-size");
   if (pageSizeEl) {
     pageSizeEl.addEventListener("change", () => {
@@ -2051,7 +2158,8 @@
         `<tr class="ds-row" data-idx="${idx}" tabindex="0" aria-expanded="false">` +
         `<td><span class="ds-link">${escapeHtml(r.dataset || ("#" + r.issue))}</span></td>` +
         `<td><span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span>` +
-        `${change ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(verdictChangeText(change))}</span></div>` : ""}</td>` +
+        `${change ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(verdictChangeText(change))}</span></div>` : ""}` +
+        `${litigationCaution(r) ? `<div class="lit-caution" title="${LIT_CAUTION}">⚖️ 소송 미확인</div>` : ""}</td>` +
         `<td>${riskCell(r, "license")}</td>` +
         `<td>${riskCell(r, "collection")}</td>` +
         `<td>${riskCell(r, "privacy")}</td>` +
@@ -2090,6 +2198,8 @@
     return out;
   }
 
+  const LIT_CAUTION = "이 판정에는 소송 조사가 포함되지 않았습니다. 사용 전에 관련 소송을 따로 확인하세요.";
+
   function detailHtml(r) {
     const vm = verdictMeta(r.verdict);
     const cm = confidenceMeta(r.review_confidence);
@@ -2110,6 +2220,7 @@
       `<div class="detail-inner">` +
       `<p class="di-verdict">종합 판정: <span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span></p>` +
       changeHtml +
+      (litigationCaution(r) ? `<p class="di-change">⚖️ <span>${LIT_CAUTION}</span></p>` : "") +
       `<p class="di-confidence">AI 자동리뷰 결과 만족도: <span class="cbadge ${cm.cls}">${cm.icon} ${cm.label}</span></p>` +
       `<table class="detail-table"><thead><tr><th>검토 항목</th><th>확인 결과</th>` +
       `<th>내부 판단</th><th>판단 근거</th></tr></thead><tbody>${rowsHtml}</tbody></table>` +
