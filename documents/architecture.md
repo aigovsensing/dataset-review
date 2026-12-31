@@ -145,6 +145,8 @@ flowchart TD
 | `.github/workflows/dataset-review.yml` | 이슈 생성 시 검토를 실행하는 GitHub Actions 워크플로 |
 | `.github/workflows/export-reviews.yml` | 검토 결과를 CSV/JSON 으로 집계·커밋하는 워크플로(검토 완료 시·라벨 변경 시·매일·수동) |
 | `.github/workflows/review-watchdog.yml` + `scripts/review_watchdog.py` | 실행되지 않았거나 실패한 최근 이슈를 하루 한 번 자동 재시도 |
+| `.github/workflows/recheck-unsourced.yml` + `scripts/recheck_unsourced.py` | 자료를 조회하지 않고 작성된 예전 검토를 골라 다시 검토(수동 실행 전용, 기본 `dry_run`) |
+| `scripts/paper_source.py` | 논문 PDF 확보(첨부·모든 URL·페이지가 안내한 PDF·같은 제목의 arXiv)와 원문을 읽었는지 판단 |
 | `scripts/gemini_health.py` | Gemini 키가 유효하고 검토용 모델이 아직 제공되는지 매일 점검(`review-watchdog.yml`). 생성 쿼터를 쓰지 않음 |
 | `scripts/site_health.py` | 홈페이지가 열리고 집계가 36시간 이내인지 매일 점검(`review-watchdog.yml`). 문제가 있으면 실행이 실패로 표시됨 |
 | `scripts/commit_data.sh` | 집계 파일만 커밋·푸시(다른 커밋과 겹치면 그 위에 다시 얹어 재시도) |

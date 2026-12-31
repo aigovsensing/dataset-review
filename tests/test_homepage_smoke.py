@@ -218,6 +218,27 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertEqual(out["failed"], ["#2"])
         self.assertIn("이 상태의 검토가 없습니다", out["empty"])
 
+    def test_reviews_written_without_sources_are_flagged(self) -> None:
+        rows = [row(3, "none", "사용 가능", evidence="없음"), row(2, "public", "사용 가능", evidence="공개 자료"),
+                row(1, "bad", "사용 비권고", evidence="없음")]
+        scenario = """
+          const r = { flags: $$("#dash-tbody tr.ds-row").map((x) => x.innerText.includes(FLAG)) };
+          pick("#dash-evidence", "공개 자료", "change"); r.pub = names();
+          location.hash = "dashboard/stats"; await wait(); await wait();
+          const box = document.querySelector('[data-section-panel="stats"]'); r.stats = box.innerText;
+          box.querySelector('a[href*="evidence="]').click(); await wait(); await wait();
+          r.linked = names(); r.select = document.querySelector("#dash-evidence").value;
+          document.querySelector("tr.ds-row").click(); await wait(); r.detail = document.querySelector("tr.detail-row").innerText;
+          return r;"""
+        out = self.open("#dashboard/table", scenario.replace("FLAG", '"근거 조회 없음"'), rows=rows)
+        self.assertEqual(out["flags"], [True, False, True])
+        self.assertEqual((out["pub"], out["linked"], out["select"]), (["public"], ["none"], "없음"))
+        self.assertIn("1건은 자료를 조회하지 않은 결과", out["stats"])
+        self.assertIn("/재검토", out["detail"])
+        en = self.open("#dashboard/table", scenario.replace("FLAG", '"No sources looked up"'), rows=rows, lang="en")
+        self.assertEqual((en["flags"], en["linked"]), ([True, False, True], ["none"]))
+        self.assertNotRegex(en["stats"] + en["detail"], "[가-힣]")
+
     def test_paper_list_falls_back_to_exported_data(self) -> None:
         out = self.open("#how", """
           window.fetch = (u, o) => String(u).includes("api.github.com") ? Promise.resolve(new Response("{}", { status: 403 })) : realFetch(u, o);

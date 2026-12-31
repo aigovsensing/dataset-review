@@ -46,7 +46,7 @@ CSV_FIELDS = [
     "author", "created_at", "updated_at", "url",
     "state", "comments",
     # 나중에 추가한 열은 CSV 를 열 순서로 읽는 사용자를 위해 뒤에 둔다.
-    *LITIGATION_FIELDS[14:], "web_search",
+    *LITIGATION_FIELDS[14:], "web_search", "evidence",
 ]
 
 CONFIDENCE_LABELS = {
@@ -282,6 +282,13 @@ def web_search(body: str) -> str:
     return "" if not body else "아니오" if _UNSEARCHED_RE.search(body) else "예"
 
 
+def evidence_level(body: str) -> str:
+    """무엇을 보고 작성한 검토인가: '웹검색' / '공개 자료'(직접 조회) / '없음'(모델 지식만) / ''(결과 없음)."""
+    if web_search(body) != "아니오":
+        return "웹검색" if body else ""
+    return "공개 자료" if re.search(r"\*\*검토 모델 \(PLAIN[^)\n]*1차 자료 직접 조회", body) else "없음"
+
+
 def parse_review(body: str) -> dict:
     """검토 댓글 본문에서 구조화 필드 추출."""
     data = {k: "" for k in (
@@ -356,7 +363,7 @@ def strip_cites(s: str) -> str:
     if not s:
         return ""
     s = re.sub(r"\s*\[\d+\](?:\((?:https?:)?//[^)]*\))?", "", s)     # [N](grounding url) · 줄인 형태 [N]
-    s = re.sub(r"\s*\(\[출처\]\([^)]*\)(?:\s*,\s*\[출처\]\([^)]*\))*\)", "", s)  # ([출처](url), …)
+    s = re.sub(r"\s*\(\[출처(?: · 미조회)?\]\([^)]*\)(?:\s*,\s*\[출처(?: · 미조회)?\]\([^)]*\))*\)", "", s)  # ([출처](url), …)
     s = s.replace("**", "").replace("`", "")
     s = re.sub(r"^[\-*•·]\s+", "", s.strip())  # 앞머리 목록 기호 제거
     return re.sub(r"[ \t]+", " ", s).strip()
@@ -549,6 +556,7 @@ def main() -> int:
             "state": it.get("state", ""),
             "comments": it.get("comments", 0),
             "web_search": web_search(body),
+            "evidence": evidence_level(body),
         })
 
     return 0 if write_outputs("reviews", CSV_FIELDS, rows, "verdict") else 1

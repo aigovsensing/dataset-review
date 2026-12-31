@@ -465,6 +465,7 @@
     return (
       `<a class="suggest-row" href="${escapeHtml(link)}">` +
       `<span class="suggest-name">${escapeHtml(r.dataset)}</span>${verdictBadge(r.verdict)}` +
+      `${r.evidence === "없음" ? '<span class="lit-caution">⚠️ 근거 조회 없음</span>' : ""}` +
       `${litigationCaution(r) ? '<span class="lit-caution">⚖️ 소송 미확인</span>' : ""}` +
       `<span class="dim">${r.created_at ? new Date(r.created_at).toLocaleDateString(LOCALE) : ""}</span></a>`
     );
@@ -1372,12 +1373,20 @@
   }
 
   // 표의 조건 ↔ 공유 링크 쿼리. 알 수 없는 값은 무시한다(링크는 누구나 만들 수 있다).
+  // 검토가 무엇을 보고 작성됐는지(집계의 evidence). '없음'은 AI 의 기억만으로 쓴 결과라 사실 확인이 되어 있지 않다.
+  const EVIDENCE = [
+    { key: "웹검색", icon: "🌐", note: "Google 검색으로 찾은 자료를 근거로 작성했습니다." },
+    { key: "공개 자료", icon: "📄", note: "데이터셋 저장소·논문 등 공개 자료를 직접 열어 읽고 작성했습니다." },
+    { key: "없음", icon: "⚠️", note: "자료를 조회하지 않고 AI 의 기억만으로 작성했습니다. 본문의 출처 링크도 열어 확인한 것이 아닙니다." },
+  ];
+
   function tableQuery(s) {
     const p = new URLSearchParams();
     if (s.search.trim()) p.set("q", s.search.trim());
     if (s.filter) p.set("verdict", s.filter);
     if (s.confidence) p.set("confidence", s.confidence);
     if (s.litigation) p.set("litigation", s.litigation);
+    if (s.evidence) p.set("evidence", s.evidence);
     if (s.sort) p.set("sort", (s.sort.dir < 0 ? "-" : "") + s.sort.key);
     return p.toString();
   }
@@ -1391,12 +1400,13 @@
       filter: known(p.get("verdict"), VERDICTS.map((v) => v.key)),
       confidence: known(p.get("confidence"), CONFIDENCE.map((c) => c.key)),
       litigation: known(p.get("litigation"), LITIGATION_VALUES),
+      evidence: known(p.get("evidence"), EVIDENCE.map((e) => e.key)),
       sort: Object.keys(SORT_COLUMNS).includes(key) ? { key, dir: sort[0] === "-" ? -1 : 1 } : null,
     };
   }
 
   const TABLE_CSV_FIELDS = [
-    "issue", "dataset", "verdict", "model", "review_confidence", "litigation",
+    "issue", "dataset", "verdict", "model", "review_confidence", "litigation", "evidence",
     "license_check", "license_judgment", "license_basis",
     "collection_check", "collection_judgment", "collection_basis",
     "privacy_check", "privacy_judgment", "privacy_basis", "created_at", "url",
@@ -1418,7 +1428,7 @@
   }
 
   const dashState = {
-    litigation: null, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
+    evidence: null, litigation: null, sort: null, // sort: { key, dir } (dir: 1 오름차순, -1 내림차순), null 이면 최신 요청순
     changes: new Map(), // 재검토로 판정이 달라진 이슈(verdictChanges)
     rows: [], exportedAt: "", filter: null, confidence: null, search: "", loaded: false, page: 1, pageSize: 5,
     section: null, // 대시보드 세부 메뉴(선택된 섹션 key)
@@ -1823,7 +1833,7 @@
   // ── ① 요약 통계 카드 ────────────────────────────────────────
   // 판정 4분류가 무엇을 뜻하는지 처음 보는 사람도 알 수 있게 한 줄 설명.
   const VERDICT_MEANING = {
-    "사용 가능": "문제 없음 — 바로 사용 가능",
+    "사용 가능": "확인된 문제 없음 — 사용 가능",
     "추가 검토 필요": "일부 확인·조건 필요 — 검토 후 사용",
     "사용 비권고": "법적 리스크 큼 — 사용 지양",
     "미판정": "정보 부족 — 추가 확인 필요",
@@ -1861,6 +1871,9 @@
         `</div>`;
     }).join("");
 
+    const unsourced = rows.filter((r) => r.evidence === "없음");
+    const unsourcedUsable = unsourced.filter((r) => r.verdict === "사용 가능").length;
+
     // ③ 세부 리스크 지표(뜻풀이 포함)
     const riskTile = (ico, num, label, hint) =>
       `<div class="st-risk"><span class="st-risk-ico" aria-hidden="true">${ico}</span>` +
@@ -1870,16 +1883,20 @@
     return (
       `<div class="dash-section"><h4>🧭 검토 현황</h4>` +
       `<p class="st-intro">지금까지 <strong>${total}개</strong> 데이터셋의 법적 리스크를 검토했습니다. ` +
-      `각 데이터셋은 <strong>사용 가능 여부</strong>에 따라 아래 4가지로 분류되며, 현재 바로 쓸 수 있는(문제 없는) ` +
+      `각 데이터셋은 <strong>사용 가능 여부</strong>에 따라 아래 4가지로 분류되며, 이 중 ‘사용 가능’으로 판정된 ` +
       `데이터셋은 <strong class="st-hl-ok">${usable}개 · ${usablePct}%</strong>입니다.</p>` +
+      (unsourcedUsable ? `<p class="read-warn">⚠️ ‘사용 가능’ 판정 중 <strong>${unsourcedUsable}건</strong>은 자료를 조회하지 않은 결과입니다. ` +
+        `<a href="#dashboard/table?${tableQuery({ search: "", filter: "사용 가능", evidence: "없음" })}">목록 보기</a></p>` : "") +
       `<div class="st-bar" role="img" aria-label="판정 분포: 사용 가능 ${counts["사용 가능"]}건, 추가 검토 필요 ${counts["추가 검토 필요"]}건, 사용 비권고 ${counts["사용 비권고"]}건, 미판정 ${counts["미판정"]}건">${segs}</div>` +
       `<div class="st-cards">${cards}</div>` +
       `<div class="st-risks">` +
       riskTile("🔒", `${privacyRisk}건`, "개인정보 리스크", "(얼굴·음성 등 식별정보 포함)") +
       riskTile("⚖️", `${litig}건`, "소송·분쟁 보고", "(관련 소송·분쟁 이력 포함)") +
       riskTile("❔", `${litigUnknown}건`, "소송 여부 확인 불가", "(웹검색 없이 검토됨)") +
+      riskTile("⚠️", `${unsourced.length}건`, "근거 조회 없음", "(AI 의 기억만으로 작성됨)") +
       riskTile("📄", `${reviewed}/${total}`, "검토 완료", "(전체 대비 완료 건수)") +
-      `</div></div>`
+      `</div>` +
+      `</div>`
     );
   }
 
@@ -2106,6 +2123,7 @@
       `<option value="${m.key}">${m.icon} 만족도 ${m.label}</option>`
     ).join("");
 
+    const evidenceOpts = EVIDENCE.map((e) => `<option value="${e.key}">${e.icon} 근거 ${e.key}</option>`).join("");
     const litigationOpts = LITIGATION_VALUES.map((v) => `<option value="${v}">소송 ${v}</option>`).join("");
     const th = (label, key) =>
       `<th aria-sort="none" data-sort-col="${key}"><button class="th-sort" type="button" data-sort="${key}">${label}</button></th>`;
@@ -2119,6 +2137,8 @@
       `<option value="">만족도 전체</option>${confidenceOpts}</select>` +
       `<select id="dash-litigation" class="dash-select" aria-label="소송 여부 필터">` +
       `<option value="">소송 전체</option>${litigationOpts}</select>` +
+      `<select id="dash-evidence" class="dash-select" aria-label="근거 자료 필터">` +
+      `<option value="">근거 전체</option>${evidenceOpts}</select>` +
       `<label class="page-size">페이지당 <select id="dash-page-size">${sizeOpts}</select> 개</label>` +
       `</div>` +
       `<div class="dash-tools"><span id="dash-count" class="dim" aria-live="polite"></span>` +
@@ -2143,6 +2163,7 @@
     const q = dashState.search.trim().toLowerCase();
     const rows = dashState.rows.filter((r) => {
       if (dashState.litigation && r.litigation !== dashState.litigation) return false;
+      if (dashState.evidence && r.evidence !== dashState.evidence) return false;
       if (dashState.filter && verdictMeta(r.verdict).key !== dashState.filter) return false;
       if (dashState.confidence && confidenceMeta(r.review_confidence).key !== dashState.confidence) return false;
       if (q && !String(r.dataset || "").toLowerCase().includes(q)) return false;
@@ -2157,6 +2178,7 @@
     set("#dash-search", dashState.search);
     set("#dash-confidence", dashState.confidence || "");
     set("#dash-litigation", dashState.litigation || "");
+    set("#dash-evidence", dashState.evidence || "");
     document.querySelectorAll("#dash-body .chip").forEach((c) => {
       c.classList.toggle("active", (c.getAttribute("data-verdict") || "") === (dashState.filter || ""));
     });
@@ -2252,6 +2274,7 @@
         `<td><span class="ds-link">${escapeHtml(r.dataset || ("#" + r.issue))}</span></td>` +
         `<td><span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span>` +
         `${change ? `<div class="verdict-change dim">🔁 <span>${escapeHtml(verdictChangeText(change))}</span></div>` : ""}` +
+        `${r.evidence === "없음" ? `<div class="lit-caution" title="${EVIDENCE[2].note}">⚠️ 근거 조회 없음</div>` : ""}` +
         `${litigationCaution(r) ? `<div class="lit-caution" title="${LIT_CAUTION}">⚖️ 소송 미확인</div>` : ""}</td>` +
         `<td>${riskCell(r, "license")}</td>` +
         `<td>${riskCell(r, "collection")}</td>` +
@@ -2293,6 +2316,13 @@
 
   const LIT_CAUTION = "이 판정에는 소송 조사가 포함되지 않았습니다. 사용 전에 관련 소송을 따로 확인하세요.";
 
+  function evidenceNote(r) {
+    const e = EVIDENCE.find((x) => x.key === r.evidence);
+    if (!e) return "";
+    return `<p class="${e.key === "없음" ? "read-warn" : "di-change dim"}">${e.icon} <span>${e.note}</span>` +
+      (e.key === "없음" ? ` <span>이슈에 <code>/재검토</code> 댓글을 달면 공개 자료를 조회해 다시 작성합니다.</span>` : "") + `</p>`;
+  }
+
   function detailHtml(r) {
     const vm = verdictMeta(r.verdict);
     const cm = confidenceMeta(r.review_confidence);
@@ -2313,6 +2343,7 @@
       `<div class="detail-inner">` +
       `<p class="di-verdict">종합 판정: <span class="vbadge ${vm.cls}">${vm.icon} ${r.verdict || "미판정"}</span></p>` +
       changeHtml +
+      evidenceNote(r) +
       (litigationCaution(r) ? `<p class="di-change">⚖️ <span>${LIT_CAUTION}</span></p>` : "") +
       `<p class="di-confidence">AI 자동리뷰 결과 만족도: <span class="cbadge ${cm.cls}">${cm.icon} ${cm.label}</span></p>` +
       `<table class="detail-table"><thead><tr><th>검토 항목</th><th>확인 결과</th>` +
@@ -2381,6 +2412,14 @@
         if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches("tr.ds-row")) return;
         e.preventDefault();
         toggle(e.target);
+      });
+    }
+    const evidenceSel = $("#dash-evidence");
+    if (evidenceSel) {
+      evidenceSel.addEventListener("change", () => {
+        dashState.evidence = evidenceSel.value || null;
+        dashState.page = 1;
+        renderDashTbody();
       });
     }
     const litigationSel = $("#dash-litigation");

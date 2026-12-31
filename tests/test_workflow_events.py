@@ -7,13 +7,20 @@ from __future__ import annotations
 
 import json
 import re
+import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 try:
     import yaml
 except ImportError:  # 로컬에 PyYAML 이 없으면 건너뛴다(CI 에는 설치한다)
     yaml = None
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import recheck_unsourced as RU  # noqa: E402
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
 TOKEN = re.compile(r"\s*(?:('(?:[^']|'')*')|(&&|\|\||==|!=|!|[(),])|([A-Za-z_][\w.*-]*))")
@@ -141,6 +148,45 @@ class ExportTriggerTest(unittest.TestCase):
                               (issue_event("issues", action="labeled"), True)):
             self.assertIs(bool(evaluate(workflow["jobs"]["export"]["if"], context)), runs)
             self.assertEqual(render(workflow["concurrency"]["group"], context), "export-reviews-" + ("main" if runs else "R1"))
+
+
+class RecheckUnsourcedTest(unittest.TestCase):
+    """근거 없는 검토의 일괄 재검토: 사람이 실행할 때만, 정한 건수만."""
+
+    ROWS = [{"issue": n, "dataset": f"d{n}", "verdict": v, "evidence": e, "state": s} for n, v, e, s in (
+        (1, "사용 비권고", "없음", "open"), (2, "사용 가능", "없음", "open"), (3, "사용 가능", "공개 자료", "open"),
+        (4, "사용 가능", "없음", "closed"), (5, "추가 검토 필요", "없음", "open"), (6, "사용 가능", "없음", "open"), (7, "", "", "open"))]
+
+    def run_main(self, env: dict, stale=()):
+        sent, issue = [], {"state": "open", "labels": [{"name": "dataset-review"}, {"name": "reviewed"}], "updated_at": "2026-01-01T00:00:00Z"}
+        busy = {**issue, "labels": issue["labels"] + [{"name": "reviewing"}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "reviews.json"
+            data.write_text(json.dumps({"rows": self.ROWS}), encoding="utf-8")
+            with mock.patch.object(RU, "DATA", data), mock.patch.object(RU, "INTERVAL", 0), \
+                    mock.patch.object(RU, "gh_get", lambda url, _t: busy if int(url.rsplit("/", 1)[1]) in stale else issue), \
+                    mock.patch.object(RU, "dispatch", lambda _r, w, n, _t: sent.append((w, n))), \
+                    mock.patch.dict("os.environ", {"GITHUB_TOKEN": "t", "GITHUB_REPOSITORY": "o/r", **env}):
+                code = RU.main()
+        return code, [n for _, n in sent]
+
+    def test_risky_verdicts_first_and_only_unsourced_open_issues(self) -> None:
+        self.assertEqual([r["issue"] for r in RU.candidates(self.ROWS)], [6, 2, 5, 1])
+        self.assertEqual(self.run_main({"RECHECK_LIMIT": "3", "RECHECK_VERDICT": "전체"}), (0, [6, 2, 5]))
+        self.assertEqual(self.run_main({"RECHECK_VERDICT": "사용 가능"}), (0, [6, 2]))
+
+    def test_reviews_in_progress_are_skipped_and_dry_run_sends_nothing(self) -> None:
+        self.assertEqual(self.run_main({"RECHECK_LIMIT": "1"}, stale=(6,)), (0, [2]))
+        self.assertEqual(self.run_main({"RECHECK_DRY_RUN": "1"}), (0, []))
+        self.assertEqual(self.run_main({"RECHECK_LIMIT": "x"}), (2, []))
+
+    @unittest.skipUnless(yaml, "PyYAML 필요")
+    def test_workflow_only_runs_by_hand_and_defaults_to_dry_run(self) -> None:
+        workflow = load("recheck-unsourced")
+        self.assertEqual(set(workflow[True]), {"workflow_dispatch"})
+        self.assertIs(workflow[True]["workflow_dispatch"]["inputs"]["dry_run"]["default"], True)
+        env = workflow["jobs"]["recheck"]["steps"][-1]["env"]
+        self.assertEqual([render(env["RECHECK_DRY_RUN"], {"inputs": {"dry_run": v}}) for v in (True, False)], ["1", ""])
 
 
 class EvaluatorTest(unittest.TestCase):

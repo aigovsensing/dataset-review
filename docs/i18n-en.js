@@ -157,7 +157,7 @@ window.I18N_EN = {
   "모델": "Model",
   "목록을 불러오지 못했습니다 (GitHub API {status}).": "Could not load the list (GitHub API {status}).",
   "목록을 불러올 수 없습니다(공용 IP 레이트리밋일 수 있음). 잠시 후 다시 시도하세요.": "Could not load the list (it may be a shared-IP rate limit). Please try again shortly.",
-  "문제 없음 — 바로 사용 가능": "No issues — usable right away",
+  "확인된 문제 없음 — 사용 가능": "No issues found — usable",
   "문제없음": "No issue",
   "미사용": "Not used",
   "미상": "Unknown",
@@ -333,6 +333,17 @@ window.I18N_EN = {
   "🔍 데이터셋 검색": "🔍 Search datasets",
   "🔍 데이터셋 명칭 · 원고 · 피고 · 소송번호로 검색": "🔍 Search by dataset name · plaintiff · defendant · case number",
   "🔍 데이터셋 명칭·제목으로 검색": "🔍 Search by dataset name / title",
+  "근거 전체": "All evidence",
+  "근거 자료 필터": "Filter by evidence",
+  "🌐 근거 웹검색": "🌐 Evidence: web search",
+  "📄 근거 공개 자료": "📄 Evidence: public sources",
+  "⚠️ 근거 없음": "⚠️ Evidence: none",
+  "⚠️ 근거 조회 없음": "⚠️ No sources looked up",
+  "근거 조회 없음 <span>(AI 의 기억만으로 작성됨)</span>": "No sources looked up <span>(written from AI memory only)</span>",
+  "Google 검색으로 찾은 자료를 근거로 작성했습니다.": "Based on material found with Google Search.",
+  "데이터셋 저장소·논문 등 공개 자료를 직접 열어 읽고 작성했습니다.": "Based on public sources (dataset repository, paper, etc.) that were opened and read.",
+  "자료를 조회하지 않고 AI 의 기억만으로 작성했습니다. 본문의 출처 링크도 열어 확인한 것이 아닙니다.": "Written from AI memory without looking anything up. The source links in the text were not opened either.",
+  "이슈에 <code>/재검토</code> 댓글을 달면 공개 자료를 조회해 다시 작성합니다.": "Comment <code>/rerun</code> on the issue to have it rewritten using public sources.",
   "✅ 논문 전문(PDF)을 직접 읽을 수 있는 주소입니다.": "✅ The full paper (PDF) can be read directly from this address.",
   "⚠️ {host} 는 자동으로 읽을 수 없습니다. 다음 화면(GitHub 이슈 작성)의 본문에 논문 PDF 를 첨부해 주세요.": "⚠️ {host} cannot be read automatically. Please attach the paper PDF to the issue body on the next screen (GitHub issue creation).",
   "ℹ️ 페이지에 안내된 PDF 를 찾아 읽습니다. PDF 를 찾지 못하면 페이지에 보이는 내용만으로 검토합니다.": "ℹ️ We look for the PDF listed on the page and read it. If none is found, the review uses only what is visible on the page.",
@@ -361,8 +372,12 @@ window.I18N_EN = {
    "Latest export: $1 · <strong>$2</strong> total"
   ],
   [
-   "^지금까지 <strong>(\\d+)개</strong> 데이터셋의 법적 리스크를 검토했습니다\\. 각 데이터셋은 <strong>사용 가능 여부</strong>에 따라 아래 4가지로 분류되며, 현재 바로 쓸 수 있는\\(문제 없는\\) 데이터셋은 <strong>(\\d+)개 · (\\d+)%</strong>입니다\\.$",
-   "So far the legal risks of <strong>$1</strong> datasets have been reviewed. Each dataset is classified into the 4 categories below by <strong>usability</strong>; the datasets that can be used right away (no issues) number <strong>$2 · $3%</strong>."
+   "^지금까지 <strong>(\\d+)개</strong> 데이터셋의 법적 리스크를 검토했습니다\\. 각 데이터셋은 <strong>사용 가능 여부</strong>에 따라 아래 4가지로 분류되며, 이 중 ‘사용 가능’으로 판정된 데이터셋은 <strong>(\\d+)개 · (\\d+)%</strong>입니다\\.$",
+   "So far the legal risks of <strong>$1</strong> datasets have been reviewed. Each dataset is classified into the 4 categories below by <strong>usability</strong>; the datasets judged “Usable” number <strong>$2 · $3%</strong>."
+  ],
+  [
+   "^⚠️ ‘사용 가능’ 판정 중 <strong>(\\d+)건</strong>은 자료를 조회하지 않은 결과입니다\\. <a>목록 보기</a>$",
+   "⚠️ <strong>$1</strong> of the “Usable” verdicts were made without looking up any source. <a>Show the list</a>"
   ],
   [
    "^⚠️ 원문을 읽었는지 확인되지 않은 결과가 <strong>(\\d+)편</strong> 있습니다\\. 아래 표의 ‘원문 미확인’ 표시를 확인하세요\\.$",

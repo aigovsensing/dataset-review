@@ -125,6 +125,72 @@ if __name__ == "__main__":
     unittest.main()
 
 
+HF_URL = "https://huggingface.co/datasets/stanfordnlp/imdb"
+HF_ITEM = [("Hugging Face 데이터셋 카드(메타데이터) · stanfordnlp/imdb", HF_URL, "license=['other']")]
+
+
+class SuggestedSourceTest(unittest.TestCase):
+    """이름만 적힌 요청: 모델이 말한 주소를 실제로 열어 읽은 것만 근거가 된다."""
+
+    def run_flow(self, primary=(), suggestion: str = f"{HF_URL}\nhttps://example.org/none", env=None, fetched=None):
+        import evidence_sources as ES
+        prompts: list[str] = []
+        modules = install_fake_genai({})
+        text = MODEL_TEXT.replace("상세 [2]", f"상세 ([출처]({HF_URL})) ([출처](https://github.com/made/up)) [1]")
+
+        class Models:
+            def generate_content(self, model, contents, config):
+                prompts.append(contents)
+                asked = contents.startswith(R._SUGGEST_PROMPT)
+                if asked and isinstance(suggestion, Exception):
+                    raise suggestion
+                return pytypes.SimpleNamespace(text=suggestion if asked else text, model_version="m",
+                                               candidates=[mock.Mock(finish_reason="STOP")])
+        modules["google.genai"].Client = lambda api_key: pytypes.SimpleNamespace(models=Models())
+        opened: list[str] = []
+
+        def fetch(kind, args):
+            opened.append(kind)
+            return HF_ITEM if kind == "hf" else []
+        R._SUGGESTED_CACHE.clear()
+        with mock.patch.dict(sys.modules, modules), mock.patch.dict("os.environ", env or {}), \
+                mock.patch.object(R, "gather_evidence", lambda *a: (list(primary), [])), mock.patch.object(ES, "_fetch", fetched or fetch):
+            outs = [R.run_ungrounded_review("[Dataset Review] IMDB", "### Dataset name\n\nIMDB\n", key) for key in ("k1", "k2")]
+        return outs[0], prompts, opened
+
+    def test_suggested_page_is_read_and_used_as_evidence(self) -> None:
+        out, prompts, opened = self.run_flow()
+        self.assertEqual(opened, ["hf", "generic"], "키를 바꿔 다시 시도해도 조회는 한 번만")
+        self.assertEqual(sum(p.startswith(R._SUGGEST_PROMPT) for p in prompts), 1)
+        self.assertIn("license=['other']", prompts[1])
+        self.assertIn("AI 가 제안한 주소를 조회(공식 여부 미확인)", prompts[1])
+        self.assertIn("PLAIN + 1차 자료 직접 조회", out)
+        self.assertNotIn("example.org/none", out)  # 열리지 않은 주소는 근거가 되지 않는다
+
+    def test_links_that_were_not_opened_are_marked(self) -> None:
+        out, _, _ = self.run_flow()
+        self.assertIn(f"([출처]({HF_URL}))", out)
+        self.assertIn("([출처 · 미조회](https://github.com/made/up))", out)
+        self.assertIn("`미조회`로 표시된 링크 1개", out)
+
+    def test_nothing_is_asked_when_the_dataset_page_is_already_there(self) -> None:
+        _, prompts, opened = self.run_flow(primary=HF_ITEM)
+        self.assertEqual((len(prompts), opened), (2, []))
+        candidate = [("Hugging Face 데이터셋 카드(메타데이터) — 이름 검색 후보(공식 여부 미확인) · x/imdb", "https://huggingface.co/datasets/x/imdb", "a")]
+        self.assertEqual(self.run_flow(primary=candidate)[2], ["hf", "generic"])
+
+    def test_the_review_goes_on_when_suggestions_fail(self) -> None:
+        for kw in ({"suggestion": RuntimeError("down")}, {"suggestion": "NONE"}, {"env": {"EVIDENCE_SUGGESTED_SOURCES": "0"}},
+                   {"fetched": mock.Mock(side_effect=RuntimeError("down"))}):
+            out, _, _ = self.run_flow(**kw)
+            self.assertIn("PLAIN · 검색 없음", out)
+            self.assertIn("`미조회`로 표시된 링크 2개", out)
+
+    def test_link_matching_ignores_harmless_differences(self) -> None:
+        text = "[a](http://www.x.org/p/) [b](https://x.org/p#sec) [c](https://x.org/other) ![img](https://x.org/i.png)"
+        self.assertEqual(R.mark_unread_links(text, ["https://x.org/p"]), (text.replace("[c]", "[c · 미조회]"), 1))
+
+
 class GroundingSwitchTests(unittest.TestCase):
     def test_grounding_disabled_values(self):
         import dataset_review as dr

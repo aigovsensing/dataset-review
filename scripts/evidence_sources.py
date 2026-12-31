@@ -432,6 +432,34 @@ def _fetch(kind: str, args: tuple) -> list[Evidence]:
     return generic_page(args[0])
 
 
+SUGGESTED_PREFIX = "AI 가 제안한 주소를 조회(공식 여부 미확인)"
+MAX_SUGGESTED = 5
+
+
+def has_dataset_source(evidence: list[Evidence]) -> bool:
+    """데이터셋 자체를 설명하는 자료(저장소·카드·홈페이지)가 있는가. 이름만 같은 후보·논문·백과 요약은 치지 않는다."""
+    return any(title.startswith(("Hugging Face", "GitHub", "Zenodo", "웹 문서")) and "후보" not in title
+               for title, _, _ in evidence)
+
+
+def fetch_suggested(urls: list[str], known: list[Evidence], max_items: int = 6) -> list[Evidence]:
+    """모델이 제안한 주소를 실제로 열어 읽은 것만 근거로 돌려준다(없는 주소·내부 주소는 버려진다)."""
+    out: list[Evidence] = []
+    seen = {e[1].rstrip("/") for e in known}
+    for url in list(dict.fromkeys(urls))[:MAX_SUGGESTED]:
+        kind, args = classify_url(url)
+        try:
+            items = _fetch(kind, args)
+        except Exception as exc:  # noqa: BLE001 - 한 주소의 실패가 나머지를 막지 않게
+            print(f"[diag] suggested {kind} 실패: {type(exc).__name__}", file=sys.stderr)
+            continue
+        for title, item_url, snippet in items:
+            if item_url and item_url.rstrip("/") not in seen and len(out) < max_items:
+                seen.add(item_url.rstrip("/"))
+                out.append((f"{SUGGESTED_PREFIX} · {title}", item_url, snippet))
+    return out
+
+
 def _name_tokens(name: str) -> list[str]:
     return [t for t in re.split(r"[^A-Za-z0-9]+", name.lower()) if len(t) >= 3]
 
