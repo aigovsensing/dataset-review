@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-31T13:28:29.735363Z",
+  "exported_at": "2026-12-31T14:17:58.548554Z",
   "rows": [
     {
       "issue": 444,
@@ -10171,7 +10171,7 @@
       "web_search": "아니오",
       "evidence": "없음",
       "hf_repo": "",
-      "verdict_gap": "",
+      "verdict_gap": "결론: 사용 비권고",
       "reviewed_at": "2026-09-16T06:19:23Z",
       "previous_verdict": "",
       "verdict_since": "2026-09-16T06:19:23Z",
