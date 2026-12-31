@@ -1054,6 +1054,32 @@ table.dash-table tr.ds-row:focus-visible, .th-sort:focus-visible { outline: 2px 
 .lookup-note { margin: 4px 0; font-size: 0.88rem; }
 .lookup-note a { color: var(--primary); text-underline-offset: 2px; }
 
+/* 좁은 화면: 옆으로 밀지 않고 읽을 수 있게 표를 카드로 쌓는다(칸 앞의 이름은 app.js 의 labelCells). */
+@media screen and (max-width: 640px) {
+  table.dash-table, table.dash-table > :is(thead, tbody), table.dash-table > :is(thead, tbody) > tr, table.dash-table > tbody > tr > td { display: block; }
+  table.dash-table > thead > tr { display: flex; flex-wrap: wrap; gap: 0 14px; }
+  table.dash-table > thead th { border: 0; padding: 4px 0; }
+  table.dash-table > thead th:not([data-sort-col]) { display: none; }
+  table.dash-table > tbody > tr.ds-row { padding: 10px 4px; border-top: 1px solid var(--border); }
+  table.dash-table > tbody > tr > td { border: 0; padding: 3px 0; }
+  table.dash-table > tbody > tr > td[data-label] { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 8px; }
+  table.dash-table > tbody > tr > td[data-label]::before { content: attr(data-label); grid-row: 1 / span 6; color: var(--text-dim); font-size: 0.8rem; font-weight: 600; }
+  table.dash-table > tbody > tr > td[data-label] > * { grid-column: 2; justify-self: start; }
+  table.dash-table > tbody > tr > td[data-label]:first-child { display: block; font-size: 1rem; padding-bottom: 6px; }
+  table.dash-table > tbody > tr > td[data-label]:first-child::before { content: none; }
+  table.dash-table > tbody > tr[hidden] { display: none; }
+  .dash-table .cell-text { max-width: none; }
+  .dash-table :is(.verdict-change, .verdict-change span, .lit-caution) { white-space: normal; }
+  .dash-table .detail-inner { padding: 12px 10px; }
+  .dash-table table.detail-table, .dash-table table.detail-table :is(tbody, tr, td) { display: block; width: auto !important; }
+  .dash-table table.detail-table thead { display: none; }
+  .dash-table table.detail-table { border: 0; }
+  .dash-table table.detail-table tr { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+  .dash-table table.detail-table td { border: 0; padding: 3px 0; }
+  .dash-table table.detail-table td:not(:first-child)::before { content: attr(data-label); display: block; color: var(--text-dim); font-size: 0.76rem; font-weight: 600; }
+  .dash-filter .dash-select { flex: 1 1 calc(50% - 8px); min-width: 0; }
+}
+
 /* 인쇄·PDF: 메뉴와 버튼을 빼고 내용만. 보고서(#print-sheet)를 인쇄할 때는 그 영역만 나온다. */
 #print-sheet { display: none; }
 @media print {
@@ -1074,3 +1100,5 @@ table.dash-table tr.ds-row:focus-visible, .th-sort:focus-visible { outline: 2px 
   #print-sheet .print-url { padding: 0 16px; font-size: 9pt; }
   #print-sheet .lit-caution { display: inline-block; margin-right: 8px; }
 }
+.results-pager .btn { white-space: nowrap; }
+.di-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

@@ -97,13 +97,14 @@ def norm_data_type(s: str) -> str:
 
 
 def norm_privacy(s: str) -> str:
-    return _decide(s, (r"미포함|포함[가-힣]*지\s*않|없", "미포함"), (r"포함", "포함"))
+    return _decide(s, (r"미포함|포함[가-힣]*\s*(?:있)?지\s*않|없", "미포함"), (r"포함", "포함"))
 
 
 def norm_copyright(s: str) -> str:
-    if re.search(r"(?:명시|언급|기재)[^.\n]{0,12}검토\s*필요(?![가는]?\s*(?:없|하지))", s or ""):
+    not_needed = r"필요(?:성|\s*사항|\s*여부)?[이가은는]?\s*(?:없|낮|하지\s*않|치\s*않|않)"
+    if not re.match(r"\W*문제\s*없", s or "") and re.search(rf"(?:명시|언급|기재)[^.\n]{{0,12}}검토\s*(?!{not_needed})필요", s or ""):
         return "검토 필요"  # "라이선스 명시 없음 → 검토 필요": 적혀 있지 않아 검토하라는 결론이 분명하다
-    return _decide(s, (r"필요[가는]?\s*(?:없|하지\s*않)|불필요", "문제없음"),
+    return _decide(s, (rf"{not_needed}|불필요", "문제없음"),
                    (r"문제\s*없.*(?:수\s*없|어렵|않)", "검토 필요"), (r"문제\s*없", "문제없음"), (r"필요", "검토 필요"))
 
 

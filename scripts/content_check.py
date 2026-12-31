@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 from pathlib import Path
@@ -22,7 +23,7 @@ from license_check import terms
 DATA = Path(__file__).resolve().parents[1] / "docs" / "data" / "reviews.json"
 OK = "사용 가능"
 
-_NC = r"비상업|비영리|(?<![A-Za-z])NC(?![A-Za-z])|상업적[^.\n]{0,14}(?:불가|금지|제한)"
+_NC = r"비상업|비영리|non-?\s?commercial|(?<![A-Za-z])NC(?![A-Za-z])|상업적[^.\n]{0,14}(?:불가|금지|제한)"
 _SA = r"(?<![A-Za-z])SA(?![A-Za-z])|동일\s*조건|share-?alike"
 _CONTRACT = r"(?:이용|사용|라이선스)\s*(?:계약|협약|동의)|agreement"
 # (원본 이름, 이름을 찾는 식, 실제 조건, 검토가 그 조건을 다뤘는지 보는 식). 조건은 2026-12-31 에 공식 배포처에서 확인했다.
@@ -31,7 +32,7 @@ UPSTREAM = (
     ("SNOMED CT", r"SNOMED", "별도 이용 계약 필요", _CONTRACT),
     ("WebNLG", r"WebNLG", "비상업 조건 포함", _NC),
     ("Clotho", r"Clotho", "비상업 목적만 허용", _NC),
-    ("ETT", r"ETT(?:[hm]\d?)?", "변경 금지", r"(?<![A-Za-z])ND(?![A-Za-z])|변경\s*금지"),
+    ("ETT", r"ETT(?:[hm]\d?)?", "변경 금지", r"(?<![A-Za-z])ND(?![A-Za-z])|no-?\s?deriv|변경\s*금지"),
     ("ImageNet", r"ImageNet(?:-1k)?", "비상업 연구·교육 목적만 허용", _NC),
     ("Wikipedia", r"Wikipedia|위키(?:피디아|백과)", "동일 조건 공유", _SA),
     ("Stack Overflow", r"Stack\s?(?:Overflow|Exchange)", "동일 조건 공유", _SA),
@@ -41,6 +42,7 @@ _UPSTREAM = tuple((name, re.compile(rf"(?<![A-Za-z]){find}(?![A-Za-z])", re.I if
 
 _DERIVED_RE = re.compile(r"파생|재구성|재가공|기존[^.\n]{0,24}(?:데이터|벤치마크|온톨로지)|원본\s*데이터|데이터셋[^.\n]{0,12}(?:통합|추출|가공)|데이터[^.\n]{0,8}(?:추출|통합)")
 _NOT_DERIVED_RE = re.compile(r"(?:파생|원본|외부|의존)[^.\n]{0,40}(?:아님|아닌|아니|없)")
+_UNUSED_RE = re.compile(r"[A-Za-z][A-Za-z0-9 _-]*(?:은|는|을|를|데이터)?\s*(?:미사용|(?:사용|포함)하지\s*않)")  # "ImageNet 미사용"
 _SYNTHETIC_RE = re.compile(r"합성|가상|시뮬레이|생성형|synthetic|simulat", re.I)
 _PATIENT_RE = re.compile(r"환자|임상|병리|의무\s*기록|생체\s*(?:신호|데이터)")
 _VOICE_RE = re.compile(r"음성|발화|화자|목소리|녹음|낭독")
@@ -51,13 +53,15 @@ _NO_QUOTE_RE = re.compile(r"^\W*$|^\W*(?:확인\s*불가|없음|미확인|해당
 
 def find_concerns(row: dict) -> list[str]:
     """검토 하나만 보고 찾는 확인할 점. row 는 parse_review(+소송 상세)의 필드를 가진 사전."""
-    get = lambda key: str(row.get(key) or "")  # noqa: E731
+    # 출처 주소의 낱말(예: …/LICENSE, en.wikipedia.org)을 검토 내용으로 읽지 않게 주소는 뺀다.
+    get = lambda key: re.sub(r"\]\(https?:[^)]*\)", "]", str(row.get(key) or ""))  # noqa: E731
     out: list[str] = []
     collection = " ".join(get(f"collection_{k}") for k in ("check", "judgment", "basis"))
     if get("verdict") == OK:
         whole = " ".join([collection, get("license_check"), get("license_judgment"), get("license_basis")])
         # 데이터셋 자신이 그 원본인 경우(예: ETT 자체의 검토)는 파생이 아니므로 뺀다.
-        sources = [s for s in _UPSTREAM if s[1].search(collection) and not s[1].search(get("dataset"))]
+        used = _UNUSED_RE.sub(" ", collection)
+        sources = [s for s in _UPSTREAM if s[1].search(used) and not s[1].search(get("dataset"))]
         strict = [f"{name}({need})" for name, _, need, seen in sources if not seen.search(whole)]
         if strict:
             out.append("원본 이용 조건 확인 필요: " + ", ".join(strict))
@@ -120,7 +124,9 @@ def _plain(text: str) -> str:
 
 def unseen_quotes(review: str, seen: str) -> list[str]:
     """검토가 큰따옴표로 인용한 영어 문장 중 모델에게 준 자료(seen)에 없는 것. 한국어 인용은 번역일 수 있어 보지 않는다."""
-    haystack = f" {_plain(seen)} "
+    # 자료의 원문(README 등)에 섞인 링크 주소·HTML 표시는 인용문에 없으므로 같은 방식으로 뺀다.
+    clean = re.sub(r"<[a-zA-Z/!][^<>]*>", " ", re.sub(r"\]\([^)\s]*\)", "]", html.unescape(seen)))
+    haystack = f" {_plain(clean)} {_plain(seen)} "
     out = []
     for quote in dict.fromkeys(m.group(1).strip() for m in _QUOTE_RE.finditer(re.sub(r"\]\([^)\s]*\)", "]", review))):
         if not 20 <= len(quote) <= 600 or len(re.findall(r"[A-Za-z]", quote)) < 0.6 * len(quote):

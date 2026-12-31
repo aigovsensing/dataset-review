@@ -175,6 +175,14 @@ class HomepageSmokeTest(unittest.TestCase):
         en = self.open("#dashboard/table?q=%2331", scenario, rows=rows, lang="en")
         self.assertNotRegex(en["all"]["text"], "[가-힣]")
 
+    def test_citations_leave_no_marks_in_the_table(self) -> None:
+        a, b = "[1](https://e.org/a)", "[출처 2](https://e.org/b)"
+        cells = [f"수집 {a}, {b}", f"적용 {a}, {b}, 단 일부 {b}.", f"명시됨 ({a}, {b}).", f"높음. ({b}, [출처 6], [출처 9])", f"(예시 {a})", "범위 [0, 1] 값"]
+        rows = [row(i + 1, f"d{i}", "사용 가능", license_check=c) for i, c in enumerate(cells)]
+        out = self.open("#dashboard/table?sort=dataset", 'document.querySelector("#dash-page-size").value = "10"; document.querySelector("#dash-page-size").dispatchEvent(new Event("change")); '
+                        'return $$("#dash-tbody .ds-row").map((e) => e.children[2].querySelector(".cell-text").textContent);', rows=rows)
+        self.assertEqual(out, ["수집", "적용, 단 일부.", "명시됨.", "높음.", "(예시)", "범위 [0, 1] 값"])
+
     def test_a_verdict_changed_by_a_re_review_is_shown(self) -> None:
         rows = [row(9, "Changed", "추가 검토 필요", previous_verdict="사용 가능"), row(8, "Same", "사용 가능"),
                 row(7, "Twice", "사용 비권고"), row(6, "twice", "사용 가능")]
@@ -449,7 +457,12 @@ class HomepageSmokeTest(unittest.TestCase):
           const link = location.hash; box.value = ""; document.querySelector("#lookup-run").click(); r.cleared = [location.hash, document.querySelector("#lookup-result").innerText];
           location.hash = link; await wait(); await wait(); r.shared = $$(".lookup-row").length;
           location.hash = $$('.lookup-row a[href^="#request?"]')[0].getAttribute("href"); await wait(); await wait();
-          r.form = [document.querySelector("#dataset-name").value, document.querySelector("#dataset-repo-url").value, location.hash];
+          const form = () => [document.querySelector("#dataset-name").value, document.querySelector("#dataset-repo-url").value, location.hash];
+          r.form = form();
+          location.hash = "request?name=other"; await wait(); await wait(); r.next = form(); location.hash = "request"; await wait(); r.kept = form();
+          const copy = document.querySelector("#lookup-link"), label = copy.textContent; Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => {} }, configurable: true });
+          copy.click(); await wait(); r.copied = copy.textContent !== label; copy.click(); await wait();
+          await new Promise((done) => setTimeout(done, 2300)); r.restored = copy.textContent === label;
           return r;"""
         out = self.open("#dashboard", scenario, rows=rows)
         self.assertEqual(out["inputs"], ["gsm8k", "https://huggingface.co/datasets/OpenAI/gsm8k?x=1", "Anthropic/hh-rlhf", "other/squad", "waiting", "<b>new</b>", "https://zenodo.org/records/123"])
@@ -463,6 +476,8 @@ class HomepageSmokeTest(unittest.TestCase):
         self.assertIn("#6 Squad", out["csv"][4])
         self.assertEqual((out["cleared"], out["shared"]), (["#dashboard/lookup", ""], 7))
         self.assertEqual(out["form"], ["squad", "https://huggingface.co/datasets/other/squad", "#request"])
+        self.assertEqual((out["next"], out["kept"]), (["other", "", "#request"],) * 2)  # 앞 데이터셋의 주소가 남지 않는다
+        self.assertEqual((out["copied"], out["restored"]), (True, True))
         en = self.open("#dashboard", scenario, rows=rows, lang="en")
         self.assertIn("3 of 7 datasets have a review result", en["text"])
         self.assertNotRegex(en["text"], "[가-힣]")
@@ -616,6 +631,8 @@ class HomepageSmokeTest(unittest.TestCase):
           for (const p of PAGES) {
             f.contentWindow.location.hash = p; for (let i = 0; i < 4; i++) await wait();
             const w = f.contentDocument.documentElement.scrollWidth; if (w > 360) over[p] = w;
+            const line = f.contentDocument.querySelector(".tab-panel.active .ds-row"); if (line && !line.nextElementSibling.offsetHeight) line.click(); // 펼친 상세까지 옆으로 밀지 않고 읽혀야 한다
+            const wrap = f.contentDocument.querySelector(".tab-panel.active .dash-table-wrap"); if (wrap && wrap.scrollWidth > wrap.clientWidth + 1) over[p + " table"] = wrap.scrollWidth;
             // 화면은 옆으로 밀리지 않아도 상자 밖으로 삐져나온 내용이 있으면 깨져 보인다(스스로 스크롤하는 표는 제외).
             const scrolls = (e) => ["auto", "scroll", "hidden"].includes(f.contentWindow.getComputedStyle(e).overflowX);
             for (const card of f.contentDocument.querySelectorAll(".tab-panel.active .card")) {

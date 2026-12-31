@@ -187,7 +187,7 @@
       const wantSub = sub && DASH_SECTIONS.includes(sub) ? sub : null;
       if (wantSub) dashState.section = wantSub; // 첫 렌더 시 이 섹션이 열리도록
       if (query && sub === "lookup") dashState.lookup = new URLSearchParams(query).get("names") || "";
-      else if (query) Object.assign(dashState, parseTableQuery(query), { page: 1 }); // 공유 링크의 조건 적용
+      else if (query) Object.assign(dashState, parseTableQuery(query), { page: 1, jump: true }); // 공유 링크의 조건 적용
       const wasLoaded = dashState.loaded;
       // 세부 메뉴가 없는 주소는 지금 화면의 주소로 바꿔 적는다. 그대로 두면 뒤로가기로 돌아왔을 때 화면이 바뀌지 않는다.
       if (!wantSub) history.replaceState(null, "", `#dashboard/${DASH_SECTIONS.includes(dashState.section) ? dashState.section : DASH_SECTIONS[0]}`);
@@ -607,10 +607,12 @@
 
   // #request?name=…&repo=… 로 열면 명칭·저장소 칸을 채운다(여러 개 조회의 '검토 요청' 링크, 사내 위키 링크 등).
   function prefillRequest(p) {
+    if (!p.get("name") && !p.get("repo")) return;
+    // 링크에 없는 칸은 비운다. 앞서 열었던 다른 데이터셋의 주소가 남으면 이름과 주소가 서로 다른 요청이 된다.
     [["dataset-name", "name"], ["dataset-repo-url", "repo"]].forEach(([id, key]) => {
       const el = document.getElementById(id);
-      if (!el || !p.get(key)) return;
-      el.value = p.get(key);
+      if (!el) return;
+      el.value = p.get(key) || "";
       el.dispatchEvent(new Event("input", { bubbles: true }));
     });
     history.replaceState(null, "", "#request"); // 새로고침할 때 고쳐 쓴 내용을 다시 덮지 않게 한다
@@ -1019,6 +1021,7 @@
         `target="_blank" rel="noopener">GitHub 이슈 #${r.issue} 상세 보기 →</a></p></div></td></tr>`;
       return main + detail;
     }).join("");
+    labelCells(tbody);
   }
 
   function updatePaperPager(total, pages) {
@@ -1045,6 +1048,14 @@
     if (next) next.addEventListener("click", () => { paperDash.page += 1; renderPaperTbody(); });
     const tbody = $("#paper-dash-tbody");
     if (tbody) bindRowToggle(tbody);
+  }
+
+  // 좁은 화면에서는 표를 카드로 보여주므로(style.css) 각 칸에 열 제목을 적어 둔다.
+  function labelCells(tbody) {
+    [tbody.closest("table"), ...tbody.querySelectorAll("table")].forEach((table) => {
+      const heads = [...table.tHead.rows[0].cells].map((th) => t(th.textContent.trim()));
+      [...table.tBodies[0].rows].forEach((row) => [...row.cells].forEach((td, i) => { if (td.colSpan === 1) td.setAttribute("data-label", heads[i]); }));
+    });
   }
 
   // 표의 행을 누르거나 Enter·스페이스로 바로 아래의 상세 행을 여닫는다(데이터셋·논문 표 공용).
@@ -1698,9 +1709,10 @@
   // 링크를 복사하고 버튼에 잠시 알린다. 복사할 수 없는 환경이면 직접 복사할 수 있게 보여준다.
   async function copyLink(btn, url) {
     if (!(await copyText(url))) { window.prompt(t("아래 링크를 복사하세요."), url); return; }
-    const label = btn.textContent;
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent; // 표시가 남아 있을 때 또 눌러도 원래 이름으로 돌아온다
     btn.textContent = t("✅ 복사됨");
-    setTimeout(() => { btn.textContent = label; }, 2000);
+    clearTimeout(btn.copyTimer);
+    btn.copyTimer = setTimeout(() => { btn.textContent = btn.dataset.label; }, 2000);
   }
 
   // 집계는 매일 갱신된다. 이틀 넘게 멈춰 있으면 지난 일수를 돌려준다(정상이면 0).
@@ -1716,6 +1728,7 @@
     section: null, // 대시보드 세부 메뉴(선택된 섹션 key)
     litSearch: "", litKind: "", // 소송 현황 검색어·종류
     litPage: 1, litPageSize: 5, // 소송 현황 게시판 페이지네이션
+    jump: false, // 주소로 들어와 처음 그릴 때만 해당 검토로 스크롤한다
     lookup: "", // 여러 개 한번에 조회에 입력한 목록
     trendUnit: "day", // 검토 추이 단위(day/month/year)
   };
@@ -2548,8 +2561,12 @@
   }
 
   // 좁은 표 칸에는 출처 표시를 빼고 내용만 보인다(출처는 말풍선과 펼친 행에 있다).
+  // 이어진 출처는 사이의 쉼표까지 한 덩어리로 뺀다.
+  const CITE = String.raw`(?:\[[^\]]*\]\(https?:[^)]*\)|\[(?:출처\s*)?\d+\])`;
+  const CITE_RUN = `${CITE}(?:[\\s,;·]*${CITE})*`;
+  const CITES_RE = new RegExp(`\\s*\\(${CITE_RUN}\\)|\\s*${CITE_RUN}`, "g");
   function withoutCites(v) {
-    return String(v || "").replace(/\s*\(?\[[^\]]*\]\(https?:[^)]*\)\)?/g, "").trim();
+    return String(v || "").replace(CITES_RE, "").trim();
   }
 
   function riskCell(row, key) {
@@ -2634,6 +2651,10 @@
         `<tr class="detail-row" data-detail="${idx}"${single ? "" : " hidden"}><td colspan="9">${detailHtml(r)}</td></tr>`;
       return main + detail;
     }).join("");
+    labelCells(tbody);
+    // 검토 하나의 주소로 열었을 때는 검색 조건을 지나 그 검토가 바로 보이게 한다.
+    if (single && dashState.jump) requestAnimationFrame(() => { if (tbody.firstElementChild) tbody.firstElementChild.scrollIntoView({ block: "start" }); });
+    dashState.jump = false;
   }
 
   // 판단 근거의 `[출처 N](url)` 마크다운 링크를 짧은 클릭형 링크로 변환한다.

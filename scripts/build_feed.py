@@ -16,6 +16,8 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
 SITE_URL = "https://aigovsensing.github.io/dataset-review/"
 MAX_ENTRIES = 50
+_CITE = r"(?:\[[^\]\n]*\]\(https?:[^)]*\)|\[(?:출처\s*)?\d+\])"
+_CITES = rf"{_CITE}(?:[\s,;·]*{_CITE})*"  # docs/app.js 의 withoutCites 와 같은 규칙
 NS = "http://www.w3.org/2005/Atom"
 # XML 1.0 이 허용하지 않는 문자. 하나라도 섞이면 피드 전체를 읽을 수 없게 된다.
 NOT_XML = re.compile("[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
@@ -33,7 +35,7 @@ def add(parent: ET.Element, tag: str, value: str = "", **attrs: str) -> ET.Eleme
 
 def plain(value: object) -> str:
     """`[출처](주소)` 각주와 굵게 표시를 뺀 글."""
-    return text(re.sub(r"\s*\(?\[[^\]\n]*\]\(https?://[^\s)]+\)\)?|\*\*", "", str(value or "")))
+    return text(re.sub(rf"\s*\({_CITES}\)|\s*{_CITES}|\*\*", "", str(value or "")))
 
 
 def summary(row: dict) -> str:

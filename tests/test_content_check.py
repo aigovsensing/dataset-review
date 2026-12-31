@@ -33,12 +33,17 @@ class ConcernTest(unittest.TestCase):
                      {"collection_check": "Wikipedia 추출", "license_check": "CC BY-SA 4.0"},
                      {"dataset": "ETTh1", "collection_check": "ETT 원 데이터를 직접 수집"},
                      {"verdict": "추가 검토 필요", "collection_check": "UMLS 추출"},
+                     {"collection_check": "연구자가 직접 촬영 ([출처](https://en.wikipedia.org/wiki/CIFAR-10))"},
+                     {"collection_check": "WebNLG 재구성, 원본은 Attribution-NonCommercial 4.0"},
+                     {"collection_check": "ETT 를 재구성, 원본은 CC BY-NoDerivatives"},
+                     {"collection_check": "ImageNet 미사용, 자체 촬영"}, {"collection_check": "ImageNet은 사용하지 않고 자체 촬영"},
                      {"collection_check": "PETTING 동물원 영상을 직접 촬영"}):
             self.assertEqual(self.one(**fine), [], fine)
 
     def test_derived_data_without_a_source_license(self) -> None:
         note = ["원본 데이터의 라이선스가 적혀 있지 않음"]
         self.assertEqual(self.one(collection_check="기존 시계열 벤치마크 데이터셋의 재구성(파생)"), note)
+        self.assertEqual(self.one(collection_check="기존 데이터셋을 재구성 ([출처](https://github.com/o/r/blob/main/LICENSE))"), note)
         for fine in ("기존 데이터셋을 통합했고 원본은 모두 MIT", "원본 데이터의 이용약관을 확인함", "직접 생성 데이터로, 파생 데이터셋 아님",
                      "저작권이 있는 원본 데이터를 가공한 것이 아닌 환경", "연구자가 직접 촬영"):
             self.assertEqual(self.one(collection_check=fine), [], fine)
@@ -125,6 +130,8 @@ class CommentTest(unittest.TestCase):
         korean = '"데이터는 공개된 웹 페이지에서 수집되었으며 별도의 제한이 없습니다"'
         self.assertEqual(C.unseen_quotes(f"{real} {cut} {korean} “short one”", seen), [])
         self.assertEqual(C.unseen_quotes(f'항목 "MIT" 와 {fake} ([출처](https://e.org/a"b)) {fake}', seen), [fake.strip('"')])
+        raw = "This dataset is licensed under the [CC BY 4.0](https://e.org/by/4.0/) license. You can&#39;t <b>sell</b> the <a href='x'>raw files</a> at all."
+        self.assertEqual(C.unseen_quotes('"This dataset is licensed under the CC BY 4.0 license." "You can\'t sell the raw files at all."', raw), [])
         out = C.mark_quotes(REVIEW + fake, seen)
         self.assertIn("> **인용 확인** &nbsp;⚠️ 조회한 자료에서 찾지 못한 인용문 1개", out.splitlines()[4])
         self.assertEqual(C.mark_quotes(REVIEW + real, seen), REVIEW + real)
